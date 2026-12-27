@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التثبيت والتشغيل والملفات · دليل FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/install.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/install.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="install.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/install.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/install.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/install.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a class="active" href="install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a href="nest.html">ترتيب القطع على الصفيحة</a>
+      <a href="export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="simulate.html">المحاكاة والفحص</a>
+      <a href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">الصفحة الرئيسية للدليل</a> / التثبيت والتشغيل والملفات</p>
+    <h1>التثبيت والتشغيل والملفات</h1>
+    <p class="lead">يعرض هذا الفصل كيف تثبّت FarisCAM على جهاز Mac، وما يلزم عند الفتح الأول، وأين تقرأ وتكتب وتحفظ الملفات — ليسهل عليك الإزالة الكاملة أو التشغيل من المصدر.</p>
+
+
+    <h2 id="download">1. التثبيت من DMG</h2>
+    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.1.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
+    <ol class="steps">
+      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.1.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
+      <li>اسحب <strong>FarisCAM</strong> إلى أيقونة مجلد <strong>Applications</strong> على اليمين؛ ينسخ النظام التطبيق تلقائياً إلى <code>/Applications/FarisCAM.app</code>.</li>
+      <li>اضغط ⌘E لإخراج صورة القرص، ثم افتح FarisCAM من Launchpad أو مجلد التطبيقات.</li>
+    </ol>
+    <p>جميع التبعيات (بيئة تشغيل Python وPySide6 وezdxf وshapely وpyserial...) مضمّنة داخل <code>FarisCAM.app</code>، فلا حاجة إلى تثبيت Python أو أي برنامج آخر.</p>
+
+    <h2 id="gatekeeper">2. الفتح الأول وتحذير macOS</h2>
+    <p>يستخدم FarisCAM توقيعاً مؤقتاً (ad-hoc) وليس موثّقاً من Apple، لذا قد يعرض macOS عند الفتح الأول رسالة <strong>«Apple could not verify ‘FarisCAM’ is free of malware…»</strong>. هذا ليس تحذير فيروس — اضغط <strong>Done</strong> (ولا تضغط «Move to Trash»)، ثم نفّذ الأمر التالي في «Terminal» لإزالة علامة العزل وأعد فتح التطبيق:</p>
+    <pre><code>xattr -dr com.apple.quarantine /Applications/FarisCAM.app</code></pre>
+    <div class="note">
+      <span class="tag">ملاحظة</span>لا حاجة إلى أي إعداد أولي: عند التشغيل تتبع الواجهة لغة نظام macOS تلقائياً، وتستخدم الإنجليزية إذا لم تكن لغة النظام من اللغات الست المدعومة (简体中文 وEnglish والعربية وDeutsch وFrançais وEspañol). يمكنك تغييرها في أي وقت من <strong>View → Language</strong>، ويُحفظ اختيارك اليدوي.
+    </div>
+
+    <h2 id="source">3. التشغيل أو البناء من المصدر</h2>
+    <p>يتطلب التطوير تثبيت <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> أولاً. نفّذ في جذر المستودع:</p>
+    <pre><code>uv sync
+uv run fariscam
+./packaging/build_dmg.sh</code></pre>
+    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.1.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
+    <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
+
+    <h2 id="files">4. أين توجد الملفات</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العنصر</th><th>المكان</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td>التطبيق</td><td><code>/Applications/FarisCAM.app</code></td><td>حزمة تطبيق واحدة مستقلة؛ لإزالة التثبيت اسحبها إلى سلة المهملات.</td></tr>
+          <tr><td>تفضيلات الواجهة</td><td><code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code></td><td>تُسجَّل هنا اللغة التي اخترتها يدوياً من View → Language (المفتاح <code>ui/language</code>).</td></tr>
+          <tr><td>الإعدادات المسبقة المخصصة</td><td><code>~/Library/Application Support/FarisCAM/presets.json</code></td><td>تُنشأ عند الضغط على <strong>Save…</strong> في لوحة CAM؛ احذف الملف لاستعادة الإعدادات الافتراضية.</td></tr>
+          <tr><td>الملفات التجريبية</td><td><code>examples/quad_plate.dxf</code> و<code>examples/quad_plate_cf3.nc</code></td><td>في مستودع الكود: لوحة الإطار الرباعي 90 × 70 مم وملف G-code المقابل لها.</td></tr>
+          <tr><td>ملفات G-code المُصدَّرة</td><td>أي مكان تختاره في مربع الحفظ</td><td>الأسماء الافتراضية: <code>quad_plate.nc</code> (من اسم ملف DXF) أو <code>demo_plate.nc</code> أو <code>nested.nc</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>الإزالة: أغلق FarisCAM واسحب <code>/Applications/FarisCAM.app</code> إلى سلة المهملات. وللتنظيف الكامل احذف أيضاً ملفي التفضيلات والإعدادات المسبقة أعلاه.</p>
+
+    <h2 id="formats">5. الملفات التي يقرؤها FarisCAM ويكتبها</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الاتجاه</th><th>الصيغة</th><th>الاستخدام</th></tr></thead>
+        <tbody>
+          <tr><td>قراءة</td><td>DXF (<code>.dxf</code>)</td><td>هندسة القطعة اللازمة لـ CAM: عناصر LINE وCIRCLE وARC وELLIPSE وSPLINE وLWPOLYLINE وPOLYLINE، مع تحويل تلقائي إلى مليمتر.</td></tr>
+          <tr><td>قراءة</td><td>G-code (<code>.nc</code> و<code>.gcode</code>)</td><td>التشغيل في المحاكي والفحص التلقائي؛ وهي أيضاً الملفات المرسلة إلى الآلة.</td></tr>
+          <tr><td>كتابة</td><td>G-code (<code>.nc</code>)</td><td>برنامج تشغيل متوافق مع GRBL، مع تعليقات في الرأس تحمل بيانات الأداة والعملية.</td></tr>
+          <tr><td>كتابة</td><td>JSON (<code>presets.json</code>)</td><td>الإعدادات المسبقة المخصصة للعمليات.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. الخطوة التالية</h2>
+    <ul class="checks">
+      <li>جديد على البرنامج؟ ابدأ بـ<a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>.</li>
+      <li>جاهز لتحميل رسمة؟ انظر <a href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>.</li>
+      <li>واجهت مشكلة في التثبيت أو التشغيل؟ انظر <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="overview.html"><span class="lbl">→ السابق</span><span class="ttl">نظرة عامة على الواجهة والبدء السريع</span></a>
+      <a class="next" href="dxf.html"><span class="lbl">التالي ←</span><span class="ttl">استيراد DXF والتعرّف على الكفافات</span></a>
+    </nav>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

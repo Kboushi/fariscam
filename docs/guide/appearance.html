@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appearance, Language &amp; Shortcuts · FarisCAM User Guide</title>
+<meta name="description" content="FarisCAM desktop 2D CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Quick Start</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="appearance.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/appearance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/appearance.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/appearance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/appearance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/appearance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="install.html">Installing, Launching &amp; Files</a>
+      <p class="group">Core Workflow</p>
+      <a href="dxf.html">Importing DXF &amp; Contour Analysis</a>
+      <a href="toolpath.html">Toolpaths &amp; Process Presets</a>
+      <a href="nest.html">Nesting Parts on a Sheet</a>
+      <a href="export.html">Exporting G-code</a>
+      <p class="group">Check &amp; Run</p>
+      <a href="simulate.html">Simulation &amp; Checks</a>
+      <a href="machine.html">GRBL / FluidNC Machine Control</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a class="active" href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+      <a href="faq.html">Troubleshooting &amp; FAQ</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Appearance, Language &amp; Shortcuts</p>
+    <h1>Appearance, Language &amp; Shortcuts</h1>
+    <p class="lead">FarisCAM is meant to feel like a native Mac app. This chapter covers the light and dark appearance, the six interface languages and the keyboard and mouse shortcuts that make cutting work faster.</p>
+
+
+    <h2 id="theme">1. Light and Dark Appearance</h2>
+    <p>FarisCAM follows the macOS appearance automatically: switch your Mac between Light and Dark mode (System Settings → Appearance) and the app updates immediately — cream surface, burgundy accent and gold details in light mode; deep charcoal with the same refined palette in dark mode. The drawing canvas stays dark in both themes so contours and toolpaths keep good contrast.</p>
+    <figure class="shot">
+      <img src="../images/dark-theme.png" alt="FarisCAM in dark appearance">
+      <figcaption><b>Figure 9-1</b>　Dark appearance: the same demo part and toolpath with the dark palette</figcaption>
+    </figure>
+
+    <h2 id="language">2. Six Interface Languages</h2>
+    <p>FarisCAM is available in six languages: <strong>简体中文, English, العربية, Deutsch, Français, Español</strong>. Arabic switches the whole layout to right-to-left.</p>
+    <ul class="checks">
+      <li><strong>Default:</strong> FarisCAM follows your macOS system language on launch. If that language is not one of the six, it uses <strong>English</strong>. There is no first-launch language picker.</li>
+      <li><strong>Change anytime:</strong> choose <strong>View → Language → 简体中文</strong> (or English / العربية / Deutsch / Français / Español). The entire interface — toolbar, menus, panels, dialogs, status messages and simulation check results — updates instantly.</li>
+      <li><strong>Remembered:</strong> a manually chosen language is saved to your preferences (<code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, key <code>ui/language</code>) and used on the next launch instead of the system language.</li>
+      <li><strong>Back to system language:</strong> if you want FarisCAM to follow macOS again, delete the <code>ui/language</code> preference (for example: <code>defaults delete com.fariscam.FarisCAM ui/language</code> in Terminal) and restart the app.</li>
+    </ul>
+    <p>The screenshots in this guide use the English interface; the other languages show the same layout and controls with translated labels.</p>
+
+    <h2 id="shortcuts">3. Keyboard and Mouse Shortcuts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Shortcut</th><th>Action</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>⌘O</kbd></td><td>Open DXF… — load a drawing</td><td>File menu / toolbar</td></tr>
+          <tr><td><kbd>⌘S</kbd></td><td>Export G-code… — save the current toolpath as <code>.nc</code></td><td>File menu / toolbar / CAM tab</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Fit view — fit the part or loaded program into the canvas</td><td>View menu / toolbar</td></tr>
+          <tr><td><kbd>⌘Q</kbd></td><td>Quit FarisCAM</td><td>File menu</td></tr>
+          <tr><td>Mouse wheel</td><td>Zoom the canvas in and out</td><td>Canvas</td></tr>
+          <tr><td>Left-button drag</td><td>Pan the canvas</td><td>Canvas</td></tr>
+          <tr><td>Hover</td><td>Live cursor coordinates in millimetres at the bottom right</td><td>Canvas → status bar</td></tr>
+          <tr><td>Click a screenshot</td><td>Enlarge it in a lightbox (click again or press <kbd>Esc</kbd> to close)</td><td>This guide</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="about">4. About and Privacy</h2>
+    <p><strong>Help → About FarisCAM</strong> shows the application name and version (<code>0.1.0</code>). FarisCAM works completely locally: it opens a serial port only when you click Connect, and nothing is uploaded anywhere. Interface preferences live in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>; custom presets live in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF drawings and exported G-code stay exactly where you save them.</p>
+
+    <h2 id="next">5. Next Steps</h2>
+    <ul class="checks">
+      <li>Look up a problem: see <a href="faq.html">Troubleshooting &amp; FAQ</a>.</li>
+      <li>Back to the overview: see <a href="overview.html">Interface Overview &amp; Quick Start</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="machine.html"><span class="lbl">← Back</span><span class="ttl">GRBL / FluidNC Machine Control</span></a>
+      <a class="next" href="faq.html"><span class="lbl">Next →</span><span class="ttl">Troubleshooting &amp; FAQ</span></a>
+    </nav>
+<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.1.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

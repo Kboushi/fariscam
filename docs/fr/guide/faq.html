@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ et dépannage · Manuel de FarisCAM</title>
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Changer le sommaire">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manuel d&#x27;utilisation</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/faq.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/faq.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/faq.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/faq.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="faq.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/faq.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Pour commencer</p>
+      <a href="overview.html">Vue d&#x27;ensemble et démarrage rapide</a>
+      <a href="install.html">Installation, lancement et fichiers</a>
+      <p class="group">Le cœur du flux de travail</p>
+      <a href="dxf.html">Import DXF et analyse des contours</a>
+      <a href="toolpath.html">Trajectoires et préréglages</a>
+      <a href="nest.html">Imbrication sur tôle</a>
+      <a href="export.html">Exporter le G-code</a>
+      <p class="group">Vérifier et usiner</p>
+      <a href="simulate.html">Simulation et vérification</a>
+      <a href="machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">Réglages et référence</p>
+      <a href="appearance.html">Apparence, langue et raccourcis</a>
+      <a class="active" href="faq.html">FAQ et dépannage</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Accueil du manuel</a> / FAQ et dépannage</p>
+    <h1>FAQ et dépannage</h1>
+    <p class="lead">Ce chapitre rassemble les questions les plus fréquentes des débutants : le flux complet en une page, la liste de contrôle sécurité avant la coupe, et un tableau « symptôme → cause → solution » pour l'import DXF, la trajectoire, la simulation, la connexion machine et la langue.</p>
+
+
+    <h2 id="flow">1. Le flux complet en un coup d'œil</h2>
+    <ol class="steps">
+      <li><strong>Dessiner la pièce</strong> : dans un logiciel de CAO, tracez un contour extérieur 2D fermé et des trous fermés, exportez en DXF (unité définie, géométrie dans l'espace objet).</li>
+      <li>Dans FarisCAM, <strong>Open DXF…</strong> (<kbd>⌘O</kbd>), puis vérifiez dimensions et nombre de contours dans la barre d'état (<code>outer / holes / islands / open</code>).</li>
+      <li>Dans <strong>Inspector → CAM</strong>, <strong>choisissez un préréglage</strong> (par ex. « Carbon fibre 3 mm · ⌀3 ») et ajustez diamètre, profondeur, passe, avance, broche et languettes.</li>
+      <li><strong>Optionnel — Nest… :</strong> remplissez la tôle avec vos dimensions, marge, espacement et nombre de copies.</li>
+      <li><strong>Export G-code…</strong> (<kbd>⌘S</kbd>) enregistre le fichier <code>.nc</code>.</li>
+      <li><strong>Simulate G-code…</strong> : ouvrez le fichier exporté, relisez-le et éliminez toutes les erreurs ✖.</li>
+      <li><strong>Optionnel — onglet Machine :</strong> connectez en USB, réglez l'origine pièce (Zero XY / Zero Z), cliquez sur <strong>Run G-code on machine…</strong> pour choisir le fichier validé.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Astuce</span>Les étapes 1–6 ne demandent qu'un Mac ; seule l'étape 7 nécessite une fraiseuse GRBL / FluidNC.
+    </div>
+
+    <h2 id="checklist">2. Liste de contrôle avant la coupe</h2>
+    <ul class="checks">
+      <li>Diamètre d'outil dans FarisCAM = fraise réellement montée dans la broche.</li>
+      <li>Pour une découpe complète, Cut depth = épaisseur de la tôle ; les languettes sont actives (4 languettes de 6–8 mm de large est un bon défaut) et plus fines que la tôle.</li>
+      <li>Descente par passe, avance et plongée conviennent à la matière (les préréglages intégrés sont de bons points de départ).</li>
+      <li>En cas d'imbrication : Margin et Gap suffisent pour le rayon d'outil et les languettes en saillie.</li>
+      <li>La simulation affiche « ✓ No issues » sans coupe dans le vide inattendue.</li>
+      <li>Machine : tôle bien serrée, origine pièce (Zero XY / Zero Z) sur la face supérieure, arrêt d'urgence physique à portée, premier passage à vide.</li>
+    </ul>
+
+    <h2 id="common">3. Questions fréquentes et solutions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td>Dimensions fausses après import</td><td>Unité DXF non définie ou erronée</td><td>Définissez l'unité dans la CAO et réexportez ; comparez <code>W × H</code> dans la barre d'état aux dimensions réelles.</td></tr>
+          <tr><td>Message « No geometry » ou canevas vide</td><td>Le dessin ne contient que des entités ignorées, ou la géométrie est dans des blocs / l'espace papier / en 3D</td><td>Placez la géométrie dans l'espace objet, explosez les blocs, utilisez des entités 2D LINE / LWPOLYLINE / CIRCLE / ARC / ELLIPSE / SPLINE.</td></tr>
+          <tr><td>Un contour apparaît dans <code>open</code> au lieu de extérieur / trou</td><td>Lacunes entre polylignes ou arcs</td><td>Fermez la boucle dans la CAO (JOIN, CLOSE, accrochage des extrémités), puis réexportez.</td></tr>
+          <tr><td>« hole loop skipped: too small for ⌀X mm tool »</td><td>Trou plus petit que l'outil</td><td>Utilisez une fraise plus petite, ou ne coupez pas ce trou.</td></tr>
+          <tr><td>Avertissement « cuts below plate bottom (Z &lt; −…) »</td><td>Le <strong>Cut depth</strong> CAM est inférieur à la profondeur du programme</td><td>Sélectionnez le préréglage utilisé lors de l'export avant de cliquer sur Simulate G-code… (ou réglez Cut depth sur l'épaisseur de la tôle).</td></tr>
+          <tr><td>La simulation signale « exceeds soft limits »</td><td>X/Y hors de ±300 mm ou Z hors plage</td><td>Vérifiez la position du dessin dans la CAO / les dimensions de la tôle imbriquée ; placez le programme dans la zone contrôlée ou dans la zone attendue.</td></tr>
+          <tr><td>L'onglet Machine affiche « (no serial ports found) »</td><td>Câble, pilote, ou port utilisé par un autre programme</td><td>Utilisez un câble USB de données et un port direct, fermez les autres logiciels d'envoi (Arduino IDE, Candle), rebranchez, cliquez sur ⟳ puis choisissez le nouveau port.</td></tr>
+          <tr><td>Le travail s'arrête sur erreur</td><td>Alarme du contrôleur (fin de course, réinitialisation, ligne fautive)</td><td>Cliquez sur <strong>E-STOP</strong> (réinitialisation logicielle), éliminez la cause, cliquez sur <strong>Unlock $X</strong>, vérifiez le fichier et relancez.</td></tr>
+          <tr><td>macOS bloque le premier lancement</td><td>Signature ad hoc, non notariée</td><td>Cliquez sur <strong>Done</strong>, exécutez <code>xattr -dr com.apple.quarantine /Applications/FarisCAM.app</code> puis rouvrez. Voir <a href="install.html">Installation, lancement et fichiers</a>.</td></tr>
+          <tr><td>Langue d'interface inattendue</td><td>FarisCAM suit la langue système jusqu'à un choix manuel</td><td>Choisissez dans <strong>View → Language → Français / English / …</strong> ; le choix est mémorisé. Voir <a href="appearance.html">Apparence, langue et raccourcis</a>.</td></tr>
+          <tr><td>Impossible de supprimer un préréglage / d'enregistrer un nom</td><td>Les préréglages intégrés sont protégés ; les doublons sont refusés</td><td>Seuls les préréglages personnalisés enregistrés via <strong>Save…</strong> se suppriment avec ✕ ; en cas de conflit avec un préréglage intégré, choisissez un autre nom.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">4. En savoir plus</h2>
+    <ul class="checks">
+      <li>Page du projet et téléchargement : <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">github.com/Kboushi/fariscam</a> ; dernier DMG dans Releases.</li>
+      <li>Compilation en ligne de commande et régénération de l'icône : voir <a href="install.html">Installation, lancement et fichiers</a>.</li>
+      <li>Fichiers d'exemple : <code>examples/quad_plate.dxf</code> et <code>examples/quad_plate_cf3.nc</code> dans le dépôt.</li>
+      <li>Toujours bloqué ? Consultez le chapitre correspondant : <a href="overview.html">Démarrage rapide</a>, <a href="dxf.html">Import DXF</a>, <a href="toolpath.html">Trajectoires</a>, <a href="nest.html">Imbrication</a>, <a href="export.html">Exporter le G-code</a>, <a href="simulate.html">Simulation et vérification</a>, <a href="machine.html">Contrôle machine</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="appearance.html"><span class="lbl">← Précédent</span><span class="ttl">Apparence, langue et raccourcis</span></a>
+    </nav>
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

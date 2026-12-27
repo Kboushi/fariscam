@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trajectoires et préréglages · Manuel de FarisCAM</title>
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Changer le sommaire">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manuel d&#x27;utilisation</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/toolpath.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/toolpath.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/toolpath.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/toolpath.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="toolpath.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/toolpath.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Pour commencer</p>
+      <a href="overview.html">Vue d&#x27;ensemble et démarrage rapide</a>
+      <a href="install.html">Installation, lancement et fichiers</a>
+      <p class="group">Le cœur du flux de travail</p>
+      <a href="dxf.html">Import DXF et analyse des contours</a>
+      <a class="active" href="toolpath.html">Trajectoires et préréglages</a>
+      <a href="nest.html">Imbrication sur tôle</a>
+      <a href="export.html">Exporter le G-code</a>
+      <p class="group">Vérifier et usiner</p>
+      <a href="simulate.html">Simulation et vérification</a>
+      <a href="machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">Réglages et référence</p>
+      <a href="appearance.html">Apparence, langue et raccourcis</a>
+      <a href="faq.html">FAQ et dépannage</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Accueil du manuel</a> / Trajectoires et préréglages</p>
+    <h1>Trajectoires et préréglages</h1>
+    <p class="lead">L'onglet CAM de l'inspecteur est le cœur de FarisCAM : il transforme les contours en stratégie d'usinage. Ce chapitre explique chaque paramètre, les préréglages intégrés, la création de vos propres préréglages et ce que fait exactement l'aperçu vert.</p>
+
+
+    <h2 id="params">1. Le panneau CAM</h2>
+    <p>Dans l'inspecteur à droite, choisissez l'onglet <strong>CAM</strong>. De haut en bas : ligne de préréglage, formulaire de paramètres, case d'aperçu et bouton <strong>Export G-code…</strong>. Toute modification numérique recalcule la trajectoire immédiatement et le canevas reflète toujours les paramètres courants.</p>
+    <figure class="shot">
+      <img src="../../images/cam-preset.png" alt="Onglet CAM de FarisCAM avec le préréglage Carbon fibre 2 mm sélectionné">
+      <figcaption><b>Fig. 4-1</b>　Onglet CAM après sélection d'un autre préréglage : le préréglage remplit tous les champs et l'aperçu se met à jour aussitôt</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Champ (interface anglaise)</th><th>Plage / défaut</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td>Tool ⌀ (mm)</td><td>0.5 – 12.0, défaut 3.00</td><td>Diamètre de la fraise montée. La trajectoire du centre de l'outil est décalée d'une demi-valeur : vers l'extérieur pour contour extérieur et îlots, vers l'intérieur pour les trous.</td></tr>
+          <tr><td>Cut depth (mm)</td><td>0.5 – 50.0, défaut 3.00</td><td>Profondeur totale de coupe depuis Z0 (face supérieure de la tôle). Réglez-la sur l'épaisseur de la tôle pour découper entièrement. Le simulateur s'en sert pour repérer les coupes sous le dessous de la tôle.</td></tr>
+          <tr><td>Step-down (mm)</td><td>0.1 – 20.0, défaut 1.00</td><td>Descente maximale par passe. À 3 mm de profondeur et 1 mm par passe, l'outil fait trois passes : −1, −2, −3 mm.</td></tr>
+          <tr><td>Feed (mm/min)</td><td>50 – 5000, défaut 800</td><td>Avance de coupe horizontale le long du contour (G1 avec F).</td></tr>
+          <tr><td>Plunge (mm/min)</td><td>20 – 2000, défaut 300</td><td>Vitesse de plongée verticale dans la matière.</td></tr>
+          <tr><td>Spindle (rpm)</td><td>1000 – 30000, défaut 12000</td><td>Vitesse de broche, écrite en <code>M3 S…</code>. Restez dans les limites de votre machine et de la fraise.</td></tr>
+          <tr><td>Safe Z (mm)</td><td>1.0 – 50.0, défaut 5.0</td><td>Hauteur de relevé pour les déplacements rapides (G0) entre éléments. Doit dépasser la matière et tous les serrages.</td></tr>
+          <tr><td>Tabs</td><td>0 – 12, défaut 4</td><td>Nombre de languettes (Tabs) réparties régulièrement sur le contour extérieur, laissant un petit pont de matière pour que la pièce ne se détache pas en fin de coupe. 0 = aucune languette.</td></tr>
+          <tr><td>Tab width (mm)</td><td>1.0 – 30.0, défaut 6.0</td><td>Largeur de chaque languette le long du contour.</td></tr>
+          <tr><td>Tab thickness (mm)</td><td>0.0 – 5.0, défaut 0.80</td><td>Épaisseur de matière conservée sous chaque languette sur la dernière passe ; doit être inférieure à Cut depth ; 0 supprime les languettes. Retirez-les ensuite à la main ou à l'ébavureur.</td></tr>
+          <tr><td>Show toolpath preview</td><td>activé par défaut</td><td>Affiche/masque la superposition vert menthe de la trajectoire sur le canevas, sans modifier les paramètres.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">2. Les préréglages intégrés</h2>
+    <p>La liste en haut de l'onglet CAM propose quatre points de départ éprouvés ; la sélection remplit immédiatement tous les paramètres :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nom du préréglage</th><th>Outil ⌀</th><th>Profondeur</th><th>Passe</th><th>Avance</th><th>Plongée</th><th>Broche</th><th>Languettes (nombre × largeur × épaisseur)</th></tr></thead>
+        <tbody>
+          <tr><td>Carbon fibre 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>1.0 mm</td><td>800</td><td>300</td><td>12000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Carbon fibre 2 mm · ⌀2</td><td>2 mm</td><td>2 mm</td><td>0.7 mm</td><td>500</td><td>200</td><td>14000</td><td>4 × 5.0 × 0.6 mm</td></tr>
+          <tr><td>Aluminium 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>0.5 mm</td><td>400</td><td>120</td><td>14000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Acrylic 5 mm · ⌀3</td><td>3 mm</td><td>5 mm</td><td>1.5 mm</td><td>600</td><td>200</td><td>12000</td><td>4 × 8.0 × 1.0 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Attention</span>Ces valeurs ne sont que des points de départ pour les fraiseuses de bureau et petites fraises courantes. Chaque machine, broche et tôle diffère : commencez avec une avance prudente, faites un passage à vide, observez la coupe réelle puis augmentez progressivement.
+    </div>
+
+    <h2 id="custom">3. Enregistrer vos préréglages</h2>
+    <ol class="steps">
+      <li>Ajustez les paramètres (ou partez d'un préréglage intégré) jusqu'à ce que la trajectoire convienne à votre matière et à votre outil.</li>
+      <li>Cliquez sur <strong>Save…</strong> à côté de la liste, saisissez un nom dans la boîte « Save preset » et validez.</li>
+      <li>Le nouveau préréglage apparaît dans la liste et est enregistré dans <code>~/Library/Application Support/FarisCAM/presets.json</code> ; il reste disponible au prochain lancement.</li>
+      <li>Supprimer un préréglage personnalisé : sélectionnez-le et cliquez sur le petit bouton <strong>✕</strong>. Les préréglages intégrés ne peuvent pas être supprimés ; un nouveau nom ne doit pas reprendre celui d'un préréglage intégré (un message demande alors un autre nom).</li>
+    </ol>
+
+    <h2 id="calculation">4. Comment la trajectoire est calculée</h2>
+    <ul class="checks">
+      <li><strong>Compensation de rayon :</strong> chaque boucle fermée est décalée géométriquement du rayon d'outil — vers l'extérieur pour contour extérieur et îlots, vers l'intérieur pour les trous — afin que la pièce usinée corresponde au dessin.</li>
+      <li><strong>Fraisage en avalant :</strong> contour extérieur et îlots dans le sens antihoraire, trous dans le sens horaire ; avec une fraise hélicoïdale standard coupant à droite, c'est du fraisage en avalant (climb).</li>
+      <li><strong>Passes en profondeur :</strong> descente progressive de −step-down jusqu'à <code>−cut_depth</code> (la dernière passe atteint exactement la profondeur cible). L'outil remonte à Safe Z après chaque contour.</li>
+      <li><strong>Languettes :</strong> sur la dernière passe du contour extérieur, l'outil remonte à <code>−(cut_depth − tab_thickness)</code> aux Tabs emplacements sur une largeur Tab width, puis retrouve la profondeur pleine après la languette.</li>
+      <li><strong>Ordre :</strong> priorité trous → îlots → lignes ouvertes → contour extérieur ; dans chaque groupe, l'élément le plus proche de la position courante est choisi gloutonnement et la coupe démarre au point le plus proche de la boucle pour réduire les déplacements à vide.</li>
+      <li><strong>Petits éléments :</strong> les trous plus petits que l'outil ne sont pas usinables : ils sont ignorés, avec un avertissement dans la barre d'état et dans les avertissements de trajectoire CAM.</li>
+    </ul>
+
+    <h2 id="next">5. Étape suivante</h2>
+    <ul class="checks">
+      <li>Placer plusieurs copies sur une tôle : voir <a href="nest.html">Imbrication sur tôle</a>.</li>
+      <li>Transformer la trajectoire en fichier <code>.nc</code> : voir <a href="export.html">Exporter le G-code</a>.</li>
+      <li>Relire et vérifier le programme : voir <a href="simulate.html">Simulation et vérification</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="dxf.html"><span class="lbl">← Précédent</span><span class="ttl">Import DXF et analyse des contours</span></a>
+      <a class="next" href="nest.html"><span class="lbl">Suivant →</span><span class="ttl">Imbrication sur tôle</span></a>
+    </nav>
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

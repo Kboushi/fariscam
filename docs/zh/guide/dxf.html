@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导入 DXF 与轮廓识别 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/dxf.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="dxf.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/dxf.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/dxf.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/dxf.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/dxf.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a class="active" href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 导入 DXF 与轮廓识别</p>
+    <h1>导入 DXF 与轮廓识别</h1>
+    <p class="lead">垃圾进，垃圾出：刀路质量取决于一张干净、闭合的 2D 图纸。本章解释 FarisCAM 会从 DXF 中读取什么、如何给每条环分类，以及导入后需要立刻核对哪些内容。</p>
+
+
+    <h2 id="formats">1. 可以导入什么</h2>
+    <p>FarisCAM 读取 DXF 的<strong>模型空间（Model Space）</strong>，并以 0.05 mm 的容差把每条 2D 曲线离散成折线。支持的实体类型：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>实体</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>LINE</td><td>直线段。必须首尾相连组成闭合环才能成为可加工的轮廓。</td></tr>
+          <tr><td>LWPOLYLINE / POLYLINE</td><td>最适合画轮廓；在 CAD 里把多段线设为<em>闭合</em>。</td></tr>
+          <tr><td>CIRCLE</td><td>天然闭合——通常就是安装孔。</td></tr>
+          <tr><td>ARC</td><td>只有与其他实体拼成闭合环时才算闭合轮廓。</td></tr>
+          <tr><td>ELLIPSE</td><td>离散为闭合折线。</td></tr>
+          <tr><td>SPLINE</td><td>离散为折线；如果它是外轮廓或孔，请在 CAD 中闭合它。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>单位</strong>取自 DXF 文件头（<code>$INSUNITS</code>），并换算为毫米：英寸 ×25.4、英尺 ×304.8、毫米 ×1、厘米 ×10、米 ×1000。如果文件头未设置单位（或使用了不常见的单位），FarisCAM 按毫米处理。文字、标注、填充、三维实体等非路径实体会被忽略。</p>
+    <div class="tip">
+      <span class="tag">提示</span>从 CAD 导出之前：保持全部图形在 XY 平面内，把几何体放在模型空间（分解块 / INSERT），闭合每一条外轮廓和孔，并导出为 ASCII DXF（R2010 或更新版本都可以）。
+    </div>
+
+    <h2 id="import">2. 打开 DXF</h2>
+    <p>点击工具栏的 <strong>Open DXF…</strong>（或 <strong>File → Open DXF…</strong>，或按 <kbd>⌘O</kbd>），选择 <code>.dxf</code> 文件。载入后，状态栏会给出摘要，例如：</p>
+    <pre><code>examples/quad_plate.dxf  ·  90.0 × 70.0 mm  ·  1 outer / 7 holes / 0 islands / 0 open  ·  cut 1358 mm</code></pre>
+    <figure class="shot">
+      <img src="../../images/dxf-loaded.png" alt="FarisCAM 载入 examples/quad_plate.dxf 后的界面">
+      <figcaption><b>图 3-1</b>　导入后的 DXF 图纸：状态栏显示文件名、包围盒尺寸、各类轮廓数量和切削总长；刀路已经同步预览</figcaption>
+    </figure>
+    <p>文件无法解析时会弹出警告对话框并给出错误信息；能打开但没有任何可用路径时会提示没有几何。任何时候都可以点 <strong>Demo part</strong> 回到内置示例。</p>
+
+    <h2 id="classification">3. 轮廓如何分类</h2>
+    <p>每条闭合环都会与其它环比较包含关系：不在任何环内的是一条 <strong>outer</strong>（外轮廓）；外轮廓之内的是 <strong>hole</strong>（孔）；孔之内的是 <strong>island</strong>（岛，即留下来的实体材料）。没有闭合的线、弧或折线是 <strong>open</strong>（开放线）。画布用颜色区分：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类型</th><th>画布颜色</th><th>含义</th><th>加工方式</th></tr></thead>
+        <tbody>
+          <tr><td>outer</td><td>金色</td><td>零件最外层闭合边界</td><td>刀具向外偏置；最后加工，并在最后一层留桥位（Tabs）</td></tr>
+          <tr><td>hole</td><td>珊瑚色</td><td>外轮廓内部的闭合环</td><td>刀具向内偏置；最先加工，保证零件仍有支撑</td></tr>
+          <tr><td>island</td><td>绿色</td><td>孔内部的闭合环（需要保留的材料）</td><td>刀具向外偏置；在孔之后、外轮廓之前加工</td></tr>
+          <tr><td>open</td><td>琥珀色</td><td>没有闭合的线、弧或折线</td><td>不当作孔挖，而是沿开放线走一刀；如果你本意是孔，请检查图纸</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>叠加在轮廓上的薄荷绿线是刀具中心路径（按刀具半径偏置的结果）；灰色虚线是特征之间在 Safe Z 高度的快速空程。</p>
+
+    <h2 id="check">4. 导入后检查什么</h2>
+    <ul class="checks">
+      <li><strong>尺寸：</strong>把状态栏里的 <code>W × H</code> 和你图纸的实际尺寸对比。相差 25.4 倍（或 1/25.4）说明单位不对——在 CAD 里改好单位再导出。</li>
+      <li><strong>数量：</strong>示例板在状态栏显示 <code>1 outer / 7 holes / 0 islands / 0 open</code>。如果本应全是闭合轮廓的零件 <code>open</code> 不为 0，说明有环断开。</li>
+      <li><strong>孔：</strong>你画的每个孔都应显示为珊瑚色。比刀具直径还小的孔会被自动跳过，并在切削长度后面给出警告（例如 <code>⚠ hole loop skipped: too small for ⌀6 mm tool</code>）。</li>
+      <li><strong>刀路：</strong>绿色路径应以均匀的偏移贴合每条轮廓。用 CAM 标签页的 <strong>Show toolpath preview</strong> 开关显示/隐藏；滚轮缩放，拖动平移，按 <kbd>F</kbd> 适应窗口。</li>
+    </ul>
+
+    <h2 id="troubleshooting">5. 常见导入问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象</th><th>可能原因</th><th>解决办法</th></tr></thead>
+        <tbody>
+          <tr><td>零件大/小了 25.4 倍</td><td>DXF 单位是英寸或单位设置不对</td><td>在 CAD 里设置正确单位后重新导出；或把几何缩放 25.4 倍 / 除以 25.4。</td></tr>
+          <tr><td>画布空白 / 提示没有几何</td><td>图形在图纸空间、块内，或不是 2D 路径</td><td>把几何移到模型空间，分解块（INSERT）和三维对象为 2D 曲线，再导出。</td></tr>
+          <tr><td>数量显示为 <code>open</code> 而不是孔</td><td>多段线或圆弧之间有缺口</td><td>在 CAD 里闭合环（端点吸附，或用 JOIN / CLOSE），重新导出。</td></tr>
+          <tr><td>警告 "loop skipped: too small for ⌀… mm tool"</td><td>孔比刀具还小</td><td>在 CAM 标签页换更小直径的刀具，或忽略 / 删除这个孔。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. 下一步</h2>
+    <ul class="checks">
+      <li>设置刀具、切深、进给和桥位：见<a href="toolpath.html">刀路参数与工艺预设</a>。</li>
+      <li>把多份零件排到一张板上：见<a href="nest.html">板材排版</a>。</li>
+      <li>保存程序：见<a href="export.html">导出 G 代码</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="install.html"><span class="lbl">← 返回</span><span class="ttl">安装、启动与文件</span></a>
+      <a class="next" href="toolpath.html"><span class="lbl">下一章 →</span><span class="ttl">刀路参数与工艺预设</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

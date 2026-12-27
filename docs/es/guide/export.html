@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exportar G-code · Manual de FarisCAM</title>
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Cambiar índice">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manual de usuario</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Inicio rápido</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/export.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/export.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/export.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/export.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/export.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="export.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Para empezar</p>
+      <a href="overview.html">Vista general e inicio rápido</a>
+      <a href="install.html">Instalación, inicio y archivos</a>
+      <p class="group">El flujo principal</p>
+      <a href="dxf.html">Importar DXF y análisis de contornos</a>
+      <a href="toolpath.html">Trayectorias y preajustes</a>
+      <a href="nest.html">Anidado en chapa</a>
+      <a class="active" href="export.html">Exportar G-code</a>
+      <p class="group">Verificar y mecanizar</p>
+      <a href="simulate.html">Simulación y verificación</a>
+      <a href="machine.html">Control GRBL / FluidNC</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Aspecto, idioma y atajos</a>
+      <a href="faq.html">Preguntas frecuentes y solución de problemas</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Inicio del manual</a> / Exportar G-code</p>
+    <h1>Exportar G-code</h1>
+    <p class="lead">La exportación es el momento en que el dibujo se convierte en programa de máquina. Este capítulo explica cómo guardar el archivo .nc, qué contiene el G-code generado y qué controles no debes saltarte antes de enviarlo a la fresadora.</p>
+
+
+    <h2 id="export">1. Paso a paso</h2>
+    <ol class="steps">
+      <li>Comprueba que la pieza, el anidado y los parámetros CAM son los que quieres: al exportar siempre se regenera la trayectoria con los valores actuales.</li>
+      <li>Pulsa <strong>Export G-code…</strong> en cualquiera de los tres sitios: barra de herramientas, botón burdeos al final de la pestaña CAM o <strong>File → Export G-code…</strong> (<kbd>⌘S</kbd>).</li>
+      <li>Elige carpeta y nombre en el diálogo de guardado. El nombre predeterminado viene del dibujo: <code>quad_plate.dxf</code> propone <code>quad_plate.nc</code>; la pieza de ejemplo, <code>demo_plate.nc</code>; un anidado, <code>nested.nc</code>.</li>
+      <li>Pulsa Guardar. La barra de estado muestra <code>Saved /ruta/nombre.nc</code>; si cancelas el diálogo no se escribe nada.</li>
+    </ol>
+
+    <h2 id="format">2. Qué contiene el archivo</h2>
+    <p>La salida es G-code de texto en dialecto GRBL, que se abre con cualquier editor. Al principio hay comentarios con los datos del proceso y luego el programa:</p>
+    <pre><code>%
+( FarisCAM )
+( quad_plate_cf3.nc )
+( tool dia 3 mm, depth 3 mm, stepdown 1 mm )
+( feed 800 mm/min, plunge 300 mm/min, tabs 4 x 6 x 0.8 mm )
+G21
+G90
+G17
+G94
+M3 S12000
+G0 Z5.000
+G0 X8.132 Y2.467 Z5.000
+G1 Z-1.000 F300
+G1 X8.335 Y1.658
+...
+G0 Z5.000
+M5
+M30
+%</code></pre>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Código</th><th>Significado en los archivos de FarisCAM</th></tr></thead>
+        <tbody>
+          <tr><td><code>%</code></td><td>Marcas de inicio / fin de programa (GRBL lo acepta e ignora).</td></tr>
+          <tr><td><code>( … )</code></td><td>Comentario: nombre de la app, del archivo, diámetro de herramienta, profundidad, avance y datos de pestañas para comprobación rápida.</td></tr>
+          <tr><td><code>G21</code> / <code>G90</code> / <code>G17</code> / <code>G94</code></td><td>Milímetros, coordenadas absolutas, plano XY, avance por minuto.</td></tr>
+          <tr><td><code>M3 S12000</code></td><td>Husillo en marcha adelante a las RPM configuradas.</td></tr>
+          <tr><td><code>G0 Z5.000</code> / <code>G0 X… Y… Z…</code></td><td>Desplazamientos rápidos a Safe Z: entre contornos y al inicio del siguiente elemento.</td></tr>
+          <tr><td><code>G1 Z… F…</code></td><td>Penetración vertical en el material a velocidad Plunge.</td></tr>
+          <tr><td><code>G1 X… Y…</code></td><td>Corte lineal a velocidad Feed (F se omite si no cambia).</td></tr>
+          <tr><td><code>M5</code> / <code>M30</code></td><td>Apagado del husillo, fin de programa.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>FarisCAM emite solo movimientos lineales <code>G0</code>/<code>G1</code>, omite a propósito las órdenes modales para mantener el archivo compacto y redondea las coordenadas a 0,001 mm. El archivo <code>examples/quad_plate_cf3.nc</code> (1658 líneas) del repositorio se generó desde <code>examples/quad_plate.dxf</code> con el preajuste «Carbon fibre 3 mm · ⌀3».</p>
+
+    <h2 id="safety">3. Antes de cortar</h2>
+    <div class="warn">
+      <span class="tag">Atención</span>Antes de enviar el archivo a la máquina, muestra siempre la vista previa de la trayectoria y pasa <strong>Simulate G-code…</strong> sobre el archivo exportado. Comprueba que diámetro de herramienta, profundidad y pestañas coinciden con la chapa y la fresa reales. No te fíes solo de que la exportación no dio error: exportar bien solo significa que se pudo escribir el G-code, no que la fresa vaya a aguantar el corte.
+    </div>
+    <ul class="checks">
+      <li><strong>Herramienta y profundidad:</strong> los valores de los comentarios de cabecera deben coincidir con la fresa montada y el espesor de la chapa.</li>
+      <li><strong>Origen:</strong> las coordenadas G-code son relativas al origen de pieza de la máquina (X0 Y0 Z0 = cara superior de la chapa). Fija el origen en la pestaña Machine antes de ejecutar.</li>
+      <li><strong>Pestañas:</strong> para corte completo deja algunas pestañas para que la pieza no salte en la última pasada.</li>
+      <li><strong>Simulación:</strong> confirma «✓ No issues» y reproduce para detectar desplazamientos rápidos o cortes en el aire inesperados.</li>
+    </ul>
+
+    <h2 id="regen">4. Qué hacer si cambias algo después</h2>
+    <p>Si hay un programa cargado en el simulador, la vista previa en vivo del lienzo se desactiva automáticamente. Al cambiar de pieza, elegir otro preajuste o modificar cualquier parámetro CAM, el programa simulado se descarta y vuelve la vista previa verde en vivo. Reexporta tras cualquier cambio: no hay un paso separado de «guardar proyecto»; los parámetros CAM se conservan en la app (o en los preajustes que guardes).</p>
+
+    <h2 id="next">5. Siguiente paso</h2>
+    <ul class="checks">
+      <li>Revisar en detalle el programa exportado: ver <a href="simulate.html">Simulación y verificación</a>.</li>
+      <li>Enviarlo al controlador: ver <a href="machine.html">Control GRBL / FluidNC</a>.</li>
+      <li>Los archivos de ejemplo están en la carpeta <code>examples/</code> del repositorio.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="nest.html"><span class="lbl">← Anterior</span><span class="ttl">Anidado en chapa</span></a>
+      <a class="next" href="simulate.html"><span class="lbl">Siguiente →</span><span class="ttl">Simulación y verificación</span></a>
+    </nav>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

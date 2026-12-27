@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuel d&#x27;utilisation de FarisCAM</title>
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Changer le sommaire">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manuel d&#x27;utilisation</span></a>
+  <nav class="topnav">
+    <a href="guide/overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../index.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/index.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/index.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/index.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Pour commencer</p>
+      <a href="guide/overview.html">Vue d&#x27;ensemble et démarrage rapide</a>
+      <a href="guide/install.html">Installation, lancement et fichiers</a>
+      <p class="group">Le cœur du flux de travail</p>
+      <a href="guide/dxf.html">Import DXF et analyse des contours</a>
+      <a href="guide/toolpath.html">Trajectoires et préréglages</a>
+      <a href="guide/nest.html">Imbrication sur tôle</a>
+      <a href="guide/export.html">Exporter le G-code</a>
+      <p class="group">Vérifier et usiner</p>
+      <a href="guide/simulate.html">Simulation et vérification</a>
+      <a href="guide/machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">Réglages et référence</p>
+      <a href="guide/appearance.html">Apparence, langue et raccourcis</a>
+      <a href="guide/faq.html">FAQ et dépannage</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <section class="hero">
+      <p class="eyebrow">FARISCAM v0.1.0 · MANUEL D&#x27;UTILISATION</p>
+      <h1>Manuel d&#x27;utilisation de FarisCAM</h1>
+      <p>FarisCAM est une application de bureau macOS de CAM 2D pour la découpe de tôles sur CNC. Ce manuel est composé de 10 chapitres indépendants et illustrés qui vous mènent, étape par étape, d'un dessin DXF à une machine : quoi faire d'abord, quoi faire ensuite — jusqu'à l'envoi direct vers votre fraiseuse GRBL / FluidNC.</p>
+      <div class="hero-tags">
+        <span>Import DXF et analyse des contours</span>
+        <span>Trajectoires et préréglages</span>
+        <span>Imbrication sur tôle</span>
+        <span>Export G-code compatible GRBL</span>
+        <span>Simulation et contrôle du programme</span>
+        <span>Contrôle machine GRBL / FluidNC</span>
+        <span>Six langues d'interface</span>
+      </div>
+    </section>
+
+    <figure class="shot hero-figure">
+      <img src="../images/interface-overview.png" alt="Vue d&#x27;ensemble de la fenêtre principale de FarisCAM avec 7 repères numérotés">
+      <figcaption><b>Vue d'ensemble de l'interface</b> : les sept numéros de l'image désignent successivement la barre d'outils, le canevas, les onglets de l'inspecteur, le panneau préréglage et paramètres, la case d'aperçu et le bouton d'export, le panneau de simulation et la barre d'état (détails dans « Vue d'ensemble et démarrage rapide »).</figcaption>
+    </figure>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span><b>À propos des captures et des noms</b> : ce manuel est en français, mais toutes les captures montrent l'<b>interface anglaise</b> de FarisCAM (View → Language → English). Les noms des éléments d'interface sont donc cités tels qu'ils apparaissent dans l'application, par exemple « Open DXF… », pour que vous puissiez les retrouver sur les captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2>Commencez ici</h2>
+    <ol class="steps">
+      <li><strong>Ouvrez un dessin ou utilisez la pièce de démo</strong> : au démarrage, FarisCAM charge automatiquement la platine quadrirotor 90 × 70 mm intégrée et calcule aussitôt la trajectoire. Cliquez sur « Open DXF… » (<kbd>⌘O</kbd>) pour charger votre dessin, ou « Demo part » pour revenir à la pièce de démo.</li>
+      <li><strong>Choisissez un préréglage</strong> : dans l'onglet <strong>CAM</strong> de l'inspecteur à droite, sélectionnez un préréglage intégré (par exemple « Carbon fibre 3 mm · ⌀3 ») ou ajustez le diamètre d'outil, la profondeur, la descente par passe, l'avance et les languettes. L'aperçu se met à jour instantanément.</li>
+      <li><strong>Exportez le G-code</strong> : cliquez sur « Export G-code… » (<kbd>⌘S</kbd>) pour enregistrer un fichier <code>.nc</code>. C'est le fichier que la machine lira réellement.</li>
+      <li><strong>Simulez et vérifiez</strong> : cliquez sur « Simulate G-code… » pour ouvrir le fichier exporté, lancez la lecture et consultez le résultat des contrôles automatiques. Corrigez toutes les erreurs ✖ avant de passer sur la machine.</li>
+      <li><strong>Optionnel : imbrication et usinage</strong> : « Nest… » remplit une tôle avec des copies de la pièce ; l'onglet <strong>Machine</strong> se connecte en USB à un contrôleur GRBL / FluidNC et envoie le travail.</li>
+    </ol>
+
+    <h2>Parcourir par fonction</h2>
+
+    <p class="group-title">Pour commencer</p>
+    <div class="card-grid">
+      <a class="card" href="guide/overview.html">
+        <h3><span class="num">01</span>Vue d&#x27;ensemble et démarrage rapide</h3>
+        <p>Découvrez les 7 zones principales de la fenêtre, la barre d&#x27;outils et les trois menus, puis produisez votre premier fichier G-code en cinq minutes.</p>
+      </a>
+      <a class="card" href="guide/install.html">
+        <h3><span class="num">02</span>Installation, lancement et fichiers</h3>
+        <p>Installer depuis le DMG, gérer l&#x27;alerte Gatekeeper de macOS, lancer depuis les sources, et savoir où sont enregistrés réglages, préréglages et exemples.</p>
+      </a>
+    </div>
+    <p class="group-title">Le cœur du flux de travail</p>
+    <div class="card-grid">
+      <a class="card" href="guide/dxf.html">
+        <h3><span class="num">03</span>Import DXF et analyse des contours</h3>
+        <p>Entités DXF et unités prises en charge, ouverture du dessin, classement en contour extérieur / trou / îlot / ouvert, et ce qu&#x27;il faut vérifier après l&#x27;import.</p>
+      </a>
+      <a class="card" href="guide/toolpath.html">
+        <h3><span class="num">04</span>Trajectoires et préréglages</h3>
+        <p>Le rôle de chaque champ du panneau CAM, les quatre préréglages intégrés, comment enregistrer vos propres préréglages et comment la trajectoire est calculée (décalage, passes, languettes, ordre).</p>
+      </a>
+      <a class="card" href="guide/nest.html">
+        <h3><span class="num">05</span>Imbrication sur tôle</h3>
+        <p>Utiliser la boîte Nest pour placer plusieurs copies sur une tôle avec marge, espacement et rotation à 90°, et lire le taux d&#x27;utilisation.</p>
+      </a>
+      <a class="card" href="guide/export.html">
+        <h3><span class="num">06</span>Exporter le G-code</h3>
+        <p>Enregistrer la pièce ou l&#x27;imbrication dans un fichier .nc compatible GRBL, comprendre son contenu et les vérifications indispensables avant la coupe.</p>
+      </a>
+    </div>
+    <p class="group-title">Vérifier et usiner</p>
+    <div class="card-grid">
+      <a class="card" href="guide/simulate.html">
+        <h3><span class="num">07</span>Simulation et vérification</h3>
+        <p>Charger un fichier .nc, le relire dans le panneau Simulation et comprendre les contrôles automatiques : limites logicielles, collision en rapide, profondeur et coupe dans le vide.</p>
+      </a>
+      <a class="card" href="guide/machine.html">
+        <h3><span class="num">08</span>Contrôle GRBL / FluidNC</h3>
+        <p>Se connecter à un contrôleur GRBL / FluidNC par port série USB, envoyer un travail avec état et progression en direct, et utiliser pause, prise d&#x27;origine, remises à zéro, arrêt d&#x27;urgence et déverrouillage.</p>
+      </a>
+    </div>
+    <p class="group-title">Réglages et référence</p>
+    <div class="card-grid">
+      <a class="card" href="guide/appearance.html">
+        <h3><span class="num">09</span>Apparence, langue et raccourcis</h3>
+        <p>Apparence claire / sombre selon macOS, six langues d&#x27;interface (l&#x27;arabe de droite à gauche), tous les raccourcis clavier et souris, et la fenêtre À propos.</p>
+      </a>
+      <a class="card" href="guide/faq.html">
+        <h3><span class="num">10</span>FAQ et dépannage</h3>
+        <p>Le flux complet en une page, la liste de contrôle avant la coupe et les solutions des problèmes les plus fréquents en DXF, trajectoire, simulation, machine et langue.</p>
+      </a>
+      <a class="card" href="guide/overview.html#menus">
+        <h3><span class="num">Annexe</span>Vue d&#x27;ensemble de la barre de menus</h3>
+        <p>Toutes les entrées des menus File / View / Help, ainsi que les boutons de la barre d&#x27;outils et les raccourcis clavier.</p>
+      </a>
+    </div>
+
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التحكم المباشر بـ GRBL / FluidNC · دليل FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/machine.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/machine.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="machine.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/machine.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/machine.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/machine.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a href="nest.html">ترتيب القطع على الصفيحة</a>
+      <a href="export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="simulate.html">المحاكاة والفحص</a>
+      <a class="active" href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">الصفحة الرئيسية للدليل</a> / التحكم المباشر بـ GRBL / FluidNC</p>
+    <h1>التحكم المباشر بـ GRBL / FluidNC</h1>
+    <p class="lead">إذا كانت لديك آلة حفر GRBL أو FluidNC فيمكنك من علامة تبويب Machine تشغيل المهمة مباشرة من FarisCAM دون برنامج إرسال إضافي. يعرفك هذا الفصل على الاتصال وإرسال المهام وكل زر تحكم، وقواعد السلامة الإلزامية للتشغيل على آلة حقيقية.</p>
+
+
+    <div class="warn">
+      <span class="tag">السلامة أولاً</span>آلة الحفر CNC آلة حقيقية: صفر خاطئ أو تثبيت مرتخٍ أو طول أداة خاطئ قد يكسر الأداة أو يتلف القطعة أو الآلة نفسها. حاكِ أولاً، ثم نفّذ جولة في الهواء، وأخيراً اقطع المادة؛ واجعل زر الطوارئ الفيزيائي في متناول يدك، ولا تترك المهمة دون مراقبة. زر E-STOP في البرنامج يرسل إعادة تشغيل برمجية ولا يُغني عن زر الطوارئ الفيزيائي.
+    </div>
+
+    <h2 id="connect">1. الاتصال بجهاز التحكم</h2>
+    <ol class="steps">
+      <li>صِل لوحة التحكم (GRBL 1.1 أو FluidNC) بجهاز Mac بكابل USB للبيانات، ثم شغّل الآلة.</li>
+      <li>افتح المفتش على اليمين واضغط علامة تبويب <strong>Machine</strong>.</li>
+      <li>اختر جهاز التحكم من <strong>قائمة المنفذ</strong> (مثل <code>/dev/cu.usbserial-…</code>). إذا كانت القائمة فارغة تظهر «(no serial ports found)»: تأكد من الكابل ثم اضغط زر <strong>⟳</strong> للتحديث، وأغلق برامج المنفذ التسلسلي الأخرى (Arduino IDE وCandle...)، أو جرّب كابل بيانات آخر / منفذ USB مباشراً.</li>
+      <li>اختر <strong>سرعة البود</strong>: 115200 هي افتراضي GRBL وتصلح لمعظم اللوحات؛ وFluidNC يستخدم 115200 أيضاً عادة. والخيارات الأخرى 250000 و230400 و57600.</li>
+      <li>اضغط <strong>Connect</strong>. يتحول الزر إلى «Disconnect» وتبدأ القراءات بالتحديث: <strong>State</strong> (Idle / Run / Hold / Alarm...) و<strong>Position</strong> (X وY وZ) و<strong>Feed / S</strong> (التغذية وسرعة المغزل الحيّتان).</li>
+    </ol>
+    <figure class="shot">
+      <img src="../../images/machine-panel.png" alt="علامة تبويب Machine في مفتش FarisCAM">
+      <figcaption><b>شكل 8-1</b>　علامة تبويب Machine: قائمة المنفذ والتحديث، وسرعة البود وConnect، والقراءات الحيّة، وتقدم المهمة، وأزرار التشغيل والتصفير والطوارئ</figcaption>
+    </figure>
+    <p>قبل الاتصال تكون جميع أزرار الأوامر (عدا Connect) معطّلة. وأثناء إرسال المهمة لا تتاح إلا Pause وResume وE-STOP.</p>
+
+    <h2 id="run">2. إرسال البرنامج</h2>
+    <ol class="steps">
+      <li>اتصل بجهاز التحكم أولاً (انظر أعلاه).</li>
+      <li>اضغط <strong>Run G-code on machine…</strong> (أو <strong>File → Run G-code on machine…</strong>) واختر ملف <code>.nc</code> الذي صدّرته وتحققت منه في المحاكي.</li>
+      <li>تُرسل المهمة سطراً بسطر وفق التحكم بتدفق عدّ الأحرف في GRBL، فلا تُغرق ذاكرة جهاز التحكم. يتقدم الشريط ويظهر في التسمية ما يشبه <code>Sending… 240 / 1658 lines</code>.</li>
+      <li>عند تأكيد السطر الأخير تظهر التسمية <code>Done ✓ (N lines)</code>؛ وإذا أبلغ جهاز التحكم عن خطأ تظهر <code>Error ✖ — press E-STOP, then Unlock $X</code>.</li>
+    </ol>
+    <p>إذا توقفت المهمة بسبب إنذار: اضغط <strong>E-STOP</strong> (إعادة تشغيل برمجية)، وأزل السبب، ثم اضغط <strong>Unlock $X</strong> لرفع حالة الإنذار قبل إعادة التشغيل.</p>
+
+    <h2 id="controls">3. أزرار التحكم</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الزر (الواجهة الإنجليزية)</th><th>G-code / الإجراء</th><th>متى يكون متاحاً</th></tr></thead>
+        <tbody>
+          <tr><td>Connect / Disconnect</td><td>فتح / إغلاق المنفذ التسلسلي وبدء / إيقاف استقصاء الحالة.</td><td>دائماً (بعد اختيار المنفذ).</td></tr>
+          <tr><td>Run G-code on machine…</td><td>اختيار ملف <code>.nc</code> / <code>.gcode</code> وإرساله إلى جهاز التحكم.</td><td>متصل ولا توجد مهمة جارية.</td></tr>
+          <tr><td>Pause</td><td>تعليق التغذية (<code>!</code>) — إيقاف الحركة مع البقاء في الموضع.</td><td>متصل (أثناء المهمة).</td></tr>
+          <tr><td>Resume</td><td>بدء الدورة (<code>~</code>) — المتابعة من نقطة التعليق.</td><td>متصل (أثناء المهمة).</td></tr>
+          <tr><td>$H Home</td><td>تنفيذ التصفير المرجعي والعثور على مفاتيح الحدود.</td><td>متصل ولا توجد مهمة جارية.</td></tr>
+          <tr><td>Zero XY</td><td><code>G10 L20 P1 X0 Y0</code> — جعل موضع X/Y الحالي صفر العمل.</td><td>متصل ولا توجد مهمة جارية.</td></tr>
+          <tr><td>Zero Z</td><td><code>G10 L20 P1 Z0</code> — جعل موضع Z الحالي صفر العمل (سطح الصفيحة العلوي).</td><td>متصل ولا توجد مهمة جارية.</td></tr>
+          <tr><td>E-STOP</td><td>إعادة تشغيل برمجية (Ctrl-X) — إيقاف الحركة فوراً ومغادرة GRBL إلى حالة الاستعداد.</td><td>متصل.</td></tr>
+          <tr><td>Unlock $X</td><td>رفع قفل الإنذار في GRBL بعد التأكد من سلامة الآلة.</td><td>متصل ولا توجد مهمة جارية.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="flow">4. قائمة الفحص لأول تشغيل</h2>
+    <ol class="steps">
+      <li>حاكِ ملف <code>.nc</code> في FarisCAM وتأكد من خلوّه من أخطاء ✖.</li>
+      <li>ثبّت الصفيحة بإحكام، وركّب الأداة الصحيحة وتأكد من إحكامها.</li>
+      <li>شغّل الآلة، واتصل من علامة تبويب Machine، ونفّذ <strong>$H Home</strong> (للآلات ذات مفاتيح التصفير؛ وإن لم تكن فيها فحرّكها يدوياً إلى موضع آمن).</li>
+      <li>انتقل إلى نقطة العمل المطلوبة واضغط <strong>Zero XY</strong>؛ ثم اجعل رأس الأداة يلامس سطح الصفيحة برفق واضغط <strong>Zero Z</strong>.</li>
+      <li>نفّذ <strong>جولة في الهواء</strong> (بارتفاع أداة مرتفع أو دون مادة): شغّلها بـ <strong>Run G-code on machine…</strong> ويدك قرب E-STOP، وتأكد أن الأداة تدور حول الكفافات وتعود إلى Safe Z.</li>
+      <li>ابدأ القطع الفعلي وراقب الطبقات الأولى وجمع الغبار؛ وعند أي صوت أو منظر غير طبيعي اضغط <strong>Pause</strong>.</li>
+      <li>بعد الانتهاء يتوقف المغزل (M5) وترتفع الأداة؛ أخرج القطعة ونظّف الوصلات.</li>
+    </ol>
+
+    <h2 id="safety">5. السلامة والقيود</h2>
+    <ul class="checks">
+      <li>زر E-STOP هو <strong>إعادة تشغيل برمجية</strong>؛ والإيقاف الآمن حقاً لا يتم إلا بمفتاح الطوارئ الفيزيائي الذي يقطع تغذية المحركات.</li>
+      <li>فحص الحدود اللينة في FarisCAM يُجرى أثناء المحاكاة على Mac، ولا يفحص حدود جهاز التحكم نفسها — فاضبط حدود المشوار في إعداد GRBL / FluidNC أيضاً.</li>
+      <li>يفتح FarisCAM المنفذ التسلسلي فقط عند ضغط Connect؛ ويُحرَّر عند إغلاق النافذة أو الضغط على Disconnect.</li>
+      <li>استخدم لإعداد المحاكاة والتشغيل إصدار FarisCAM والإعدادات نفسها؛ وإذا غيّرت المعلمات في المنتصف فأعد التصدير والمحاكاة.</li>
+    </ul>
+
+    <h2 id="next">6. الخطوة التالية</h2>
+    <ul class="checks">
+      <li>تغيير لغة الواجهة أو المظهر: انظر <a href="appearance.html">المظهر واللغة والاختصارات</a>.</li>
+      <li>لا يتصل المنفذ أو فشلت المهمة؟ انظر <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="simulate.html"><span class="lbl">→ السابق</span><span class="ttl">المحاكاة والفحص</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">التالي ←</span><span class="ttl">المظهر واللغة والاختصارات</span></a>
+    </nav>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

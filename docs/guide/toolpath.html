@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolpaths &amp; Process Presets · FarisCAM User Guide</title>
+<meta name="description" content="FarisCAM desktop 2D CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Quick Start</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="toolpath.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/toolpath.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/toolpath.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/toolpath.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/toolpath.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/toolpath.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="install.html">Installing, Launching &amp; Files</a>
+      <p class="group">Core Workflow</p>
+      <a href="dxf.html">Importing DXF &amp; Contour Analysis</a>
+      <a class="active" href="toolpath.html">Toolpaths &amp; Process Presets</a>
+      <a href="nest.html">Nesting Parts on a Sheet</a>
+      <a href="export.html">Exporting G-code</a>
+      <p class="group">Check &amp; Run</p>
+      <a href="simulate.html">Simulation &amp; Checks</a>
+      <a href="machine.html">GRBL / FluidNC Machine Control</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+      <a href="faq.html">Troubleshooting &amp; FAQ</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Toolpaths &amp; Process Presets</p>
+    <h1>Toolpaths &amp; Process Presets</h1>
+    <p class="lead">The Inspector's CAM tab is the heart of FarisCAM: it turns contours into a cutting strategy. This chapter explains every parameter, the built-in presets and how to add your own, and what the green toolpath preview actually does.</p>
+
+
+    <h2 id="params">1. The CAM Panel</h2>
+    <p>Select the <strong>CAM</strong> tab in the Inspector on the right. From top to bottom you find the preset row, the parameter form, the preview checkbox and the <strong>Export G-code…</strong> button. Every numeric field recalculates the toolpath immediately, so the canvas always shows the result of the current settings.</p>
+    <figure class="shot">
+      <img src="../images/cam-preset.png" alt="FarisCAM CAM tab with the Carbon fibre 2 mm preset selected">
+      <figcaption><b>Figure 4-1</b>　The CAM tab with a different preset selected: selecting a preset fills every field and the toolpath preview updates right away</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field (English UI)</th><th>Range / default</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Tool ⌀ (mm)</td><td>0.5 – 12.0, default 3.00</td><td>Diameter of the installed cutter. The centre path is offset by half of this value: outward for outer contours and islands, inward for holes.</td></tr>
+          <tr><td>Cut depth (mm)</td><td>0.5 – 50.0, default 3.00</td><td>Total depth to cut, measured from Z0 (the top surface of the plate). For a through cut set it to the sheet thickness. The simulation uses this value to warn about cuts below the plate bottom.</td></tr>
+          <tr><td>Step-down (mm)</td><td>0.1 – 20.0, default 1.00</td><td>Maximum depth removed per pass. With a 3 mm cut depth and 1 mm step-down the tool makes three passes: −1, −2, −3 mm.</td></tr>
+          <tr><td>Feed (mm/min)</td><td>50 – 5000, default 800</td><td>Horizontal cutting speed while following the contour (G1 with F).</td></tr>
+          <tr><td>Plunge (mm/min)</td><td>20 – 2000, default 300</td><td>Vertical entry speed when lowering into the material.</td></tr>
+          <tr><td>Spindle (rpm)</td><td>1000 – 30000, default 12000</td><td>Spindle speed written as <code>M3 S…</code>. Keep it within your router and bit limits.</td></tr>
+          <tr><td>Safe Z (mm)</td><td>1.0 – 50.0, default 5.0</td><td>Height above the part used for rapid travel (G0) between features. Must be above the material and any clamps.</td></tr>
+          <tr><td>Tabs</td><td>0 – 12, default 4</td><td>Number of holding tabs (small bridges left uncut) spaced around the outer contour so the part does not come loose. 0 means no tabs.</td></tr>
+          <tr><td>Tab width (mm)</td><td>1.0 – 30.0, default 6.0</td><td>Length of each tab along the contour.</td></tr>
+          <tr><td>Tab thickness (mm)</td><td>0.0 – 5.0, default 0.80</td><td>How much material stays under each tab on the final pass. Must be smaller than Cut depth; 0 disables tabs. Remove tabs by hand or with a finishing pass after cutting.</td></tr>
+          <tr><td>Show toolpath preview</td><td>On by default</td><td>Switches the mint-green toolpath overlay on the canvas on / off without changing any parameter.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">2. Built-in Process Presets</h2>
+    <p>The preset dropdown at the top of the CAM tab starts with four tested starting points. Selecting one instantly fills all parameters:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Preset</th><th>Tool ⌀</th><th>Depth</th><th>Step-down</th><th>Feed</th><th>Plunge</th><th>Spindle</th><th>Tabs (count × width × thickness)</th></tr></thead>
+        <tbody>
+          <tr><td>Carbon fibre 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>1.0 mm</td><td>800</td><td>300</td><td>12000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Carbon fibre 2 mm · ⌀2</td><td>2 mm</td><td>2 mm</td><td>0.7 mm</td><td>500</td><td>200</td><td>14000</td><td>4 × 5.0 × 0.6 mm</td></tr>
+          <tr><td>Aluminium 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>0.5 mm</td><td>400</td><td>120</td><td>14000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Acrylic 5 mm · ⌀3</td><td>3 mm</td><td>5 mm</td><td>1.5 mm</td><td>600</td><td>200</td><td>12000</td><td>4 × 8.0 × 1.0 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Caution</span>These values are starting points for typical hobby routers and small bits. Every machine, spindle and sheet of material is different: start with conservative feeds, do an air cut, and increase speed only after watching the first real cut.
+    </div>
+
+    <h2 id="custom">3. Saving Your Own Presets</h2>
+    <ol class="steps">
+      <li>Adjust the parameters (or start from a built-in preset) until the toolpath matches your material and bit.</li>
+      <li>Click <strong>Save…</strong> next to the dropdown. Type a name in the <em>Save preset</em> dialog and confirm.</li>
+      <li>Your preset appears in the dropdown and is saved to <code>~/Library/Application Support/FarisCAM/presets.json</code>, so it is available next launch.</li>
+      <li>To remove a custom preset, select it and click the small <strong>✕</strong> button. Built-in presets cannot be deleted, and new presets may not reuse a built-in name (you get a message asking for another name).</li>
+    </ol>
+
+    <h2 id="calculation">4. How the Toolpath Is Calculated</h2>
+    <ul class="checks">
+      <li><strong>Radius compensation:</strong> every closed contour is offset by half the tool diameter with a geometric buffer — outward for outer contours and islands, inward for holes — so the finished part matches the drawing size.</li>
+      <li><strong>Climb milling:</strong> outer contours and islands are cut counter-clockwise, holes clockwise, giving climb milling with a standard right-hand spiral bit.</li>
+      <li><strong>Depth passes:</strong> the cut is split into passes at −step-down increments until <code>−cut_depth</code> is reached (the last pass is never deeper than needed). Between contours the tool retracts to Safe Z.</li>
+      <li><strong>Tabs:</strong> on the outer contour, Tabs × Tab width positions are left as bridges on the final pass: the tool lifts to <code>−(cut_depth − tab_thickness)</code> over each tab segment, then resumes the full depth.</li>
+      <li><strong>Order:</strong> features are machined in the order holes → islands → open lines → outer contours, picking the nearest feature first inside each group and starting at the nearest point of the loop, to keep rapid travel short.</li>
+      <li><strong>Small features:</strong> a hole smaller than the tool cannot be cut; it is skipped and reported as a warning in the status bar and in the CAM toolpath.</li>
+    </ul>
+
+    <h2 id="next">5. Next Steps</h2>
+    <ul class="checks">
+      <li>Place multiple copies on one sheet: see <a href="nest.html">Nesting Parts on a Sheet</a>.</li>
+      <li>Turn the toolpath into a <code>.nc</code> file: see <a href="export.html">Exporting G-code</a>.</li>
+      <li>Play back and verify the program: see <a href="simulate.html">Simulation &amp; Checks</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="dxf.html"><span class="lbl">← Back</span><span class="ttl">Importing DXF &amp; Contour Analysis</span></a>
+      <a class="next" href="nest.html"><span class="lbl">Next →</span><span class="ttl">Nesting Parts on a Sheet</span></a>
+    </nav>
+<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.1.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

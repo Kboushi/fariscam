@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importar DXF y análisis de contornos · Manual de FarisCAM</title>
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Cambiar índice">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manual de usuario</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Inicio rápido</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/dxf.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/dxf.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/dxf.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/dxf.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/dxf.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="dxf.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Para empezar</p>
+      <a href="overview.html">Vista general e inicio rápido</a>
+      <a href="install.html">Instalación, inicio y archivos</a>
+      <p class="group">El flujo principal</p>
+      <a class="active" href="dxf.html">Importar DXF y análisis de contornos</a>
+      <a href="toolpath.html">Trayectorias y preajustes</a>
+      <a href="nest.html">Anidado en chapa</a>
+      <a href="export.html">Exportar G-code</a>
+      <p class="group">Verificar y mecanizar</p>
+      <a href="simulate.html">Simulación y verificación</a>
+      <a href="machine.html">Control GRBL / FluidNC</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Aspecto, idioma y atajos</a>
+      <a href="faq.html">Preguntas frecuentes y solución de problemas</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Inicio del manual</a> / Importar DXF y análisis de contornos</p>
+    <h1>Importar DXF y análisis de contornos</h1>
+    <p class="lead">Basura entra, basura sale: la calidad de la trayectoria depende de un dibujo 2D limpio y cerrado. Este capítulo explica qué lee FarisCAM de un DXF, cómo clasifica cada lazo y qué debes comprobar nada más importar.</p>
+
+
+    <h2 id="formats">1. Qué se puede importar</h2>
+    <p>FarisCAM lee el <strong>espacio de modelo (Model Space)</strong> del DXF y convierte cada curva 2D en polilínea con una tolerancia de 0,05 mm. Tipos de entidad admitidos:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Entidad</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>LINE</td><td>Segmento recto. Los extremos deben tocarse para formar un lazo cerrado mecanizable.</td></tr>
+          <tr><td>LWPOLYLINE / POLYLINE</td><td>La mejor opción para contornos; en CAD marca la polilínea como <em>cerrada</em>.</td></tr>
+          <tr><td>CIRCLE</td><td>Cerrado por naturaleza: normalmente un agujero de montaje.</td></tr>
+          <tr><td>ARC</td><td>Solo cuenta como contorno cerrado si se une a otras entidades formando un lazo.</td></tr>
+          <tr><td>ELLIPSE</td><td>Se aproxima mediante polilínea cerrada.</td></tr>
+          <tr><td>SPLINE</td><td>Se aproxima mediante polilínea; si ha de ser contorno exterior o agujero, ciérralo en CAD.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Las <strong>unidades</strong> se toman de la cabecera DXF (<code>$INSUNITS</code>) y se convierten a milímetros: pulgada ×25,4, pie ×304,8, milímetro ×1, centímetro ×10, metro ×1000. Si el archivo no define unidades (o usa una poco común), FarisCAM lo trata como milímetros. Textos, cotas, tramas, sólidos 3D y demás entidades que no son trazados se ignoran.</p>
+    <div class="tip">
+      <span class="tag">Consejo</span>Antes de exportar desde CAD: mantén todo en el plano XY, coloca la geometría en el espacio de modelo (descompón bloques / INSERT), cierra cada contorno exterior y cada agujero, y exporta en DXF ASCII (R2010 o posterior sirve).
+    </div>
+
+    <h2 id="import">2. Abrir un DXF</h2>
+    <p>Pulsa <strong>Open DXF…</strong> en la barra de herramientas (o <strong>File → Open DXF…</strong>, o <kbd>⌘O</kbd>) y elige un archivo <code>.dxf</code>. Tras cargarlo, la barra de estado muestra un resumen, por ejemplo:</p>
+    <pre><code>examples/quad_plate.dxf  ·  90.0 × 70.0 mm  ·  1 outer / 7 holes / 0 islands / 0 open  ·  cut 1358 mm</code></pre>
+    <figure class="shot">
+      <img src="../../images/dxf-loaded.png" alt="FarisCAM tras cargar examples/quad_plate.dxf">
+      <figcaption><b>Fig. 3-1</b>　El dibujo importado: la barra de estado muestra el archivo, la caja envolvente, el número de contornos por tipo y la longitud total de corte; la trayectoria ya se ve en la vista previa</figcaption>
+    </figure>
+    <p>Si el archivo no se puede analizar, aparece un diálogo de aviso con el error; si se abre pero no contiene trazados utilizables, se avisa de que no hay geometría. En cualquier momento puedes pulsar <strong>Demo part</strong> para volver al ejemplo integrado.</p>
+
+    <h2 id="classification">3. Cómo se clasifican los contornos</h2>
+    <p>Cada lazo cerrado se compara con los demás por inclusión: lo que no está dentro de ningún lazo es <strong>outer</strong> (contorno exterior); lo que está dentro del contorno exterior es <strong>hole</strong> (agujero); lo que está dentro de un agujero es <strong>island</strong> (isla, material que se conserva). Las líneas, arcos o polilíneas sin cerrar son <strong>open</strong> (abiertos). El lienzo los distingue por color:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo</th><th>Color</th><th>Significado</th><th>Mecanizado</th></tr></thead>
+        <tbody>
+          <tr><td>outer</td><td>Dorado</td><td>Borde cerrado más exterior de la pieza</td><td>Herramienta desplazada hacia fuera; se mecaniza al final, con pestañas (Tabs) en la última pasada</td></tr>
+          <tr><td>hole</td><td>Coral</td><td>Lazo cerrado dentro del contorno exterior</td><td>Herramienta desplazada hacia dentro; se mecaniza primero para que la pieza siga sujeta</td></tr>
+          <tr><td>island</td><td>Verde</td><td>Lazo cerrado dentro de un agujero (material que debe quedar)</td><td>Herramienta desplazada hacia fuera; se mecaniza tras los agujeros y antes del contorno exterior</td></tr>
+          <tr><td>open</td><td>Ámbar</td><td>Línea, arco o polilínea sin cerrar</td><td>No se vacía como bolsa, sino con un único corte a lo largo de la línea; si pretendías un agujero, revisa el dibujo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Las líneas verde menta superpuestas a los contornos son el recorrido del centro de la herramienta (resultado del desplazamiento por el radio); las líneas grises discontinuas son desplazamientos rápidos a altura Safe Z entre elementos.</p>
+
+    <h2 id="check">4. Qué comprobar tras importar</h2>
+    <ul class="checks">
+      <li><strong>Dimensiones:</strong> compara <code>W × H</code> de la barra de estado con las medidas reales de tu dibujo. Un factor 25,4 (o 1/25,4) indica unidad incorrecta: corrígela en CAD y vuelve a exportar.</li>
+      <li><strong>Cantidades:</strong> la placa de ejemplo muestra <code>1 outer / 7 holes / 0 islands / 0 open</code>. En una pieza que debería ser toda cerrada, un valor distinto de 0 en <code>open</code> indica un lazo roto.</li>
+      <li><strong>Agujeros:</strong> cada agujero dibujado debe aparecer en coral. Los agujeros más pequeños que el diámetro de herramienta se omiten automáticamente, con un aviso tras la longitud de corte (por ejemplo <code>⚠ hole loop skipped: too small for ⌀6 mm tool</code>).</li>
+      <li><strong>Trayectoria:</strong> el trazo verde debe acompañar cada contorno con un desplazamiento uniforme. Actívalo o desactívalo con <strong>Show toolpath preview</strong> en la pestaña CAM; rueda para acercar, arrastra para desplazar, <kbd>F</kbd> para encajar.</li>
+    </ul>
+
+    <h2 id="troubleshooting">5. Problemas de importación frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr></thead>
+        <tbody>
+          <tr><td>Pieza 25,4 veces más grande o pequeña</td><td>DXF en pulgadas o unidad mal definida</td><td>Define la unidad correcta en CAD y vuelve a exportar; o escala la geometría ×25,4 / ÷25,4.</td></tr>
+          <tr><td>Lienzo vacío / «no geometry»</td><td>Objetos en espacio de presentación, en bloques, o no son trazados 2D</td><td>Lleva la geometría al espacio de modelo, descompón bloques (INSERT) y objetos 3D en curvas 2D y vuelve a exportar.</td></tr>
+          <tr><td>El recuento aparece en <code>open</code> en vez de agujeros</td><td>Huecos entre extremos de polilíneas o arcos</td><td>Cierra el lazo en CAD (ajuste de extremos, o JOIN / CLOSE) y vuelve a exportar.</td></tr>
+          <tr><td>Aviso «loop skipped: too small for ⌀… mm tool»</td><td>Agujero más pequeño que la herramienta</td><td>Elige una herramienta de menor diámetro en la pestaña CAM, o ignora / elimina ese agujero.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. Siguiente paso</h2>
+    <ul class="checks">
+      <li>Ajustar herramienta, profundidad, avance y pestañas: ver <a href="toolpath.html">Trayectorias y preajustes</a>.</li>
+      <li>Colocar varias copias en una chapa: ver <a href="nest.html">Anidado en chapa</a>.</li>
+      <li>Guardar el programa: ver <a href="export.html">Exportar G-code</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="install.html"><span class="lbl">← Anterior</span><span class="ttl">Instalación, inicio y archivos</span></a>
+      <a class="next" href="toolpath.html"><span class="lbl">Siguiente →</span><span class="ttl">Trayectorias y preajustes</span></a>
+    </nav>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

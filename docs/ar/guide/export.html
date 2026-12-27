@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصدير G-code · دليل FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/export.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/export.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="export.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/export.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/export.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/export.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a href="nest.html">ترتيب القطع على الصفيحة</a>
+      <a class="active" href="export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="simulate.html">المحاكاة والفحص</a>
+      <a href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">الصفحة الرئيسية للدليل</a> / تصدير G-code</p>
+    <h1>تصدير G-code</h1>
+    <p class="lead">التصدير هو لحظة تحوّل الرسمة إلى برنامج للآلة. يشرح هذا الفصل كيف تحفظ ملف .nc، وماذا يحتوي G-code المُولَّد، والفحوص التي يجب إجراؤها قبل إرساله إلى آلة الحفر.</p>
+
+
+    <h2 id="export">1. خطوات التصدير</h2>
+    <ol class="steps">
+      <li>تأكد من أن القطعة أو التخطيط المُرتَب ومعلمات CAM هي التي تريدها — فالتصدير يُعيد توليد المسار وفق القيم الحالية دائماً.</li>
+      <li>اضغط <strong>Export G-code…</strong> من أي مكان من الثلاثة: شريط الأدوات، أو الزر العنابي أسفل علامة تبويب CAM، أو <strong>File → Export G-code…</strong> (<kbd>⌘S</kbd>).</li>
+      <li>اختر المجلد واسم الملف في مربع الحفظ. الاسم الافتراضي مشتق من الرسمة: <code>quad_plate.dxf</code> يقترح <code>quad_plate.nc</code>؛ والقطعة التجريبية تقترح <code>demo_plate.nc</code>؛ والنتيجة المُرتَبة تقترح <code>nested.nc</code>.</li>
+      <li>اضغط حفظ. يعرض شريط الحالة <code>Saved /المسار/الاسم.nc</code>؛ وإذا ألغيت المربع فلا يُكتب أي ملف.</li>
+    </ol>
+
+    <h2 id="format">2. ماذا يحتوي الملف</h2>
+    <p>الناتج G-code نصي بلهجة GRBL يُفتح بأي محرر نصوص. يبدأ بتعليقات تسجّل بيانات العملية ثم البرنامج نفسه:</p>
+    <pre><code>%
+( FarisCAM )
+( quad_plate_cf3.nc )
+( tool dia 3 mm, depth 3 mm, stepdown 1 mm )
+( feed 800 mm/min, plunge 300 mm/min, tabs 4 x 6 x 0.8 mm )
+G21
+G90
+G17
+G94
+M3 S12000
+G0 Z5.000
+G0 X8.132 Y2.467 Z5.000
+G1 Z-1.000 F300
+G1 X8.335 Y1.658
+...
+G0 Z5.000
+M5
+M30
+%</code></pre>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الكود</th><th>معناه في ملفات FarisCAM</th></tr></thead>
+        <tbody>
+          <tr><td><code>%</code></td><td>علامة بداية/نهاية البرنامج (يقبلها GRBL ويتجاهلها).</td></tr>
+          <tr><td><code>( … )</code></td><td>تعليق: اسم التطبيق والملف وقطر الأداة والعمق والتغذية وبيانات الوصلات، للمراجعة السريعة.</td></tr>
+          <tr><td><code>G21</code> / <code>G90</code> / <code>G17</code> / <code>G94</code></td><td>مليمتر، إحداثيات مطلقة، مستوى XY، تغذية بالدقيقة.</td></tr>
+          <tr><td><code>M3 S12000</code></td><td>تشغيل المغزل في الاتجاه الأمامي بسرعة RPM المضبوطة.</td></tr>
+          <tr><td><code>G0 Z5.000</code> / <code>G0 X… Y… Z…</code></td><td>حركات سريعة عند Safe Z: بين الكفافات وإلى بداية المعلم التالي.</td></tr>
+          <tr><td><code>G1 Z… F…</code></td><td>نزول رأسي داخل المادة بسرعة Plunge.</td></tr>
+          <tr><td><code>G1 X… Y…</code></td><td>قطع مستقيم بسرعة Feed (تُحذف قيمة F من السطر إن لم تتغير).</td></tr>
+          <tr><td><code>M5</code> / <code>M30</code></td><td>إيقاف المغزل وإنهاء البرنامج.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>يُخرج FarisCAM حركات مستقيمة <code>G0</code>/<code>G1</code> فقط، مع حذف الأوامر النمطية المتكررة عمداً ليبقى الملف مختصراً، والإحداثيات مقرّبة إلى 0.001 مم. الملف <code>examples/quad_plate_cf3.nc</code> (1658 سطراً) في المستودع مُولَّد من <code>examples/quad_plate.dxf</code> باستخدام الإعداد «Carbon fibre 3 mm · ⌀3».</p>
+
+    <h2 id="safety">3. قبل النزول على المادة</h2>
+    <div class="warn">
+      <span class="tag">تنبيه</span>قبل إرسال الملف إلى الآلة اعرض المسار دائماً، وشغّل <strong>Simulate G-code…</strong> على الملف المُصدَّر. وتأكد أن قطر الأداة وعمق القطع ووصلات التثبيت تطابق الصفيحة والأداة الفعليتين. لا تخطَّ الفحص لمجرد أن التصدير لم يُظهر خطأ — نجاح التصدير يعني فقط أن G-code كُتب، لا أن الأداة ستتحمّل القطع.
+    </div>
+    <ul class="checks">
+      <li><strong>الأداة والعمق:</strong> يجب أن تطابق القيم في تعليقات رأس الملف ما هو مركّب في المغزل وسماكة الصفيحة.</li>
+      <li><strong>نقطة الأصل:</strong> إحداثيات G-code نسبية إلى صفر عمل الآلة (X0 Y0 Z0 = السطح العلوي للصفيحة). اضبط الصفر من علامة تبويب Machine قبل التشغيل.</li>
+      <li><strong>الوصلات:</strong> عند القطع الكامل اترك بعض الوصلات حتى لا تقفز القطعة في الطبقة الأخيرة.</li>
+      <li><strong>المحاكاة:</strong> تأكد من «✓ No issues»، واستعرض للتأكد من عدم وجود حركات سريعة أو قطع فارغ غير متوقع.</li>
+    </ul>
+
+    <h2 id="regen">4. ماذا لو عدّلت شيئاً بعد التصدير</h2>
+    <p>إذا حُمِّل برنامج في المحاكي فتُطفأ معاينة المسار الحيّة على اللوحة تلقائياً. وعند تغيير القطعة أو اختيار إعداد مسبق أو تعديل أي معلمة CAM يُمسَح برنامج المحاكاة وتعود معاينة المسار الحيّة الخضراء. أعد التصدير بعد أي تعديل — لا توجد خطوة «حفظ مشروع» منفصلة؛ فمعلمات CAM تبقى محفوظة في التطبيق (أو في الإعدادات المسبقة التي تحفظها).</p>
+
+    <h2 id="next">5. الخطوة التالية</h2>
+    <ul class="checks">
+      <li>افحص البرنامج المُصدَّر بالتفصيل: انظر <a href="simulate.html">المحاكاة والفحص</a>.</li>
+      <li>أرسله إلى جهاز التحكم: انظر <a href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>.</li>
+      <li>الملفات التجريبية موجودة في مجلد <code>examples/</code> في المستودع.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="nest.html"><span class="lbl">→ السابق</span><span class="ttl">ترتيب القطع على الصفيحة</span></a>
+      <a class="next" href="simulate.html"><span class="lbl">التالي ←</span><span class="ttl">المحاكاة والفحص</span></a>
+    </nav>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

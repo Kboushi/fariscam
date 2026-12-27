@@ -8,6 +8,8 @@ FarisCAM es una aplicación de escritorio CAM 2D para macOS dedicada al corte de
 
 ![Ventana principal de FarisCAM](docs/screenshot.png)
 
+**Manual de usuario:** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) es una guía paso a paso con capturas, disponible en los seis idiomas.
+
 ## Funciones
 
 - **Importación de DXF y análisis de contornos:** las entidades LINE, CIRCLE, ARC, SPLINE y LWPOLYLINE se convierten en polilíneas (las unidades se convierten automáticamente a milímetros) y se clasifican en contornos exteriores, agujeros, islas y líneas abiertas. Incluye una placa de cuadricóptero de 90 × 70 mm como demo.
@@ -75,7 +77,9 @@ src/fariscam/i18n.py       Traducciones en seis idiomas
 src/fariscam/assets/       Icono de la aplicación
 packaging/                 Scripts de compilación del DMG y notas de instalación
 examples/                  Ejemplos de DXF y G-code
+docs/                      Sitio del manual (GitHub Pages; inicio en inglés en docs/index.html)
 docs/requirements.md       Requisitos por fases (chino)
+tools/docs_site/           Generador del sitio del manual
 ```
 
 ## Privacidad

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nesting Parts on a Sheet · FarisCAM User Guide</title>
+<meta name="description" content="FarisCAM desktop 2D CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Quick Start</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="nest.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/nest.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/nest.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/nest.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/nest.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/nest.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="install.html">Installing, Launching &amp; Files</a>
+      <p class="group">Core Workflow</p>
+      <a href="dxf.html">Importing DXF &amp; Contour Analysis</a>
+      <a href="toolpath.html">Toolpaths &amp; Process Presets</a>
+      <a class="active" href="nest.html">Nesting Parts on a Sheet</a>
+      <a href="export.html">Exporting G-code</a>
+      <p class="group">Check &amp; Run</p>
+      <a href="simulate.html">Simulation &amp; Checks</a>
+      <a href="machine.html">GRBL / FluidNC Machine Control</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+      <a href="faq.html">Troubleshooting &amp; FAQ</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Nesting Parts on a Sheet</p>
+    <h1>Nesting Parts on a Sheet</h1>
+    <p class="lead">Nesting repeats one part across a sheet so you can cut several copies in a single job. This chapter describes the Nest dialog, how FarisCAM arranges the copies and what the resulting status bar tells you.</p>
+
+
+    <h2 id="dialog">1. Opening the Nest Dialog</h2>
+    <p>Load the part you want to repeat, then click <strong>Nest…</strong> in the toolbar (it sits between "Fit view" and "Export G-code…"). The dialog asks for the sheet and the copy settings:</p>
+    <figure class="shot">
+      <img src="../images/nest-dialog.png" alt="FarisCAM Nest parts on sheet dialog">
+      <figcaption><b>Figure 5-1</b>　Nest dialog: sheet size, edge margin, gap between parts, number of copies and 90° rotation</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field (English UI)</th><th>Range / default</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Sheet width</td><td>10 – 3000 mm, default 300.0 mm</td><td>Width of your stock sheet along X.</td></tr>
+          <tr><td>Sheet height</td><td>10 – 3000 mm, default 200.0 mm</td><td>Height of your stock sheet along Y.</td></tr>
+          <tr><td>Margin</td><td>0 – 100 mm, default 5.0 mm</td><td>Clear border kept around the sheet edge. Remember the tool cuts outside the outer contour by the tool radius, so keep the margin at least the tool radius (plus a little safety).</td></tr>
+          <tr><td>Gap between parts</td><td>0 – 100 mm, default 5.0 mm</td><td>Spacing between neighbouring parts. Should be at least the tool diameter so the cutter can pass between them (plus the tabs that stick out around each part).</td></tr>
+          <tr><td>Copies</td><td>1 – 100, default 1</td><td>How many copies of the current part to place.</td></tr>
+          <tr><td>Allow 90° rotation</td><td>Checked by default</td><td>Lets the arranger turn copies by 90° when that fits more of them on the sheet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Press <strong>OK</strong> to compute the layout, or <strong>Cancel</strong> to keep the original part.</p>
+
+    <h2 id="result">2. What You Get</h2>
+    <p>FarisCAM arranges the copies with a shelf-based first-fit algorithm: parts are placed row by row, left to right, into the first shelf with free space, optionally rotated 90°. The result replaces the part on the canvas:</p>
+    <figure class="shot">
+      <img src="../images/nesting.png" alt="FarisCAM after nesting 3 parts on a 300 × 200 mm sheet">
+      <figcaption><b>Figure 5-2</b>　Three nested copies on a 300 × 200 mm sheet: every copy has its own toolpath and holding tabs, and the status bar reports the utilization</figcaption>
+    </figure>
+    <ul class="checks">
+      <li><strong>Canvas:</strong> each copy appears with its own contours, toolpaths and holding tabs. Use <kbd>F</kbd> to fit the whole sheet.</li>
+      <li><strong>Status bar:</strong> starts with the nesting summary, for example <code>Nested: 3 parts on 300 × 200 mm · utilization 27.4%</code>, followed by the overall size and contour counts. Utilization is the total part area divided by the sheet area.</li>
+      <li><strong>Unplaced copies:</strong> if some copies do not fit, a message reports how many could not be placed; increase the sheet size, reduce Margin / Gap, enable rotation or lower Copies.</li>
+      <li><strong>No fit at all:</strong> if not even one part fits, a message explains it and the original part stays unchanged.</li>
+      <li><strong>Export:</strong> the nested layout becomes a single toolpath and G-code job. "Export G-code…" defaults the file name to <code>nested.nc</code>; "Simulate G-code…" or "Run G-code on machine…" work on that file as usual.</li>
+    </ul>
+
+    <h2 id="tips">3. Tips for Good Layouts</h2>
+    <ul class="checks">
+      <li><strong>Keep the cutter in mind:</strong> the offset toolpath lies half a tool diameter <em>outside</em> each outer contour, and the tabs stick out even further; a Margin and Gap that ignore this can push the path off the sheet edge or into a neighbour.</li>
+      <li><strong>Rotate first:</strong> keeping "Allow 90° rotation" on is almost always beneficial for elongated parts.</li>
+      <li><strong>One part type at a time:</strong> nesting repeats the currently loaded part. To mix different parts, nest them in separate jobs (or import a DXF that already contains all of them).</li>
+      <li><strong>Check utilization:</strong> a low percentage is fine for tiny batches; for production, try a different sheet size to raise it.</li>
+    </ul>
+
+    <h2 id="workflow">4. Full Nested Job in Four Steps</h2>
+    <ol class="steps">
+      <li>Open or load the part and choose the process preset in <strong>Inspector → CAM</strong>.</li>
+      <li>Click <strong>Nest…</strong>, enter sheet size, margin, gap and copies, then <strong>OK</strong>.</li>
+      <li>Click <strong>Export G-code…</strong> and save the <code>nested.nc</code> file.</li>
+      <li>Click <strong>Simulate G-code…</strong>, open <code>nested.nc</code>, play it back and check the results before cutting.</li>
+    </ol>
+
+    <h2 id="next">5. Next Steps</h2>
+    <ul class="checks">
+      <li>Learn what goes into the <code>.nc</code> file: see <a href="export.html">Exporting G-code</a>.</li>
+      <li>Verify the nested program: see <a href="simulate.html">Simulation &amp; Checks</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="toolpath.html"><span class="lbl">← Back</span><span class="ttl">Toolpaths &amp; Process Presets</span></a>
+      <a class="next" href="export.html"><span class="lbl">Next →</span><span class="ttl">Exporting G-code</span></a>
+    </nav>
+<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.1.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas frecuentes y solución de problemas · Manual de FarisCAM</title>
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Cambiar índice">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manual de usuario</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Inicio rápido</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/faq.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/faq.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/faq.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/faq.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/faq.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="faq.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Para empezar</p>
+      <a href="overview.html">Vista general e inicio rápido</a>
+      <a href="install.html">Instalación, inicio y archivos</a>
+      <p class="group">El flujo principal</p>
+      <a href="dxf.html">Importar DXF y análisis de contornos</a>
+      <a href="toolpath.html">Trayectorias y preajustes</a>
+      <a href="nest.html">Anidado en chapa</a>
+      <a href="export.html">Exportar G-code</a>
+      <p class="group">Verificar y mecanizar</p>
+      <a href="simulate.html">Simulación y verificación</a>
+      <a href="machine.html">Control GRBL / FluidNC</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Aspecto, idioma y atajos</a>
+      <a class="active" href="faq.html">Preguntas frecuentes y solución de problemas</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Inicio del manual</a> / Preguntas frecuentes y solución de problemas</p>
+    <h1>Preguntas frecuentes y solución de problemas</h1>
+    <p class="lead">Este capítulo reúne las preguntas más frecuentes de los principiantes: el flujo completo en una página, la lista de comprobación de seguridad antes de cortar y una tabla «síntoma → causa → solución» para importación DXF, trayectoria, simulación, conexión de máquina e idioma.</p>
+
+
+    <h2 id="flow">1. El flujo completo de un vistazo</h2>
+    <ol class="steps">
+      <li><strong>Dibujar la pieza</strong>: en un CAD traza un contorno exterior 2D cerrado y agujeros cerrados, y exporta DXF (unidad definida, geometría en el espacio de modelo).</li>
+      <li>En FarisCAM pulsa <strong>Open DXF…</strong> (<kbd>⌘O</kbd>) y revisa dimensiones y recuento de contornos en la barra de estado (<code>outer / holes / islands / open</code>).</li>
+      <li>En <strong>Inspector → CAM</strong> <strong>elige un preajuste</strong> (por ejemplo «Carbon fibre 3 mm · ⌀3») y ajusta diámetro, profundidad, pasada, avance, husillo y pestañas.</li>
+      <li><strong>Opcional — Nest…:</strong> llena una chapa con tus dimensiones, margen, separación y copias.</li>
+      <li><strong>Export G-code…</strong> (<kbd>⌘S</kbd>) guarda el archivo <code>.nc</code>.</li>
+      <li><strong>Simulate G-code…</strong>: abre el archivo exportado, reprodúcelo y elimina todos los errores ✖.</li>
+      <li><strong>Opcional — pestaña Machine:</strong> conecta por USB, fija el origen de pieza (Zero XY / Zero Z) y pulsa <strong>Run G-code on machine…</strong> para elegir el archivo validado.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Consejo</span>Los pasos 1–6 solo necesitan un Mac; solo el paso 7 requiere una fresadora GRBL / FluidNC.
+    </div>
+
+    <h2 id="checklist">2. Lista de comprobación antes de cortar</h2>
+    <ul class="checks">
+      <li>Diámetro de herramienta en FarisCAM = fresa realmente montada en el husillo.</li>
+      <li>Para corte completo, Cut depth = espesor de la chapa; pestañas activas (4 pestañas de 6–8 mm de ancho es un buen valor por defecto) y más finas que la chapa.</li>
+      <li>Bajada por pasada, avance y penetración adecuados al material (los preajustes integrados son buenos puntos de partida).</li>
+      <li>Si usaste anidado: Margin y Gap suficientes para el radio de herramienta y las pestañas que sobresalen.</li>
+      <li>La simulación muestra «✓ No issues» sin cortes en el aire inesperados.</li>
+      <li>Máquina: chapa bien sujeta, origen de pieza (Zero XY / Zero Z) en la cara superior, paro de emergencia físico a mano, primera pasada en vacío.</li>
+    </ul>
+
+    <h2 id="common">3. Preguntas frecuentes y soluciones</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr></thead>
+        <tbody>
+          <tr><td>Dimensiones incorrectas tras importar</td><td>Unidad DXF no definida o errónea</td><td>Define la unidad en CAD y vuelve a exportar; compara <code>W × H</code> de la barra de estado con las medidas reales.</td></tr>
+          <tr><td>Mensaje «No geometry» o lienzo vacío</td><td>El dibujo solo contiene entidades ignoradas, o la geometría está en bloques / espacio de presentación / 3D</td><td>Lleva la geometría al espacio de modelo, descompón bloques y usa entidades 2D LINE / LWPOLYLINE / CIRCLE / ARC / ELLIPSE / SPLINE.</td></tr>
+          <tr><td>Un contorno aparece en <code>open</code> en vez de exterior / agujero</td><td>Huecos entre polilíneas o arcos</td><td>Cierra el lazo en CAD (JOIN, CLOSE, ajuste de extremos) y vuelve a exportar.</td></tr>
+          <tr><td>«hole loop skipped: too small for ⌀X mm tool»</td><td>Agujero más pequeño que la herramienta</td><td>Usa una fresa de menor diámetro o no cortes ese agujero.</td></tr>
+          <tr><td>Aviso «cuts below plate bottom (Z &lt; −…)»</td><td>El <strong>Cut depth</strong> CAM es menor que la profundidad del programa</td><td>Elige el preajuste usado al exportar antes de pulsar Simulate G-code… (o pon Cut depth igual al espesor de la chapa).</td></tr>
+          <tr><td>La simulación indica «exceeds soft limits»</td><td>X/Y fuera de ±300 mm o Z fuera de rango</td><td>Revisa la posición del dibujo en CAD / las dimensiones de la chapa anidada; sitúa el programa dentro del rango comprobado o en la zona esperada.</td></tr>
+          <tr><td>La pestaña Machine muestra «(no serial ports found)»</td><td>Cable, controlador o puerto ocupado por otro programa</td><td>Usa cable USB de datos y puerto directo, cierra otros programas de envío (Arduino IDE, Candle), reconecta, pulsa ⟳ y elige el nuevo puerto.</td></tr>
+          <tr><td>El trabajo se detiene con error</td><td>Alarma del controlador (finales de carrera, reinicio, línea errónea)</td><td>Pulsa <strong>E-STOP</strong> (reinicio lógico), elimina la causa, pulsa <strong>Unlock $X</strong>, revisa el archivo y relanza.</td></tr>
+          <tr><td>macOS bloquea el primer arranque</td><td>Firma ad hoc, no notarizada</td><td>Pulsa <strong>Done</strong>, ejecuta <code>xattr -dr com.apple.quarantine /Applications/FarisCAM.app</code> y vuelve a abrir. Ver <a href="install.html">Instalación, inicio y archivos</a>.</td></tr>
+          <tr><td>Idioma de interfaz inesperado</td><td>FarisCAM sigue el idioma del sistema hasta que elijas uno manualmente</td><td>Elige en <strong>View → Language → Español / English / …</strong>; la elección se recuerda. Ver <a href="appearance.html">Aspecto, idioma y atajos</a>.</td></tr>
+          <tr><td>No se puede borrar un preajuste / guardar un nombre</td><td>Los preajustes integrados están protegidos; los nombres duplicados se rechazan</td><td>Solo se borran con ✕ los preajustes personalizados guardados con <strong>Save…</strong>; si el nombre choca con uno integrado, elige otro.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">4. Más información</h2>
+    <ul class="checks">
+      <li>Página del proyecto y descarga: <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">github.com/Kboushi/fariscam</a>; último DMG en Releases.</li>
+      <li>Compilación por línea de comandos y regeneración del icono: ver <a href="install.html">Instalación, inicio y archivos</a>.</li>
+      <li>Archivos de ejemplo: <code>examples/quad_plate.dxf</code> y <code>examples/quad_plate_cf3.nc</code> en el repositorio.</li>
+      <li>¿Sigue sin resolverse? Consulta el capítulo correspondiente: <a href="overview.html">Inicio rápido</a>, <a href="dxf.html">Importar DXF</a>, <a href="toolpath.html">Trayectorias</a>, <a href="nest.html">Anidado</a>, <a href="export.html">Exportar G-code</a>, <a href="simulate.html">Simulación y verificación</a>, <a href="machine.html">Control de máquina</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="appearance.html"><span class="lbl">← Anterior</span><span class="ttl">Aspecto, idioma y atajos</span></a>
+    </nav>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

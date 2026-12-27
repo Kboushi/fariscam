@@ -8,6 +8,8 @@ FarisCAM 是一款 macOS 桌面 2D CAM 应用，用于 CNC 板材切割，使用
 
 ![FarisCAM 主窗口](docs/screenshot.png)
 
+**操作文档：** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) 是带截图的分步教程，支持六种语言。
+
 ## 功能
 
 - **DXF 导入与轮廓识别：** LINE、CIRCLE、ARC、SPLINE 和 LWPOLYLINE 实体自动离散为折线（单位自动换算为毫米），并分类为外轮廓、孔、岛和开放线条。内置一块 90 × 70 mm 四轴机架板示例。
@@ -75,7 +77,9 @@ src/fariscam/i18n.py       六种语言翻译
 src/fariscam/assets/       应用图标
 packaging/                 DMG 构建脚本与安装说明
 examples/                  示例 DXF 与 G 代码
+docs/                      操作文档网站（GitHub Pages；英文首页为 docs/index.html）
 docs/requirements.md       分阶段需求文档
+tools/docs_site/           操作文档网站生成脚本
 ```
 
 ## 隐私

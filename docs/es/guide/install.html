@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalación, inicio y archivos · Manual de FarisCAM</title>
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Cambiar índice">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manual de usuario</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Inicio rápido</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/install.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/install.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/install.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/install.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/install.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="install.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Para empezar</p>
+      <a href="overview.html">Vista general e inicio rápido</a>
+      <a class="active" href="install.html">Instalación, inicio y archivos</a>
+      <p class="group">El flujo principal</p>
+      <a href="dxf.html">Importar DXF y análisis de contornos</a>
+      <a href="toolpath.html">Trayectorias y preajustes</a>
+      <a href="nest.html">Anidado en chapa</a>
+      <a href="export.html">Exportar G-code</a>
+      <p class="group">Verificar y mecanizar</p>
+      <a href="simulate.html">Simulación y verificación</a>
+      <a href="machine.html">Control GRBL / FluidNC</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Aspecto, idioma y atajos</a>
+      <a href="faq.html">Preguntas frecuentes y solución de problemas</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Inicio del manual</a> / Instalación, inicio y archivos</p>
+    <h1>Instalación, inicio y archivos</h1>
+    <p class="lead">Este capítulo explica cómo instalar FarisCAM en tu Mac, qué hacer en el primer arranque y dónde están los archivos que lee, escribe y guarda, útil para desinstalar por completo o trabajar desde el código fuente.</p>
+
+
+    <h2 id="download">1. Instalar desde el DMG</h2>
+    <p>Descarga la última versión en <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Hay un único DMG de instalación: <code>FarisCAM-0.1.0-arm64.dmg</code>, con texto de ayuda en inglés en la ventana de instalación. Requiere un <strong>Mac con Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
+    <ol class="steps">
+      <li>Haz doble clic en <code>FarisCAM-0.1.0-arm64.dmg</code> para abrir la ventana de instalación.</li>
+      <li>Arrastra <strong>FarisCAM</strong> al icono de la carpeta <strong>Applications</strong> de la derecha; macOS copia la app a <code>/Applications/FarisCAM.app</code>.</li>
+      <li>Expulsa la imagen de disco con ⌘E y abre FarisCAM desde Launchpad o Aplicaciones.</li>
+    </ol>
+    <p>Todas las dependencias (entorno de Python, PySide6, ezdxf, shapely, pyserial…) están incluidas dentro de <code>FarisCAM.app</code>: no hace falta instalar Python ni otro software.</p>
+
+    <h2 id="gatekeeper">2. Primer arranque y aviso de macOS</h2>
+    <p>FarisCAM está firmada de forma ad hoc y no notarizada por Apple, así que la primera vez macOS puede mostrar <strong>«Apple could not verify ‘FarisCAM’ is free of malware…»</strong>. No es un aviso de virus: pulsa <strong>Done</strong> (no pulses «Move to Trash»), ejecuta en Terminal el comando siguiente para quitar la marca de cuarentena y vuelve a abrir la app:</p>
+    <pre><code>xattr -dr com.apple.quarantine /Applications/FarisCAM.app</code></pre>
+    <div class="note">
+      <span class="tag">Nota</span>No hace falta configuración inicial: al arrancar, la interfaz sigue automáticamente el idioma de macOS y usa inglés si no es uno de los seis admitidos (简体中文, English, العربية, Deutsch, Français, Español). Puedes cambiarlo en cualquier momento en <strong>View → Language</strong>; tu elección manual se recuerda.
+    </div>
+
+    <h2 id="source">3. Ejecutar o compilar desde el código fuente</h2>
+    <p>Para desarrollar, instala primero <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>. En la raíz del repositorio:</p>
+    <pre><code>uv sync
+uv run fariscam
+./packaging/build_dmg.sh</code></pre>
+    <p><code>uv sync</code> instala las dependencias con la versión de Python fijada en <code>.python-version</code> (3.15); <code>uv run fariscam</code> inicia la app directamente; <code>./packaging/build_dmg.sh</code> construye <code>dist/FarisCAM-0.1.0-arm64.dmg</code> con PyInstaller. Para regenerar el icono:</p>
+    <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
+
+    <h2 id="files">4. Dónde están los archivos</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento</th><th>Ubicación</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>La aplicación</td><td><code>/Applications/FarisCAM.app</code></td><td>Un único paquete autónomo; para desinstalar, arrástralo a la papelera.</td></tr>
+          <tr><td>Preferencias de interfaz</td><td><code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code></td><td>Guarda el idioma elegido manualmente en View → Language (clave <code>ui/language</code>).</td></tr>
+          <tr><td>Preajustes personalizados</td><td><code>~/Library/Application Support/FarisCAM/presets.json</code></td><td>Se crea al pulsar <strong>Save…</strong> en el panel CAM; borrarlo restaura los preajustes de fábrica.</td></tr>
+          <tr><td>Archivos de ejemplo</td><td><code>examples/quad_plate.dxf</code>, <code>examples/quad_plate_cf3.nc</code></td><td>En el repositorio: la placa de cuadricóptero de 90 × 70 mm y su G-code.</td></tr>
+          <tr><td>G-code exportado</td><td>el lugar que elijas en el diálogo de guardado</td><td>Nombres predeterminados: <code>quad_plate.nc</code> (del DXF), <code>demo_plate.nc</code> o <code>nested.nc</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Desinstalar: cierra FarisCAM y arrastra <code>/Applications/FarisCAM.app</code> a la papelera. Para una limpieza total, borra también los archivos de preferencias y preajustes anteriores.</p>
+
+    <h2 id="formats">5. Archivos que FarisCAM lee y escribe</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sentido</th><th>Formato</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td>Lectura</td><td>DXF (<code>.dxf</code>)</td><td>Geometría necesaria para CAM: entidades LINE, CIRCLE, ARC, ELLIPSE, SPLINE, LWPOLYLINE y POLYLINE, convertidas automáticamente a milímetros.</td></tr>
+          <tr><td>Lectura</td><td>G-code (<code>.nc</code>, <code>.gcode</code>)</td><td>Reproducción y comprobaciones automáticas en el simulador; también son los archivos que se envían a la máquina.</td></tr>
+          <tr><td>Escritura</td><td>G-code (<code>.nc</code>)</td><td>Programa de mecanizado compatible con GRBL, con comentarios de cabecera que describen herramienta y proceso.</td></tr>
+          <tr><td>Escritura</td><td>JSON (<code>presets.json</code>)</td><td>Preajustes de proceso personalizados.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. Siguiente paso</h2>
+    <ul class="checks">
+      <li>¿Nuevo en la app? Empieza por <a href="overview.html">Vista general e inicio rápido</a>.</li>
+      <li>¿Listo para cargar un dibujo? Ver <a href="dxf.html">Importar DXF y análisis de contornos</a>.</li>
+      <li>¿Problemas de instalación o arranque? Ver <a href="faq.html">Preguntas frecuentes y solución de problemas</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="overview.html"><span class="lbl">← Anterior</span><span class="ttl">Vista general e inicio rápido</span></a>
+      <a class="next" href="dxf.html"><span class="lbl">Siguiente →</span><span class="ttl">Importar DXF y análisis de contornos</span></a>
+    </nav>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

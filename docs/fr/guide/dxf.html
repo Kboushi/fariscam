@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import DXF et analyse des contours · Manuel de FarisCAM</title>
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Changer le sommaire">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manuel d&#x27;utilisation</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/dxf.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/dxf.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/dxf.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/dxf.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="dxf.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/dxf.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Pour commencer</p>
+      <a href="overview.html">Vue d&#x27;ensemble et démarrage rapide</a>
+      <a href="install.html">Installation, lancement et fichiers</a>
+      <p class="group">Le cœur du flux de travail</p>
+      <a class="active" href="dxf.html">Import DXF et analyse des contours</a>
+      <a href="toolpath.html">Trajectoires et préréglages</a>
+      <a href="nest.html">Imbrication sur tôle</a>
+      <a href="export.html">Exporter le G-code</a>
+      <p class="group">Vérifier et usiner</p>
+      <a href="simulate.html">Simulation et vérification</a>
+      <a href="machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">Réglages et référence</p>
+      <a href="appearance.html">Apparence, langue et raccourcis</a>
+      <a href="faq.html">FAQ et dépannage</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Accueil du manuel</a> / Import DXF et analyse des contours</p>
+    <h1>Import DXF et analyse des contours</h1>
+    <p class="lead">Déchet en entrée, déchet en sortie : la qualité de la trajectoire dépend d'un dessin 2D propre et fermé. Ce chapitre explique ce que FarisCAM lit dans un DXF, comment il classe chaque boucle et ce qu'il faut contrôler juste après l'import.</p>
+
+
+    <h2 id="formats">1. Ce que l'on peut importer</h2>
+    <p>FarisCAM lit l'<strong>espace objet (Model Space)</strong> du DXF et discrétise chaque courbe 2D en polyligne avec une tolérance de 0,05 mm. Types d'entités pris en charge :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Entité</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>LINE</td><td>Segment droit. Les extrémités doivent se toucher exactement pour former une boucle fermée usinable.</td></tr>
+          <tr><td>LWPOLYLINE / POLYLINE</td><td>Le plus pratique pour les contours ; dans la CAO, marquez la polyligne comme <em>fermée</em>.</td></tr>
+          <tr><td>CIRCLE</td><td>Fermé par nature — c'est en général un trou de fixation.</td></tr>
+          <tr><td>ARC</td><td>Ne compte comme contour fermé que s'il rejoint d'autres entités pour former une boucle.</td></tr>
+          <tr><td>ELLIPSE</td><td>Approché par une polyligne fermée.</td></tr>
+          <tr><td>SPLINE</td><td>Approché par une polyligne ; s'il doit être un contour extérieur ou un trou, fermez-le dans la CAO.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les <strong>unités</strong> viennent de l'en-tête du DXF (<code>$INSUNITS</code>) et sont converties en millimètres : pouce ×25,4, pied ×304,8, millimètre ×1, centimètre ×10, mètre ×1000. Si l'unité n'est pas définie (ou peu courante), FarisCAM considère des millimètres. Textes, cotations, hachures, solides 3D et autres entités non tracées sont ignorés.</p>
+    <div class="tip">
+      <span class="tag">Astuce</span>Avant d'exporter depuis la CAO : gardez tout dans le plan XY, placez la géométrie dans l'espace objet (explosez les blocs / INSERT), fermez chaque contour extérieur et chaque trou, et exportez en DXF ASCII (R2010 ou plus récent convient).
+    </div>
+
+    <h2 id="import">2. Ouvrir un DXF</h2>
+    <p>Cliquez sur <strong>Open DXF…</strong> dans la barre d'outils (ou <strong>File → Open DXF…</strong>, ou <kbd>⌘O</kbd>) et choisissez un fichier <code>.dxf</code>. Après chargement, la barre d'état affiche un résumé, par exemple :</p>
+    <pre><code>examples/quad_plate.dxf  ·  90.0 × 70.0 mm  ·  1 outer / 7 holes / 0 islands / 0 open  ·  cut 1358 mm</code></pre>
+    <figure class="shot">
+      <img src="../../images/dxf-loaded.png" alt="FarisCAM après le chargement de examples/quad_plate.dxf">
+      <figcaption><b>Fig. 3-1</b>　Le dessin importé : la barre d'état donne le nom du fichier, la boîte englobante, le nombre de contours par type et la longueur de coupe ; la trajectoire s'affiche aussitôt en aperçu</figcaption>
+    </figure>
+    <p>Si le fichier ne se lit pas, une boîte d'avertissement affiche l'erreur ; s'il s'ouvre sans aucun tracé utilisable, un message indique l'absence de géométrie. À tout moment, <strong>Demo part</strong> ramène à l'exemple intégré.</p>
+
+    <h2 id="classification">3. Comment les contours sont classés</h2>
+    <p>Chaque boucle fermée est comparée aux autres par inclusion : ce qui n'est dans aucune boucle est un <strong>outer</strong> (contour extérieur) ; ce qui est dans le contour extérieur est un <strong>hole</strong> (trou) ; ce qui est dans un trou est un <strong>island</strong> (îlot, matière conservée). Les lignes, arcs ou polylignes non fermés sont des <strong>open</strong> (ouverts). Le canevas les distingue par couleur :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Couleur</th><th>Signification</th><th>Usinage</th></tr></thead>
+        <tbody>
+          <tr><td>outer</td><td>Doré</td><td>Bord fermé le plus extérieur de la pièce</td><td>Outil décalé vers l'extérieur ; usiné en dernier, avec languettes (Tabs) sur la dernière passe</td></tr>
+          <tr><td>hole</td><td>Corail</td><td>Boucle fermée à l'intérieur du contour extérieur</td><td>Outil décalé vers l'intérieur ; usiné en premier pour que la pièce reste maintenue</td></tr>
+          <tr><td>island</td><td>Vert</td><td>Boucle fermée dans un trou (matière à conserver)</td><td>Outil décalé vers l'extérieur ; usiné après les trous et avant le contour extérieur</td></tr>
+          <tr><td>open</td><td>Ambre</td><td>Ligne, arc ou polyligne non fermé</td><td>Pas usiné comme une poche, mais en un seul trait le long de la ligne ; si c'était un trou, vérifiez le dessin</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les traits vert menthe superposés aux contours sont le trajet du centre de l'outil (résultat du décalage du rayon) ; les pointillés gris sont les déplacements rapides entre éléments à la hauteur Safe Z.</p>
+
+    <h2 id="check">4. Que vérifier après l'import</h2>
+    <ul class="checks">
+      <li><strong>Dimensions :</strong> comparez <code>W × H</code> dans la barre d'état aux dimensions réelles du dessin. Un facteur 25,4 (ou 1/25,4) signale une unité erronée — corrigez-la dans la CAO et réexportez.</li>
+      <li><strong>Nombres :</strong> la platine de démo affiche <code>1 outer / 7 holes / 0 islands / 0 open</code>. Pour une pièce censée être entièrement fermée, une valeur non nulle pour <code>open</code> signifie qu'une boucle est interrompue.</li>
+      <li><strong>Trous :</strong> chaque trou dessiné doit apparaître en corail. Les trous plus petits que le diamètre d'outil sont ignorés automatiquement, avec un avertissement après la longueur de coupe (par ex. <code>⚠ hole loop skipped: too small for ⌀6 mm tool</code>).</li>
+      <li><strong>Trajectoire :</strong> le tracé vert doit longer chaque contour avec un décalage régulier. Activez/désactivez-le avec la case <strong>Show toolpath preview</strong> de l'onglet CAM ; molette pour zoomer, glisser pour déplacer, <kbd>F</kbd> pour ajuster.</li>
+    </ul>
+
+    <h2 id="troubleshooting">5. Problèmes d'import courants</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td>Pièce 25,4 fois trop grande/petite</td><td>DXF en pouces ou unité mal définie</td><td>Définissez la bonne unité dans la CAO et réexportez ; ou multipliez/divisez la géométrie par 25,4.</td></tr>
+          <tr><td>Canevas vide / « aucune géométrie »</td><td>Objets dans l'espace papier, dans des blocs, ou pas des tracés 2D</td><td>Placez la géométrie dans l'espace objet, explosez blocs (INSERT) et objets 3D en courbes 2D, puis réexportez.</td></tr>
+          <tr><td>Le compte apparaît dans <code>open</code> au lieu des trous</td><td>Lacunes entre extrémités de polylignes ou d'arcs</td><td>Fermez la boucle dans la CAO (accrochage des extrémités, ou JOIN / CLOSE), puis réexportez.</td></tr>
+          <tr><td>Avertissement « loop skipped: too small for ⌀… mm tool »</td><td>Trou plus petit que l'outil</td><td>Dans l'onglet CAM, choisissez un outil de plus petit diamètre, ou ignorez / supprimez ce trou.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. Étape suivante</h2>
+    <ul class="checks">
+      <li>Régler outil, profondeur, avance et languettes : voir <a href="toolpath.html">Trajectoires et préréglages</a>.</li>
+      <li>Placer plusieurs copies sur une tôle : voir <a href="nest.html">Imbrication sur tôle</a>.</li>
+      <li>Enregistrer le programme : voir <a href="export.html">Exporter le G-code</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="install.html"><span class="lbl">← Précédent</span><span class="ttl">Installation, lancement et fichiers</span></a>
+      <a class="next" href="toolpath.html"><span class="lbl">Suivant →</span><span class="ttl">Trajectoires et préréglages</span></a>
+    </nav>
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

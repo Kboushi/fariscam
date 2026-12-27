@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ترتيب القطع على الصفيحة · دليل FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/nest.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/nest.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="nest.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/nest.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/nest.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/nest.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a class="active" href="nest.html">ترتيب القطع على الصفيحة</a>
+      <a href="export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="simulate.html">المحاكاة والفحص</a>
+      <a href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">الصفحة الرئيسية للدليل</a> / ترتيب القطع على الصفيحة</p>
+    <h1>ترتيب القطع على الصفيحة</h1>
+    <p class="lead">الترتيب (Nesting) ينسخ القطعة نفسها لملء صفيحة كاملة، فتُنتج مهمة واحدة عدة نسخ. يعرض هذا الفصل مربع حوار Nest وكيف يرتّب FarisCAM النسخ وما الذي يخبرك به شريط الحالة بعد الترتيب.</p>
+
+
+    <h2 id="dialog">1. فتح مربع حوار الترتيب</h2>
+    <p>حمّل القطعة التي تريد تكرارها، ثم اضغط <strong>Nest…</strong> في شريط الأدوات (بين «Fit view» و«Export G-code…»). يسألك المربع عن أبعاد الصفيحة وإعدادات النسخ:</p>
+    <figure class="shot">
+      <img src="../../images/nest-dialog.png" alt="مربع حوار ترتيب القطع في FarisCAM">
+      <figcaption><b>شكل 5-1</b>　مربع حوار Nest: أبعاد الصفيحة والهامش وفراغ القطع وعدد النسخ والدوران 90°</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحقل (الواجهة الإنجليزية)</th><th>النطاق / الافتراضي</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>Sheet width</td><td>10 – 3000 mm، الافتراضي 300.0 mm</td><td>عرض الصفيحة على محور X.</td></tr>
+          <tr><td>Sheet height</td><td>10 – 3000 mm، الافتراضي 200.0 mm</td><td>ارتفاع الصفيحة على محور Y.</td></tr>
+          <tr><td>Margin</td><td>0 – 100 mm، الافتراضي 5.0 mm</td><td>هامش أمان حول حواف الصفيحة. تذكّر أن المسار يتجاوز الكفاف الخارجي بنصف قطر الأداة، فيجب أن يكون الهامش أكبر من نصف قطر الأداة (مع بعض الزيادة).</td></tr>
+          <tr><td>Gap between parts</td><td>0 – 100 mm، الافتراضي 5.0 mm</td><td>الفراغ بين القطع المتجاورة. يجب ألا يقل عن قطر الأداة لتعبر من بينها (مع احتساب الوصلات البارزة حول القطع).</td></tr>
+          <tr><td>Copies</td><td>1 – 100، الافتراضي 1</td><td>عدد نسخ القطعة الحالية المطلوب وضعها.</td></tr>
+          <tr><td>Allow 90° rotation</td><td>مفعّل افتراضياً</td><td>يهيئ الترتيب لتدوير النسخ 90° لاستيعاب عدد أكبر على الصفيحة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>اضغط <strong>OK</strong> لحساب الترتيب، أو <strong>Cancel</strong> لإبقاء القطعة الأصلية كما هي.</p>
+
+    <h2 id="result">2. نتيجة الترتيب</h2>
+    <p>يستخدم FarisCAM خوارزمية رفوف (shelf) بالإلصاق الأول: يضع القطع صفاً من اليسار إلى اليمين في أول رف يتسع لها، مع الدوران 90° عند الحاجة. تستبدل النتيجة القطعة على اللوحة:</p>
+    <figure class="shot">
+      <img src="../../images/nesting.png" alt="واجهة FarisCAM بعد ترتيب 3 قطع على صفيحة 300 × 200 mm">
+      <figcaption><b>شكل 5-2</b>　3 نسخ على صفيحة 300 × 200 mm: لكل نسخة مسارها ووصلاتها، ويعرض شريط الحالة نسبة الاستغلال</figcaption>
+    </figure>
+    <ul class="checks">
+      <li><strong>اللوحة:</strong> لكل نسخة كفافاتها ومسارها ووصلاتها. اضغط <kbd>F</kbd> لملاءمة الصفيحة كلها.</li>
+      <li><strong>شريط الحالة:</strong> يبدأ بملخص الترتيب مثل <code>Nested: 3 parts on 300 × 200 mm · utilization 27.4%</code>، ويتلوه الأبعاد الإجمالية وعدد كل نوع من الكفافات. نسبة الاستغلال = مساحة القطع الكلية / مساحة الصفيحة.</li>
+      <li><strong>النسخ التي لم تتسع:</strong> إذا لم تتسع بعض النسخ تظهر رسالة تخبرك بعددها؛ وتستطيع تكبير الصفيحة أو تقليل Margin / Gap أو تفعيل الدوران أو تقليل Copies.</li>
+      <li><strong>تعذّر وضع أي نسخة:</strong> إذا لم تتسع نسخة واحدة تظهر رسالة، وتبقى القطعة الأصلية دون تغيير.</li>
+      <li><strong>التصدير:</strong> يُدمج التخطيط المُرتَب في مسار وملف G-code واحد. يكون الاسم الافتراضي في «Export G-code…» هو <code>nested.nc</code>؛ ويُستخدم هذا الملف كما هو في «Simulate G-code…» و«Run G-code on machine…».</li>
+    </ul>
+
+    <h2 id="tips">3. نقاط مهمة للترتيب الجيد</h2>
+    <ul class="checks">
+      <li><strong>احتسب الأداة:</strong> يقع المسار المعوَّض <em>خارج</em> كل كفاف خارجي بمقدار نصف قطر الأداة، والوصلات تبرز أكثر قليلاً؛ إن لم يحتسب Margin وGap ذلك فقد يخرج المسار عن حافة الصفيحة أو يلامس قطعة مجاورة.</li>
+      <li><strong>فضّل الدوران:</strong> إبقاء «Allow 90° rotation» مفعّلاً يوفر المادة غالباً مع القطع الطويلة والنحيفة.</li>
+      <li><strong>قطعة واحدة في المرة:</strong> يكرّر الترتيب القطعة المُحمَّلة الحالية. لخلط قطع مختلفة رتّب/صدّر كل واحدة على حدة، أو استخدم ملف DXF واحداً يضم كل القطع.</li>
+      <li><strong>راقب الاستغلال:</strong> لا بأس بنسبة منخفضة في الدفعات الصغيرة؛ وللإنتاج بالكميات جرّب أبعاد صفيحة أخرى لرفع النسبة.</li>
+    </ul>
+
+    <h2 id="workflow">4. قطع مُرتَّب في أربع خطوات</h2>
+    <ol class="steps">
+      <li>افتح أو حمّل القطعة، واختر الإعداد المسبق من <strong>Inspector → CAM</strong>.</li>
+      <li>اضغط <strong>Nest…</strong> واملأ أبعاد الصفيحة والهامش والفراغ وعدد النسخ ثم اضغط <strong>OK</strong>.</li>
+      <li>اضغط <strong>Export G-code…</strong> واحفظ <code>nested.nc</code>.</li>
+      <li>اضغط <strong>Simulate G-code…</strong> وافتح <code>nested.nc</code> للاستعراض والتحقق قبل النزول على المادة.</li>
+    </ol>
+
+    <h2 id="next">5. الخطوة التالية</h2>
+    <ul class="checks">
+      <li>ماذا يحتوي ملف <code>.nc</code>: انظر <a href="export.html">تصدير G-code</a>.</li>
+      <li>التحقق من البرنامج بعد الترتيب: انظر <a href="simulate.html">المحاكاة والفحص</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="toolpath.html"><span class="lbl">→ السابق</span><span class="ttl">معلمات المسار والإعدادات المسبقة</span></a>
+      <a class="next" href="export.html"><span class="lbl">التالي ←</span><span class="ttl">تصدير G-code</span></a>
+    </nav>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استيراد DXF والتعرّف على الكفافات · دليل FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/dxf.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/dxf.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="dxf.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/dxf.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/dxf.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/dxf.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a class="active" href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a href="nest.html">ترتيب القطع على الصفيحة</a>
+      <a href="export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="simulate.html">المحاكاة والفحص</a>
+      <a href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">الصفحة الرئيسية للدليل</a> / استيراد DXF والتعرّف على الكفافات</p>
+    <h1>استيراد DXF والتعرّف على الكفافات</h1>
+    <p class="lead">المدخل الرديء يُنتج مخرجاً رديئاً: جودة المسار تعتمد على رسمة ثنائية الأبعاد نظيفة ومغلقة. يشرح هذا الفصل ما يقرؤه FarisCAM من DXF، وكيف يصنّف كل حلقة، وما ينبغي التحقق منه فوراً بعد الاستيراد.</p>
+
+
+    <h2 id="formats">1. ما يمكن استيراده</h2>
+    <p>يقرأ FarisCAM <strong>مساحة النموذج (Model Space)</strong> في DXF، ويحوّل كل منحنى ثنائي الأبعاد إلى خطوط متعددة بسماحية 0.05 مم. أنواع العناصر المدعومة:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العنصر</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td>LINE</td><td>قطعة مستقيمة. يجب أن تتصل الرؤوس طرفاً بطرف لتشكّل حلقة مغلقة قابلة للتشغيل.</td></tr>
+          <tr><td>LWPOLYLINE / POLYLINE</td><td>الأنسب لرسم الكفافات؛ اضبط الخط المتعدد على <em>مغلق</em> في CAD.</td></tr>
+          <tr><td>CIRCLE</td><td>مغلق بطبيعته — وغالباً يكون ثقب تثبيت.</td></tr>
+          <tr><td>ARC</td><td>لا يُعدّ كفافاً مغلقاً إلا إذا اتحد مع عناصر أخرى لتشكيل حلقة مغلقة.</td></tr>
+          <tr><td>ELLIPSE</td><td>يُحوَّل إلى خط متعدد مغلق.</td></tr>
+          <tr><td>SPLINE</td><td>يُحوَّل إلى خطوط متعددة؛ إذا كان كفافاً خارجياً أو ثقباً فأغلقه في CAD.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>الوحدات</strong> تؤخذ من رأس ملف DXF (<code>$INSUNITS</code>) وتُحوَّل إلى مليمتر: إنش ×25.4، قدم ×304.8، مليمتر ×1، سنتيمتر ×10، متر ×1000. إذا لم يحدد الملف الوحدات (أو استخدم وحدة غير شائعة) يعاملها FarisCAM على أنها مليمتر. تُتجاهل النصوص والأبعاد والتعبئات والمجسمات ثلاثية الأبعاد وغيرها من العناصر غير المسارية.</p>
+    <div class="tip">
+      <span class="tag">نصيحة</span>قبل التصدير من CAD: أبقِ كل الكائنات في المستوى XY، وضع الهندسة في مساحة النموذج (فُكّ الكتل / INSERT)، وأغلق كل كفاف خارجي وكل ثقب، وصدّر بصيغة DXF النصية (الإصدار R2010 أو أحدث مقبول).</div>
+
+    <h2 id="import">2. فتح ملف DXF</h2>
+    <p>اضغط <strong>Open DXF…</strong> في شريط الأدوات (أو <strong>File → Open DXF…</strong> أو <kbd>⌘O</kbd>) واختر ملف <code>.dxf</code>. بعد التحميل يعرض شريط الحالة ملخصاً مثل:</p>
+    <pre><code>examples/quad_plate.dxf  ·  90.0 × 70.0 mm  ·  1 outer / 7 holes / 0 islands / 0 open  ·  cut 1358 mm</code></pre>
+    <figure class="shot">
+      <img src="../../images/dxf-loaded.png" alt="واجهة FarisCAM بعد تحميل examples/quad_plate.dxf">
+      <figcaption><b>شكل 3-1</b>　رسمة DXF بعد الاستيراد: يعرض شريط الحالة اسم الملف وأبعاد الصندوق المحيط وعدد كل نوع من الكفافات وطول القطع الكلي؛ والمسار يُعرض في المعاينة مباشرة</figcaption>
+    </figure>
+    <p>إذا تعذّر تحليل الملف يظهر مربع تحذير برسالة الخطأ؛ وإذا فُتح الملف دون أي مسار صالح تظهر رسالة بأنه لا توجد هندسة. في أي وقت يمكنك الضغط على <strong>Demo part</strong> للعودة إلى المثال المدمج.</p>
+
+    <h2 id="classification">3. كيف تُصنَّف الكفافات</h2>
+    <p>تُقارن كل حلقة مغلقة مع الحلقات الأخرى حسب علاقة الاحتواء: ما ليس داخل أي حلقة هو <strong>outer</strong> (الكفاف الخارجي)؛ وما بداخل الكفاف الخارجي هو <strong>hole</strong> (ثقب)؛ وما بداخل الثقب هو <strong>island</strong> (جزيرة، أي مادة باقية). الخطوط والأقواس والخطوط المتعددة غير المغلقة هي <strong>open</strong> (مفتوحة). تُميّز اللوحة بينها بالألوان:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>النوع</th><th>لون اللوحة</th><th>المعنى</th><th>طريقة التشغيل</th></tr></thead>
+        <tbody>
+          <tr><td>outer</td><td>ذهبي</td><td>الحد الخارجي المغلق الأبعد للقطعة</td><td>تُعوَّض الأداة إلى الخارج؛ يُشغَّل أخيراً مع وصلات تثبيت (Tabs) في الطبقة الأخيرة</td></tr>
+          <tr><td>hole</td><td>مرجاني</td><td>حلقة مغلقة داخل الكفاف الخارجي</td><td>تُعوَّض الأداة إلى الداخل؛ يُشغَّل أولاً ليبقى للقطعة ما يسندها</td></tr>
+          <tr><td>island</td><td>أخضر</td><td>حلقة مغلقة داخل ثقب (مادة يجب الإبقاء عليها)</td><td>تُعوَّض الأداة إلى الخارج؛ يُشغَّل بعد الثقوب وقبل الكفاف الخارجي</td></tr>
+          <tr><td>open</td><td>كهرماني</td><td>خط أو قوس أو خط متعدد غير مغلق</td><td>لا يُعامل كثقب، بل يُنفَّذ قطع واحد بمحاذاة الخط المفتوح؛ إن كان المقصود ثقباً فراجع الرسمة</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>الخطوط الخضراء (النعناعية) المتراكبة على الكفافات هي مسار مركز الأداة (نتيجة التعويض بنصف قطر الأداة)؛ والخطوط الرمادية المتقطعة هي حركات الانتقال السريع بين المعالم عند ارتفاع Safe Z.</p>
+
+    <h2 id="check">4. ماذا تتحقق منه بعد الاستيراد</h2>
+    <ul class="checks">
+      <li><strong>الأبعاد:</strong> قارن <code>W × H</code> في شريط الحالة بالأبعاد الحقيقية لرسمتك. فرق 25.4 مرة (أو 1/25.4) يعني أن الوحدة خاطئة — صحّح الوحدة في CAD ثم أعد التصدير.</li>
+      <li><strong>العدد:</strong> تعرض اللوحة التجريبية في شريط الحالة <code>1 outer / 7 holes / 0 islands / 0 open</code>. إذا كانت كل الكفافات المفترضة مغلقة فظهر <code>open</code> بغير صفر فثمة حلقة مقطوعة.</li>
+      <li><strong>الثقوب:</strong> يجب أن يظهر كل ثقب رسمته باللون المرجاني. الثقوب الأصغر من قطر الأداة تُتخطى تلقائياً مع تحذير بعد طول القطع (مثل <code>⚠ hole loop skipped: too small for ⌀6 mm tool</code>).</li>
+      <li><strong>المسار:</strong> يجب أن يلاصق المسار الأخضر كل كفاف بإزاحة متساوية. بدّل عرض/إخفاء المسار بمربع <strong>Show toolpath preview</strong> في علامة تبويب CAM؛ وكبّر بالعجلة وحرّك بالسحب واضغط <kbd>F</kbd> للملاءمة.</li>
+    </ul>
+
+    <h2 id="troubleshooting">5. مشكلات الاستيراد الشائعة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العَرَض</th><th>السبب المحتمل</th><th>الحل</th></tr></thead>
+        <tbody>
+          <tr><td>القطعة أكبر/أصغر 25.4 مرة</td><td>وحدة DXF هي الإنش أو إعداد الوحدة خاطئ</td><td>اضبط الوحدة الصحيحة في CAD وأعد التصدير؛ أو كبّر الهندسة 25.4 مرة / اقسمها على 25.4.</td></tr>
+          <tr><td>اللوحة فارغة / رسالة لا توجد هندسة</td><td>الكائنات في مساحة التخطيط أو داخل كتل أو ليست مسارات ثنائية الأبعاد</td><td>انقل الهندسة إلى مساحة النموذج، وفُكّ الكتل (INSERT) والمجسمات ثلاثية الأبعاد إلى منحنيات ثنائية الأبعاد ثم صدّر.</td></tr>
+          <tr><td>العدد يظهر ضمن <code>open</code> بدلاً من الثقوب</td><td>فراغ بين نهايات الخطوط المتعددة أو الأقواس</td><td>أغلق الحلقة في CAD (التصاق النهايات أو JOIN / CLOSE) ثم أعد التصدير.</td></tr>
+          <tr><td>تحذير «loop skipped: too small for ⌀… mm tool»</td><td>الثقب أصغر من الأداة</td><td>اختر أداة أصغر قطرة من علامة تبويب CAM، أو تجاهل الثقب / احذفه.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. الخطوة التالية</h2>
+    <ul class="checks">
+      <li>اضبط الأداة والعمق والتغذية ووصلات التثبيت: انظر <a href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>.</li>
+      <li>رتّب عدة نسخ على صفيحة واحدة: انظر <a href="nest.html">ترتيب القطع على الصفيحة</a>.</li>
+      <li>احفظ البرنامج: انظر <a href="export.html">تصدير G-code</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="install.html"><span class="lbl">→ السابق</span><span class="ttl">التثبيت والتشغيل والملفات</span></a>
+      <a class="next" href="toolpath.html"><span class="lbl">التالي ←</span><span class="ttl">معلمات المسار والإعدادات المسبقة</span></a>
+    </nav>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

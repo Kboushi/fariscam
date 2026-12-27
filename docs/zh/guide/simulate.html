@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仿真与检查 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/simulate.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="simulate.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/simulate.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/simulate.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/simulate.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/simulate.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a class="active" href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 仿真与检查</p>
+    <h1>仿真与检查</h1>
+    <p class="lead">仿真器是你的安全网：它先于机器回放任何 G 代码文件。本章说明如何载入程序、回放控件怎么用，以及每条自动检查的含义。</p>
+
+
+    <h2 id="open">1. 载入程序</h2>
+    <p>点击工具栏的 <strong>Simulate G-code…</strong> 或 <strong>File → Simulate G-code…</strong>，选择一个 <code>.nc</code> 或 <code>.gcode</code> 文件——第一次可以试仓库自带的 <code>examples/quad_plate_cf3.nc</code>，或你刚导出的文件。载入后：</p>
+    <ul class="checks">
+      <li>状态栏提示 <code>Loaded quad_plate_cf3.nc: 1645 moves, 0 issue(s)</code>。</li>
+      <li>画布切换为程序路径，刀具标记停在起点；实时刀路预览复选框会自动关闭。</li>
+      <li>底部 <strong>Simulation</strong> 面板被激活：之前灰显的按钮、进度条和倍速选择现在可用。</li>
+      <li>检查结果显示在回放栏下方。</li>
+    </ul>
+
+    <h2 id="controls">2. 回放控件</h2>
+    <figure class="shot">
+      <img src="../../images/simulation.png" alt="FarisCAM 仿真面板以 42% 进度回放 quad_plate_cf3.nc">
+      <figcaption><b>图 7-1</b>　仿真回放到 42%：已执行的路径变亮，未执行的变暗，象牙色十字跟随刀具，检查行提示没有问题</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>⏮ Restart</td><td>回到程序开头，刀具标记和时间归零。</td></tr>
+          <tr><td>▶ Play / Pause</td><td>开始 / 暂停回放，按钮相应显示 ▶ 或 ⏸。播放到结尾时刀具停在最后一条运动上。</td></tr>
+          <tr><td>⏭ Next move</td><td>每次精确前进一条 G 代码运动（快速移动或切削），用于仔细检查。</td></tr>
+          <tr><td>进度条</td><td>拖动或点击可跳到程序任意时刻，画布同步显示该时刻的刀具位置。</td></tr>
+          <tr><td>时间读数</td><td>已用时间 / 预计总时间（<code>m:ss</code>），例如 <code>2:10 / 5:11</code>。</td></tr>
+          <tr><td>Z 读数</td><td>当前刀具高度，例如 <code>Z: -1.00</code>；便于核对分层。</td></tr>
+          <tr><td>倍速选择</td><td>回放速度：1×、5×、10×、25×（默认）、100× 或 300×。回放时间按文件里的进给和下刀速度估算。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>画布上已执行的切削路径为薄荷绿，未执行的路径变暗，快速移动为灰色虚线；象牙色十字表示当前回放时刻的刀具位置。</p>
+
+    <h2 id="checks">3. 自动检查</h2>
+    <p>每次载入文件时，FarisCAM 会用当前画布上的零件和当前 CAM 切深检查程序。检查结果按图标和 G 代码行号列在面板中：</p>
+    <figure class="shot">
+      <img src="../../images/simulation-issues.png" alt="FarisCAM 仿真报告了 3 个问题">
+      <figcaption><b>图 7-2</b>　一个故意改坏的测试程序：面板按行号列出错误（✖）和提示（ℹ）</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>图标 / 级别</th><th>提示文字（英文界面）</th><th>含义与处理</th></tr></thead>
+        <tbody>
+          <tr><td>✖ error</td><td>exceeds soft limits</td><td>有运动超出仿真器的安全行程范围（X 或 Y 超过 ±300 mm，Z 超出 −50 … 100 mm）。检查程序原点和排版板材尺寸；必要时修改程序。</td></tr>
+          <tr><td>✖ error</td><td>rapid move below material top crosses the workpiece</td><td>一条 Z 为负的 G0 空程穿过了当前载入的零件——刀具会撞进材料。修正刀路 / 提高 Safe Z / 检查程序。</td></tr>
+          <tr><td>✖ error</td><td>rapid XY move below Z0</td><td>没有载入零件时，Z 为负的 G0 空程会报这一条；载入零件时报的是上一条。</td></tr>
+          <tr><td>⚠ warning</td><td>cuts below plate bottom (Z &lt; −3)</td><td>切削深度超过了当前 CAM 的 <strong>Cut depth</strong>（这里为 3 mm）。通常是程序用另一个预设生成的：载入文件前先选回对应的预设。</td></tr>
+          <tr><td>ℹ hint</td><td>N cutting move(s) above the plate top (Z ≥ 0) cut air</td><td>有一处或多处 G1 切削在 Z0 或以上，切不到材料。无害但浪费时间——检查刀路或程序。</td></tr>
+          <tr><td>⚠ warning</td><td>解析器警告（不支持的 M 代码已忽略、不支持的 G 代码已忽略、平面选择、G93、无效圆弧、未设置进给、未设置主轴转速）</td><td>仿真器无法完全按预期解释的行；请对照提示的行号检查程序。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>面板最多同时显示 4 条，更多时会追加一行 <code>… and N more</code>。程序完全正常时显示类似 <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>，其中 <em>cut</em> 是切削总长、<em>travel</em> 是空程总长，可用于估算加工时间与刀具磨损。</p>
+
+    <h2 id="issues">4. 看懂并处理检查结果</h2>
+    <ol class="steps">
+      <li><strong>上下文要一致。</strong>检查是用当前画布上的零件和当前 CAM 切深和文件对比的。仿真前先载入导出时用的同一张 DXF（或 Demo part）和同一个预设。</li>
+      <li><strong>先看 ✖ 错误。</strong>任何错误都意味着机器会越界或撞刀；用更稳妥的参数重新生成，或检查提示的那一行。</li>
+      <li><strong>再看 ⚠ 警告。</strong>「cuts below plate bottom」通常选对预设后就消失；解析器警告说明文件被手工改过或来自其他软件。</li>
+      <li><strong>利用提示和统计。</strong>空切提示和切削 / 空程长度能帮你判断任务是否高效、有没有漏切。</li>
+      <li><strong>回放一遍。</strong>以 25× 或 100× 播放，观察刀具顺序：先孔、再外轮廓和桥位——和真机执行顺序一致。</li>
+    </ol>
+
+    <h2 id="next">5. 下一步</h2>
+    <ul class="checks">
+      <li>把验证过的文件发到机器：见<a href="machine.html">GRBL / FluidNC 联机控制</a>。</li>
+      <li>需要修改刀路或导出设置？见<a href="toolpath.html">刀路参数与工艺预设</a>和<a href="export.html">导出 G 代码</a>。</li>
+      <li>某条检查信息看不懂？见<a href="faq.html">常见问题与排查</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="export.html"><span class="lbl">← 返回</span><span class="ttl">导出 G 代码</span></a>
+      <a class="next" href="machine.html"><span class="lbl">下一章 →</span><span class="ttl">GRBL / FluidNC 联机控制</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

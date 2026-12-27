@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importing DXF &amp; Contour Analysis · FarisCAM User Guide</title>
+<meta name="description" content="FarisCAM desktop 2D CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Quick Start</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="dxf.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/dxf.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/dxf.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/dxf.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/dxf.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/dxf.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="install.html">Installing, Launching &amp; Files</a>
+      <p class="group">Core Workflow</p>
+      <a class="active" href="dxf.html">Importing DXF &amp; Contour Analysis</a>
+      <a href="toolpath.html">Toolpaths &amp; Process Presets</a>
+      <a href="nest.html">Nesting Parts on a Sheet</a>
+      <a href="export.html">Exporting G-code</a>
+      <p class="group">Check &amp; Run</p>
+      <a href="simulate.html">Simulation &amp; Checks</a>
+      <a href="machine.html">GRBL / FluidNC Machine Control</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+      <a href="faq.html">Troubleshooting &amp; FAQ</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Importing DXF &amp; Contour Analysis</p>
+    <h1>Importing DXF &amp; Contour Analysis</h1>
+    <p class="lead">Garbage in, garbage out: the quality of the toolpath depends on a clean, closed 2D drawing. This chapter explains what FarisCAM reads from a DXF file, how it classifies every loop, and what to verify right after importing.</p>
+
+
+    <h2 id="formats">1. What You Can Import</h2>
+    <p>FarisCAM reads the DXF <strong>Model Space</strong> and flattens every 2D curve into a polyline with a 0.05 mm tolerance. The following entity types are supported:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Entity</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>LINE</td><td>Straight segments. Must be joined end-to-end into a closed loop to become a contour.</td></tr>
+          <tr><td>LWPOLYLINE / POLYLINE</td><td>Ideal for outlines; set the polyline to <em>closed</em> in your CAD program.</td></tr>
+          <tr><td>CIRCLE</td><td>Always closed — typically a mounting hole.</td></tr>
+          <tr><td>ARC</td><td>Closed only when combined with other entities into a loop.</td></tr>
+          <tr><td>ELLIPSE</td><td>Flattened to a closed polyline.</td></tr>
+          <tr><td>SPLINE</td><td>Flattened to a polyline; close it in CAD if it is meant to be a contour.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Units</strong> are taken from the DXF header (<code>$INSUNITS</code>) and converted to millimetres: inches ×25.4, feet ×304.8, millimetres ×1, centimetres ×10, metres ×1000. If the header has no unit (or an unusual one), FarisCAM assumes millimetres. Text, dimensions, hatches, 3D solids and other non-path entities are ignored.</p>
+    <div class="tip">
+      <span class="tag">Tip</span>Before exporting from your CAD program: keep everything 2D in the XY plane, put the geometry directly in Model Space (explode blocks / inserts), close every outline and hole, and export as ASCII DXF (R2010 or newer works well).
+    </div>
+
+    <h2 id="import">2. Opening a DXF</h2>
+    <p>Click <strong>Open DXF…</strong> in the toolbar (or <strong>File → Open DXF…</strong>, or press <kbd>⌘O</kbd>) and pick a <code>.dxf</code> file. After loading, the status bar summarises the drawing, for example:</p>
+    <pre><code>examples/quad_plate.dxf  ·  90.0 × 70.0 mm  ·  1 outer / 7 holes / 0 islands / 0 open  ·  cut 1358 mm</code></pre>
+    <figure class="shot">
+      <img src="../images/dxf-loaded.png" alt="FarisCAM after loading examples/quad_plate.dxf">
+      <figcaption><b>Figure 3-1</b>　A DXF drawing after import: the status bar shows the file name, bounding box, contour counts and cut length; the toolpath is already previewed</figcaption>
+    </figure>
+    <p>If the file cannot be parsed, a warning dialog shows the error. If it opens but contains no usable paths, an information dialog tells you so. Use <strong>Demo part</strong> at any time to return to the built-in sample.</p>
+
+    <h2 id="classification">3. How Contours Are Classified</h2>
+    <p>Every closed loop is compared with the others by containment: a loop that sits inside nothing is an <strong>outer</strong> contour; a loop inside an outer contour is a <strong>hole</strong>; a loop inside a hole is an <strong>island</strong> (solid material again). Lines that do not form a closed loop are <strong>open</strong>. The canvas colour tells you which is which:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kind</th><th>Canvas colour</th><th>Meaning</th><th>How it is machined</th></tr></thead>
+        <tbody>
+          <tr><td>outer</td><td>Gold</td><td>Largest closed boundary of the part</td><td>Tool offset outward; cut last, with holding tabs on the final passes</td></tr>
+          <tr><td>hole</td><td>Coral</td><td>Closed loop inside an outer contour</td><td>Tool offset inward; cut first so the part stays supported</td></tr>
+          <tr><td>island</td><td>Green</td><td>Closed loop inside a hole (material that stays)</td><td>Tool offset outward; cut after holes, before the outer contour</td></tr>
+          <tr><td>open</td><td>Amber</td><td>Line, arc or polyline that is not closed</td><td>Not a pocket — it is machined as an open groove; check your drawing if you expected a hole</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The mint-green lines overlaid on the contours are the tool centre paths (offset by the tool radius); dashed grey lines are rapid moves at Safe Z between features.</p>
+
+    <h2 id="check">4. Checking the Import</h2>
+    <ul class="checks">
+      <li><strong>Size:</strong> compare the <code>W × H</code> in the status bar with your drawing. A factor of 25.4 (or 1/25.4) means a unit mismatch — fix the units in CAD and re-export.</li>
+      <li><strong>Counts:</strong> for the demo plate the status bar reads <code>1 outer / 7 holes / 0 islands / 0 open</code>. If <code>open</code> is not 0 on a part that should only have closed contours, a loop is broken.</li>
+      <li><strong>Holes:</strong> every hole you drew should show as coral. Holes smaller than the tool diameter are skipped automatically and reported as a warning next to the cut length (for example <code>⚠ hole loop skipped: too small for ⌀6 mm tool</code>).</li>
+      <li><strong>Toolpath:</strong> the green path should hug every contour at an even offset. Use <strong>Show toolpath preview</strong> in the CAM tab to hide or show it; scroll to zoom, drag to pan, press <kbd>F</kbd> to fit.</li>
+    </ul>
+
+    <h2 id="troubleshooting">5. Common Import Problems</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>The part is 25.4× too big or too small</td><td>DXF units are inches or not set correctly</td><td>Set the drawing units in CAD and re-export; or scale the geometry by 25.4 / ÷25.4.</td></tr>
+          <tr><td>Nothing appears / "no geometry"</td><td>Geometry is in Paper Space, inside blocks, or not 2D paths</td><td>Move geometry to Model Space, explode blocks (INSERT), explode 3D objects into 2D curves, re-export.</td></tr>
+          <tr><td>Counts show <code>open</code> instead of holes</td><td>A gap in a polyline or arc chain</td><td>Close the loop in CAD (snap endpoints, or use JOIN / CLOSE), re-export.</td></tr>
+          <tr><td>Warning "loop skipped: too small for ⌀… mm tool"</td><td>The hole is smaller than the cutter</td><td>Use a smaller tool diameter in the CAM tab, or remove/ignore that hole.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. Next Steps</h2>
+    <ul class="checks">
+      <li>Set tool, depth, feeds and tabs: see <a href="toolpath.html">Toolpaths &amp; Process Presets</a>.</li>
+      <li>Arrange several copies on a sheet: see <a href="nest.html">Nesting Parts on a Sheet</a>.</li>
+      <li>Save the program: see <a href="export.html">Exporting G-code</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="install.html"><span class="lbl">← Back</span><span class="ttl">Installing, Launching &amp; Files</span></a>
+      <a class="next" href="toolpath.html"><span class="lbl">Next →</span><span class="ttl">Toolpaths &amp; Process Presets</span></a>
+    </nav>
+<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.1.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>板材排版 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/nest.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="nest.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/nest.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/nest.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/nest.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/nest.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a class="active" href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 板材排版</p>
+    <h1>板材排版</h1>
+    <p class="lead">排版（Nesting）把同一个零件复制排满一张板，一次任务就能切出多份。本章介绍 Nest 对话框、FarisCAM 如何排布这些拷贝，以及排版后状态栏告诉你的信息。</p>
+
+
+    <h2 id="dialog">1. 打开排版对话框</h2>
+    <p>载入要复制的零件，然后点击工具栏的 <strong>Nest…</strong>（位于「Fit view」和「Export G-code…」之间）。对话框会询问板材尺寸和拷贝设置：</p>
+    <figure class="shot">
+      <img src="../../images/nest-dialog.png" alt="FarisCAM 板材排版对话框">
+      <figcaption><b>图 5-1</b>　Nest 对话框：板材尺寸、边距、零件间距、拷贝份数和 90° 旋转</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段（英文界面）</th><th>范围 / 默认值</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>Sheet width</td><td>10 – 3000 mm，默认 300.0 mm</td><td>板材沿 X 方向的宽度。</td></tr>
+          <tr><td>Sheet height</td><td>10 – 3000 mm，默认 200.0 mm</td><td>板材沿 Y 方向的高度。</td></tr>
+          <tr><td>Margin</td><td>0 – 100 mm，默认 5.0 mm</td><td>板材四周留出的安全边距。注意刀路会在外轮廓之外再偏出刀具半径，所以边距至少应大于刀具半径（再加一点余量）。</td></tr>
+          <tr><td>Gap between parts</td><td>0 – 100 mm，默认 5.0 mm</td><td>相邻零件之间的间距。至少要有刀具直径那么宽，刀具才能从中间通过（还要考虑零件四周凸出的桥位）。</td></tr>
+          <tr><td>Copies</td><td>1 – 100，默认 1</td><td>放置当前零件的份数。</td></tr>
+          <tr><td>Allow 90° rotation</td><td>默认勾选</td><td>允许排版时把拷贝旋转 90°，以便在板上放下更多份。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>点击 <strong>OK</strong> 计算排布，或 <strong>Cancel</strong> 保持原来的零件不变。</p>
+
+    <h2 id="result">2. 排版结果</h2>
+    <p>FarisCAM 使用货架式（shelf）首次适配算法：按行从左到右把零件放进第一个装得下的货架，必要时旋转 90°。结果会替换画布上的零件：</p>
+    <figure class="shot">
+      <img src="../../images/nesting.png" alt="FarisCAM 在 300 × 200 mm 板上排版 3 个零件后的界面">
+      <figcaption><b>图 5-2</b>　300 × 200 mm 板上排了 3 份零件：每份都有自己的刀路和桥位，状态栏显示利用率</figcaption>
+    </figure>
+    <ul class="checks">
+      <li><strong>画布：</strong>每份拷贝都有自己的轮廓、刀路和桥位。按 <kbd>F</kbd> 适应整张板。</li>
+      <li><strong>状态栏：</strong>以排版摘要开头，例如 <code>Nested: 3 parts on 300 × 200 mm · utilization 27.4%</code>，后面是整体尺寸和各类轮廓数量。利用率 = 零件总面积 / 板材面积。</li>
+      <li><strong>没放下的拷贝：</strong>如果有些拷贝排不下，会弹出提示说明有多少个未放置；可以增大板材、减小 Margin / Gap、开启旋转或减少 Copies。</li>
+      <li><strong>一个都放不下：</strong>连一份都排不下时会给出提示，原来的零件保持不变。</li>
+      <li><strong>导出：</strong>排版后的布局会合并成一份刀路和 G 代码任务。「Export G-code…」默认文件名为 <code>nested.nc</code>；「Simulate G-code…」或「Run G-code on machine…」照常使用这个文件。</li>
+    </ul>
+
+    <h2 id="tips">3. 排好板的几个要点</h2>
+    <ul class="checks">
+      <li><strong>考虑刀具：</strong>偏置后的刀路位于每条外轮廓<em>外侧</em>半个刀径处，桥位还会再凸出一点；Margin 和 Gap 没算上这些时，刀路可能跑出板边或碰到相邻零件。</li>
+      <li><strong>优先旋转：</strong>保持「Allow 90° rotation」勾选对细长零件几乎总是更省料。</li>
+      <li><strong>一次一种零件：</strong>排版复制的是当前载入的零件。要混合不同零件，请分开排版 / 导出，或者先用一个包含全部零件的 DXF。</li>
+      <li><strong>看利用率：</strong>小批量利用率低一点没关系；批量生产时可以换板材尺寸提高利用率。</li>
+    </ul>
+
+    <h2 id="workflow">4. 四步完成排版加工</h2>
+    <ol class="steps">
+      <li>打开或载入零件，在 <strong>Inspector → CAM</strong> 中选好工艺预设。</li>
+      <li>点击 <strong>Nest…</strong>，填好板材尺寸、边距、间距和份数，点 <strong>OK</strong>。</li>
+      <li>点击 <strong>Export G-code…</strong>，保存 <code>nested.nc</code>。</li>
+      <li>点击 <strong>Simulate G-code…</strong>，打开 <code>nested.nc</code> 回放并检查结果后再下刀。</li>
+    </ol>
+
+    <h2 id="next">5. 下一步</h2>
+    <ul class="checks">
+      <li>了解 <code>.nc</code> 文件的内容：见<a href="export.html">导出 G 代码</a>。</li>
+      <li>验证排版后的程序：见<a href="simulate.html">仿真与检查</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="toolpath.html"><span class="lbl">← 返回</span><span class="ttl">刀路参数与工艺预设</span></a>
+      <a class="next" href="export.html"><span class="lbl">下一章 →</span><span class="ttl">导出 G 代码</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

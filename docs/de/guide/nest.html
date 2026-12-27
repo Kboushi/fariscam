@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verschachtelung auf dem Blech · FarisCAM-Benutzerhandbuch</title>
+<meta name="description" content="Benutzerhandbuch für die macOS-Desktop-App FarisCAM (2D-CAM): bebilderte Kapitel nach Funktionen, mit englischen Screenshots und Schritt-für-Schritt-Anleitungen.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Inhaltsverzeichnis wechseln">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Schnellstart</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/nest.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/nest.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/nest.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="nest.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/nest.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/nest.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Überblick &amp; Schnellstart</a>
+      <a href="install.html">Installation, Start &amp; Dateien</a>
+      <p class="group">Der Kern-Workflow</p>
+      <a href="dxf.html">DXF-Import &amp; Konturerkennung</a>
+      <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>
+      <a class="active" href="nest.html">Verschachtelung auf dem Blech</a>
+      <a href="export.html">G-Code exportieren</a>
+      <p class="group">Prüfen und fräsen</p>
+      <a href="simulate.html">Simulation &amp; Prüfung</a>
+      <a href="machine.html">GRBL-/FluidNC-Steuerung</a>
+      <p class="group">Einstellungen &amp; Nachschlagen</p>
+      <a href="appearance.html">Erscheinungsbild, Sprache &amp; Kürzel</a>
+      <a href="faq.html">Häufige Fragen &amp; Fehlerbehebung</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Startseite des Handbuchs</a> / Verschachtelung auf dem Blech</p>
+    <h1>Verschachtelung auf dem Blech</h1>
+    <p class="lead">Verschachteln (Nesting) legt mehrere Kopien desselben Teils auf ein Blech, sodass ein Job viele Teile liefert. Dieses Kapitel zeigt den Nest-Dialog, wie FarisCAM die Kopien anordnet und was die Statuszeile danach mitteilt.</p>
+
+
+    <h2 id="dialog">1. Den Nest-Dialog öffnen</h2>
+    <p>Lade das zu kopierende Teil und klicke in der Werkzeugleiste auf <strong>Nest…</strong> (zwischen „Fit view“ und „Export G-code…“). Der Dialog fragt nach Blechgröße und Kopien-Einstellungen:</p>
+    <figure class="shot">
+      <img src="../../images/nest-dialog.png" alt="Verschachtelungsdialog in FarisCAM">
+      <figcaption><b>Abb. 5-1</b>　Nest-Dialog: Blechmaße, Rand, Abstand zwischen Teilen, Anzahl Kopien und 90°-Drehung</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feld (englische Oberfläche)</th><th>Bereich / Standard</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td>Sheet width</td><td>10 – 3000 mm, Standard 300.0 mm</td><td>Breite des Blechs in X-Richtung.</td></tr>
+          <tr><td>Sheet height</td><td>10 – 3000 mm, Standard 200.0 mm</td><td>Höhe des Blechs in Y-Richtung.</td></tr>
+          <tr><td>Margin</td><td>0 – 100 mm, Standard 5.0 mm</td><td>Sicherheitsrand rundum. Beachte, dass der Werkzeugweg um den Werkzeugradius über die Außenkontur hinausgeht; der Rand sollte daher größer als der Werkzeugradius sein (plus etwas Reserve).</td></tr>
+          <tr><td>Gap between parts</td><td>0 – 100 mm, Standard 5.0 mm</td><td>Abstand zwischen benachbarten Teilen. Mindestens so breit wie der Werkzeugdurchmesser, damit der Fräser dazwischen durchkommt (plus die nach außen ragenden Stege).</td></tr>
+          <tr><td>Copies</td><td>1 – 100, Standard 1</td><td>Anzahl der Kopien des aktuellen Teils.</td></tr>
+          <tr><td>Allow 90° rotation</td><td>standardmäßig aktiv</td><td>Erlaubt der Verschachtelung, Kopien um 90° zu drehen, um mehr aufs Blech zu bekommen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Mit <strong>OK</strong> wird die Anordnung berechnet; <strong>Cancel</strong> lässt das bisherige Teil unverändert.</p>
+
+    <h2 id="result">2. Das Ergebnis</h2>
+    <p>FarisCAM nutzt Shelf-Packing nach First-Fit: Die Teile werden zeilenweise von links nach rechts in das erste Regal gelegt, das Platz bietet, bei Bedarf um 90° gedreht. Das Ergebnis ersetzt das Teil auf der Zeichenfläche:</p>
+    <figure class="shot">
+      <img src="../../images/nesting.png" alt="FarisCAM mit 3 verschachtelten Teilen auf einem 300 × 200 mm Blech">
+      <figcaption><b>Abb. 5-2</b>　3 Kopien auf 300 × 200 mm: Jede Kopie hat ihren eigenen Werkzeugweg und eigene Stege; die Statuszeile zeigt die Ausnutzung</figcaption>
+    </figure>
+    <ul class="checks">
+      <li><strong>Zeichenfläche:</strong> Jede Kopie hat eigene Konturen, Werkzeugwege und Stege. Mit <kbd>F</kbd> das ganze Blech einpassen.</li>
+      <li><strong>Statuszeile:</strong> beginnt mit einer Zusammenfassung wie <code>Nested: 3 parts on 300 × 200 mm · utilization 27.4%</code>, danach Gesamtmaße und Anzahl jeder Konturart. Ausnutzung = gesamte Teilefläche / Blechfläche.</li>
+      <li><strong>Nicht platzierte Kopien:</strong> Passen nicht alle Kopien, erscheint eine Meldung mit ihrer Anzahl; dann Blech vergrößern, Margin / Gap verkleinern, Drehung aktivieren oder Copies reduzieren.</li>
+      <li><strong>Kein Platz für eine Kopie:</strong> Passt nicht einmal eine, erscheint eine Meldung und das bisherige Teil bleibt unverändert.</li>
+      <li><strong>Export:</strong> Das verschachtelte Layout wird zu einem Werkzeugweg und einem G-Code-Job zusammengefasst. „Export G-code…“ schlägt <code>nested.nc</code> vor; „Simulate G-code…“ und „Run G-code on machine…“ verwenden diese Datei wie gewohnt.</li>
+    </ul>
+
+    <h2 id="tips">3. Tipps für gute Verschachtelung</h2>
+    <ul class="checks">
+      <li><strong>Werkzeug mitdenken:</strong> Der versetzte Werkzeugweg liegt <em>außen</em> an jeder Außenkontur um einen halben Werkzeugradius, die Stege ragen noch etwas weiter hinaus; sind Margin und Gap zu klein, kann der Weg über den Blechrand laufen oder ein Nachbarteil berühren.</li>
+      <li><strong>Drehung bevorzugen:</strong> „Allow 90° rotation“ aktiv zu lassen spart bei langen, schmalen Teilen fast immer Material.</li>
+      <li><strong>Ein Teil pro Lauf:</strong> Verschachtelt wird immer das aktuell geladene Teil. Für gemischte Teile einzeln verschachteln/exportieren oder eine DXF mit allen Teilen verwenden.</li>
+      <li><strong>Auf die Ausnutzung achten:</strong> Bei Kleinserien ist ein niedriger Wert in Ordnung; für Serien andere Blechmaße ausprobieren.</li>
+    </ul>
+
+    <h2 id="workflow">4. Verschachtelt fräsen in vier Schritten</h2>
+    <ol class="steps">
+      <li>Teil öffnen bzw. laden und im Register <strong>Inspector → CAM</strong> eine Voreinstellung wählen.</li>
+      <li>Auf <strong>Nest…</strong> klicken, Blechmaße, Rand, Abstand und Kopien eingeben, <strong>OK</strong>.</li>
+      <li>Auf <strong>Export G-code…</strong> klicken und <code>nested.nc</code> speichern.</li>
+      <li>Auf <strong>Simulate G-code…</strong> klicken, <code>nested.nc</code> öffnen und vor dem Fräsen prüfen.</li>
+    </ol>
+
+    <h2 id="next">5. Nächste Schritte</h2>
+    <ul class="checks">
+      <li>Was in der <code>.nc</code>-Datei steht: siehe <a href="export.html">G-Code exportieren</a>.</li>
+      <li>Das verschachtelte Programm prüfen: siehe <a href="simulate.html">Simulation &amp; Prüfung</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="toolpath.html"><span class="lbl">← Zurück</span><span class="ttl">Werkzeugwege &amp; Voreinstellungen</span></a>
+      <a class="next" href="export.html"><span class="lbl">Weiter →</span><span class="ttl">G-Code exportieren</span></a>
+    </nav>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.1.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل استخدام FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="guide/overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../index.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/index.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="index.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/index.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="guide/overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="guide/install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a href="guide/dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a href="guide/toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a href="guide/nest.html">ترتيب القطع على الصفيحة</a>
+      <a href="guide/export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="guide/simulate.html">المحاكاة والفحص</a>
+      <a href="guide/machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="guide/appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="guide/faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <section class="hero">
+      <p class="eyebrow">FARISCAM v0.1.0 · دليل الاستخدام</p>
+      <h1>دليل استخدام FarisCAM</h1>
+      <p>FarisCAM تطبيق مكتبي لـ CAM ثنائي الأبعاد على macOS مخصّص لقطع صفائح CNC. يقسّم هذا الدليل إلى 10 فصول، لكل فصل صفحة مستقلة تشرح كل قسم مع لقطات الشاشة، لتأخذك من ملف DXF واحد خطوة بخطوة إلى ملف G-code مُتحقَّق منه — وإذا كانت لديك آلة حفر GRBL / FluidNC فيمكنك أيضاً الإرسال إليها مباشرة: ماذا تفعل أولاً وما الخطوة التالية.</p>
+      <div class="hero-tags">
+        <span>استيراد DXF والتعرّف على الكفافات</span>
+        <span>المسارات وإعدادات العمليات المسبقة</span>
+        <span>ترتيب القطع على الصفيحة</span>
+        <span>تصدير G-code متوافق مع GRBL</span>
+        <span>المحاكاة وفحص البرنامج</span>
+        <span>التحكم المباشر بـ GRBL / FluidNC</span>
+        <span>ست لغات للواجهة</span>
+      </div>
+    </section>
+
+    <figure class="shot hero-figure">
+      <img src="../images/interface-overview.png" alt="نظرة عامة على النافذة الرئيسية لـ FarisCAM مع 7 تسميات مرقّمة">
+      <figcaption><b>نظرة عامة على الواجهة</b>: الأرقام السبعة في الصورة تشير على التوالي إلى شريط الأدوات، واللوحة، وعلامات المفتش، ولوحة الإعدادات المسبقة والمعلمات، ومفتاح معاينة المسار وزر التصدير، ولوحة المحاكاة، وشريط الحالة (التفاصيل في «نظرة عامة والبدء السريع»).</figcaption>
+    </figure>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span><b>حول اللقطات والأسماء</b>: هذا الدليل مكتوب بالعربية، وجميع اللقطات تستخدم <b>الواجهة الإنجليزية</b> لتطبيق FarisCAM (View → Language → English). تُذكر أسماء عناصر الواجهة كما تظهر باللغة الإنجليزية مثل «Open DXF…» لتسهيل مطابقتها مع اللقطات. انقر على أي لقطة لتكبيرها.</span>
+    </div>
+
+    <h2>ابدأ من هنا</h2>
+    <ol class="steps">
+      <li><strong>افتح رسمة أو استخدم القطعة التجريبية</strong>: عند تشغيل FarisCAM تُحمَّل تلقائياً لوحة إطار رباعية بمقاس 90 × 70 مم ويُنشأ المسار فوراً. اضغط «Open DXF…» (<kbd>⌘O</kbd>) لتحميل رسمتك، أو «Demo part» للعودة إلى القطعة التجريبية.</li>
+      <li><strong>اختر إعداداً مسبقاً</strong>: من علامة تبويب <strong>CAM</strong> في المفتش على اليمين اختر إعداداً مسبقاً مدمجاً (مثل «Carbon fibre 3 mm · ⌀3»)، أو عدّل قطر الأداة وعمق القطع والنزول التدريجي والتغذية ووصلات التثبيت. تُحدَّث معاينة المسار فوراً مع كل تعديل.</li>
+      <li><strong>صدّر G-code</strong>: اضغط «Export G-code…» (<kbd>⌘S</kbd>) لحفظ الملف بامتداد <code>.nc</code>. هذا الملف هو البرنامج الذي تقرؤه الآلة فعلياً.</li>
+      <li><strong>حاكِ وافحص</strong>: اضغط «Simulate G-code…» لفتح الملف الذي صدّرته، وشغّل التشغيل للاستعراض، وراجع نتائج الفحص التلقائي. أصلح كل أخطاء ✖ قبل التشغيل على الآلة.</li>
+      <li><strong>اختياري: الترتيب والتشغيل على الآلة</strong>: «Nest…» ينسخ القطعة لملء صفيحة كاملة؛ وعلامة تبويب <strong>Machine</strong> تتصل بمنفذ USB بجهاز تحكم GRBL / FluidNC وترسل المهمة.</li>
+    </ol>
+
+    <h2>تصفّح حسب الوظيفة</h2>
+
+    <p class="group-title">البداية</p>
+    <div class="card-grid">
+      <a class="card" href="guide/overview.html">
+        <h3><span class="num">01</span>نظرة عامة على الواجهة والبدء السريع</h3>
+        <p>تعرّف على المناطق السبع الرئيسية في النافذة الرئيسية، وشريط الأدوات، والقوائم الثلاث، وأنجز أول ملف G-code في خمس دقائق.</p>
+      </a>
+      <a class="card" href="guide/install.html">
+        <h3><span class="num">02</span>التثبيت والتشغيل والملفات</h3>
+        <p>التثبيت من DMG، والتعامل مع تحذير Gatekeeper في macOS، والتشغيل من المصدر، وأماكن الإعدادات والإعدادات المسبقة والملفات التجريبية.</p>
+      </a>
+    </div>
+    <p class="group-title">سير العمل الأساسي</p>
+    <div class="card-grid">
+      <a class="card" href="guide/dxf.html">
+        <h3><span class="num">03</span>استيراد DXF والتعرّف على الكفافات</h3>
+        <p>عناصر DXF والوحدات المدعومة، وكيف تفتح الرسمة، وكيف تُصنَّف الكفافات إلى خارجي / ثقب / جزيرة / مفتوح، وماذا تتحقق منه بعد الاستيراد.</p>
+      </a>
+      <a class="card" href="guide/toolpath.html">
+        <h3><span class="num">04</span>معلمات المسار والإعدادات المسبقة</h3>
+        <p>معنى كل حقل في لوحة CAM، والإعدادات المسبقة المدمجة الأربعة، وكيف تحفظ إعداداتك الخاصة، وكيف يُحسب المسار (التعويض والطبقات والوصلات والترتيب).</p>
+      </a>
+      <a class="card" href="guide/nest.html">
+        <h3><span class="num">05</span>ترتيب القطع على الصفيحة</h3>
+        <p>استخدم مربع حوار Nest لترتيب عدة نسخ على صفيحة مع الهامش والفراغ والدوران 90°، واقرأ نتيجة نسبة الاستغلال.</p>
+      </a>
+      <a class="card" href="guide/export.html">
+        <h3><span class="num">06</span>تصدير G-code</h3>
+        <p>صدّر القطعة الحالية أو نتيجة الترتيب إلى ملف .nc متوافق مع GRBL، واعرف ماذا يحتوي الملف، وأي الفحوص يجب ألا تفوتها قبل النزول على المادة.</p>
+      </a>
+    </div>
+    <p class="group-title">الفحص والتشغيل</p>
+    <div class="card-grid">
+      <a class="card" href="guide/simulate.html">
+        <h3><span class="num">07</span>المحاكاة والفحص</h3>
+        <p>حمّل ملف .nc واستعرضه بلوحة المحاكاة، وافهم الفحوص التلقائية للحدود اللينة وتصادم الانتقال السريع والعمق والقطع الفارغ.</p>
+      </a>
+      <a class="card" href="guide/machine.html">
+        <h3><span class="num">08</span>التحكم المباشر بـ GRBL / FluidNC</h3>
+        <p>اتصل بجهاز تحكم GRBL / FluidNC عبر منفذ USB التسلسلي، وأرسل المهام مع حالة وتقدم مباشرين، واستخدم الإيقاف المؤقت والتصفير والطوارئ والفتح.</p>
+      </a>
+    </div>
+    <p class="group-title">الإعدادات والمراجع</p>
+    <div class="card-grid">
+      <a class="card" href="guide/appearance.html">
+        <h3><span class="num">09</span>المظهر واللغة والاختصارات</h3>
+        <p>مظهر macOS الفاتح / الداكن، وست لغات للواجهة (العربية من اليمين إلى اليسار)، وجميع اختصارات لوحة المفاتيح والفأرة، ونافذة حول.</p>
+      </a>
+      <a class="card" href="guide/faq.html">
+        <h3><span class="num">10</span>الأسئلة الشائعة وحل المشكلات</h3>
+        <p>سير العمل الكامل في صفحة واحدة، وقائمة الفحص قبل النزول على المادة، وحلول أكثر مشكلات DXF والمسار والمحاكاة والتشغيل واللغة.</p>
+      </a>
+      <a class="card" href="guide/overview.html#menus">
+        <h3><span class="num">ملحق</span>نظرة على شريط القوائم</h3>
+        <p>جميع عناصر قوائم File / View / Help، وأزرار شريط الأدوات واختصارات لوحة المفاتيح.</p>
+      </a>
+    </div>
+
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

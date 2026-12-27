@@ -8,6 +8,8 @@ FarisCAM is a macOS desktop 2D CAM application for CNC plate cutting, built with
 
 ![FarisCAM main window](docs/screenshot.png)
 
+**User guide:** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) is a step-by-step walkthrough with screenshots, available in all six languages.
+
 ## Features
 
 - **DXF import and contour analysis:** LINE, CIRCLE, ARC, SPLINE, and LWPOLYLINE entities are flattened into polylines (units are converted to millimetres automatically) and classified into outer contours, holes, islands, and open lines. A 90 × 70 mm quadcopter plate demo is built in.
@@ -75,7 +77,9 @@ src/fariscam/i18n.py       Translations for six languages
 src/fariscam/assets/       Application icon
 packaging/                 DMG build scripts and installation notes
 examples/                  Sample DXF and G-code
+docs/                      User guide website (GitHub Pages; English home is docs/index.html)
 docs/requirements.md       Phased requirements (Chinese)
+tools/docs_site/           Generator for the user guide website
 ```
 
 ## Privacy

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRBL / FluidNC 联机控制 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/machine.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="machine.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/machine.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/machine.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/machine.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/machine.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a class="active" href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / GRBL / FluidNC 联机控制</p>
+    <h1>GRBL / FluidNC 联机控制</h1>
+    <p class="lead">如果你有 GRBL 或 FluidNC 雕刻机，Machine 标签页可以让你直接在 FarisCAM 里运行任务，不需要额外的发送软件。本章介绍连接、发送任务、每个控制按钮，以及真机加工必须遵守的安全规则。</p>
+
+
+    <div class="warn">
+      <span class="tag">安全第一</span>CNC 雕刻机是真家伙：零点设错、夹具松动或刀长不对，都可能折断刀具、损坏工件甚至机器。务必先仿真，再空跑，最后才切材料；实体急停开关要放在随手可及的位置，运行中的任务不要无人看管。软件里的 E-STOP 按钮发送的是软复位，不能替代硬件急停。
+    </div>
+
+    <h2 id="connect">1. 连接控制器</h2>
+    <ol class="steps">
+      <li>用 USB 数据线把控制板（GRBL 1.1 或 FluidNC）接到 Mac，然后给机器上电。</li>
+      <li>打开右侧检查器，点击 <strong>Machine</strong> 标签页。</li>
+      <li>在<strong>端口下拉框</strong>里选择控制器（例如 <code>/dev/cu.usbserial-…</code>）。如果列表为空会显示 "(no serial ports found)"：插好线后点击旁边的小 <strong>⟳</strong> 刷新按钮，关掉其他串口程序（Arduino IDE、Candle 等），或换一根数据线 / 换直连 USB 口。</li>
+      <li>选择<strong>波特率</strong>：115200 是 GRBL 默认值，适用于大多数控制板；FluidNC 一般也用 115200。其他可选 250000、230400、57600。</li>
+      <li>点击 <strong>Connect</strong>。按钮会变成 "Disconnect"，读数开始刷新：<strong>State</strong>（Idle / Run / Hold / Alarm 等）、<strong>Position</strong>（X、Y、Z）和 <strong>Feed / S</strong>（实时进给和主轴转速）。</li>
+    </ol>
+    <figure class="shot">
+      <img src="../../images/machine-panel.png" alt="FarisCAM 检查器 Machine 标签页">
+      <figcaption><b>图 8-1</b>　Machine 标签页：端口选择和刷新、波特率与 Connect、实时读数、任务进度，以及运行 / 回零 / 清零 / 急停等按钮</figcaption>
+    </figure>
+    <p>连接前除 Connect 外的命令按钮都是灰显的。任务发送过程中只有 Pause、Resume 和 E-STOP 可用。</p>
+
+    <h2 id="run">2. 发送程序</h2>
+    <ol class="steps">
+      <li>先连接控制器（见上）。</li>
+      <li>点击 <strong>Run G-code on machine…</strong>（或 <strong>File → Run G-code on machine…</strong>），选择你导出并在仿真器里验证过的 <code>.nc</code> 文件。</li>
+      <li>任务按 GRBL 的字符计数流控逐行发送，控制器缓冲区不会被塞爆。进度条推进，标签显示类似 <code>Sending… 240 / 1658 lines</code>。</li>
+      <li>最后一行被确认后，标签显示 <code>Done ✓ (N lines)</code>；如果控制器报错，标签显示 <code>Error ✖ — press E-STOP, then Unlock $X</code>。</li>
+    </ol>
+    <p>如果任务因报警停止：点 <strong>E-STOP</strong>（软复位），排除原因，再点 <strong>Unlock $X</strong> 解除报警状态后才能重新运行。</p>
+
+    <h2 id="controls">3. 控制按钮</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>按钮（英文界面）</th><th>G 代码 / 动作</th><th>何时可用</th></tr></thead>
+        <tbody>
+          <tr><td>Connect / Disconnect</td><td>打开 / 关闭串口，开始 / 停止状态轮询。</td><td>始终（选好端口后）。</td></tr>
+          <tr><td>Run G-code on machine…</td><td>选择一个 <code>.nc</code> / <code>.gcode</code> 文件并发送到控制器。</td><td>已连接且没有任务运行。</td></tr>
+          <tr><td>Pause</td><td>进给保持（<code>!</code>）——暂停运动并保持当前位置。</td><td>已连接（任务进行中）。</td></tr>
+          <tr><td>Resume</td><td>循环启动（<code>~</code>）——从暂停处继续。</td><td>已连接（任务进行中）。</td></tr>
+          <tr><td>$H Home</td><td>执行回零，寻找限位开关。</td><td>已连接且没有任务运行。</td></tr>
+          <tr><td>Zero XY</td><td><code>G10 L20 P1 X0 Y0</code> — 把当前 X/Y 位置设为工作零点。</td><td>已连接且没有任务运行。</td></tr>
+          <tr><td>Zero Z</td><td><code>G10 L20 P1 Z0</code> — 把当前 Z 位置设为工作零点（板材上表面）。</td><td>已连接且没有任务运行。</td></tr>
+          <tr><td>E-STOP</td><td>软复位（Ctrl-X）——立即中止运动，GRBL 进入复位状态。</td><td>已连接。</td></tr>
+          <tr><td>Unlock $X</td><td>确认机器安全后清除 GRBL 报警锁定。</td><td>已连接且没有任务运行。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="flow">4. 第一次上机检查清单</h2>
+    <ol class="steps">
+      <li>在 FarisCAM 里仿真 <code>.nc</code> 文件，确认没有 ✖ 错误。</li>
+      <li>牢固夹紧板材，装好正确的刀具并确认拧紧。</li>
+      <li>给机器上电，在 Machine 标签页连接并执行 <strong>$H Home</strong>（有回零开关的机器；没有的话手动移到安全位置）。</li>
+      <li>移动到想要的工作原点，点 <strong>Zero XY</strong>；让刀尖轻触板材上表面，点 <strong>Zero Z</strong>。</li>
+      <li>做一次<strong>空跑</strong>（抬高刀具或不放材料）：用 <strong>Run G-code on machine…</strong> 运行，手放在 E-STOP 附近，确认刀具沿零件轮廓走一圈并回到 Safe Z。</li>
+      <li>开始正式切削，观察前几层和集尘情况；听到或看到异常随时按 <strong>Pause</strong>。</li>
+      <li>结束后主轴停止（M5）、刀具抬起；取下零件并清理桥位。</li>
+    </ol>
+
+    <h2 id="safety">5. 安全与限制</h2>
+    <ul class="checks">
+      <li>E-STOP 按钮是<strong>软件软复位</strong>；真正安全的停止只能靠切断电机供电的物理急停开关。</li>
+      <li>FarisCAM 的软限位检查是在 Mac 上仿真时进行的，并不检查控制器自身的硬/软限位——请在 GRBL / FluidNC 配置里也设好行程限制。</li>
+      <li>FarisCAM 只有在你点击 Connect 时才打开串口；关闭窗口或点击 Disconnect 时会释放串口。</li>
+      <li>仿真和上机请使用相同的 FarisCAM 版本和设置；如果中途改了参数，要重新导出并重新仿真。</li>
+    </ul>
+
+    <h2 id="next">6. 下一步</h2>
+    <ul class="checks">
+      <li>切换界面语言或主题：见<a href="appearance.html">外观、语言与快捷键</a>。</li>
+      <li>连不上或任务失败？见<a href="faq.html">常见问题与排查</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="simulate.html"><span class="lbl">← 返回</span><span class="ttl">仿真与检查</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">下一章 →</span><span class="ttl">外观、语言与快捷键</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

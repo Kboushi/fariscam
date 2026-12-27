@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulación y verificación · Manual de FarisCAM</title>
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Cambiar índice">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manual de usuario</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Inicio rápido</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/simulate.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/simulate.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/simulate.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/simulate.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/simulate.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="simulate.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Para empezar</p>
+      <a href="overview.html">Vista general e inicio rápido</a>
+      <a href="install.html">Instalación, inicio y archivos</a>
+      <p class="group">El flujo principal</p>
+      <a href="dxf.html">Importar DXF y análisis de contornos</a>
+      <a href="toolpath.html">Trayectorias y preajustes</a>
+      <a href="nest.html">Anidado en chapa</a>
+      <a href="export.html">Exportar G-code</a>
+      <p class="group">Verificar y mecanizar</p>
+      <a class="active" href="simulate.html">Simulación y verificación</a>
+      <a href="machine.html">Control GRBL / FluidNC</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Aspecto, idioma y atajos</a>
+      <a href="faq.html">Preguntas frecuentes y solución de problemas</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Inicio del manual</a> / Simulación y verificación</p>
+    <h1>Simulación y verificación</h1>
+    <p class="lead">El simulador es tu red de seguridad: reproduce cualquier archivo G-code antes que la máquina. Este capítulo explica cómo cargar un programa, cómo usar la barra de reproducción y qué significa cada comprobación automática.</p>
+
+
+    <h2 id="open">1. Cargar un programa</h2>
+    <p>Pulsa <strong>Simulate G-code…</strong> en la barra de herramientas o <strong>File → Simulate G-code…</strong> y elige un archivo <code>.nc</code> o <code>.gcode</code>; para la primera prueba puedes usar <code>examples/quad_plate_cf3.nc</code> del repositorio o el archivo que acabas de exportar. Tras cargarlo:</p>
+    <ul class="checks">
+      <li>La barra de estado muestra <code>Loaded quad_plate_cf3.nc: 1645 moves, 0 issue(s)</code>.</li>
+      <li>El lienzo pasa a mostrar el recorrido del programa y el marcador de herramienta se sitúa al inicio; la casilla de vista previa en vivo se desmarca automáticamente.</li>
+      <li>El panel <strong>Simulation</strong> inferior se activa: botones, deslizador y selector de velocidad antes atenuados ya están disponibles.</li>
+      <li>El resultado de las comprobaciones aparece bajo la barra de reproducción.</li>
+    </ul>
+
+    <h2 id="controls">2. Controles de reproducción</h2>
+    <figure class="shot">
+      <img src="../../images/simulation.png" alt="Panel Simulation de FarisCAM reproduciendo quad_plate_cf3.nc al 42 %">
+      <figcaption><b>Fig. 7-1</b>　Simulación al 42 %: los recorridos ya hechos se iluminan, los pendientes se atenúan, el marcador marfil sigue a la herramienta y la línea de comprobación anuncia que no hay problemas</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td>⏮ Restart</td><td>Vuelve al inicio del programa; marcador y tiempo a cero.</td></tr>
+          <tr><td>▶ Play / Pause</td><td>Inicia o detiene la reproducción; el símbolo alterna ▶ y ⏸. Al final, la herramienta se queda en el último movimiento.</td></tr>
+          <tr><td>⏭ Next move</td><td>Avanza exactamente un movimiento G-code (rápido o corte) para examinar con detalle.</td></tr>
+          <tr><td>Deslizador</td><td>Arrastrar o hacer clic salta a cualquier instante; el lienzo muestra la posición sincronizada de la herramienta.</td></tr>
+          <tr><td>Tiempo</td><td>Tiempo transcurrido / total estimado (<code>m:ss</code>), por ejemplo <code>2:10 / 5:11</code>.</td></tr>
+          <tr><td>Lectura Z</td><td>Altura actual de la herramienta, por ejemplo <code>Z: -1.00</code>; útil para comprobar las pasadas.</td></tr>
+          <tr><td>Velocidad</td><td>Velocidad de reproducción: 1×, 5×, 10×, 25× (predeterminada), 100× o 300×. El tiempo se estima a partir del avance y la velocidad de penetración del archivo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>En el lienzo, los cortes ya realizados son verde menta, los recorridos pendientes se atenúan, los rápidos son gris discontinuo; la cruz marfil marca la posición actual de la herramienta.</p>
+
+    <h2 id="checks">3. Comprobaciones automáticas</h2>
+    <p>Al cargar cualquier archivo, FarisCAM compara el programa con la pieza mostrada en el lienzo y la profundidad CAM actual. Los resultados se listan con icono y número de línea G-code:</p>
+    <figure class="shot">
+      <img src="../../images/simulation-issues.png" alt="El simulador de FarisCAM informa de 3 problemas">
+      <figcaption><b>Fig. 7-2</b>　Un programa de prueba roto a propósito: el panel lista errores (✖) y pistas (ℹ) con sus números de línea</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Icono / nivel</th><th>Mensaje (interfaz inglesa)</th><th>Significado y tratamiento</th></tr></thead>
+        <tbody>
+          <tr><td>✖ error</td><td>exceeds soft limits</td><td>Un movimiento excede los límites lógicos seguros del simulador (X o Y más allá de ±300 mm, Z fuera de −50 … 100 mm). Revisa el origen del programa y las dimensiones de la chapa anidada; corrige el programa si hace falta.</td></tr>
+          <tr><td>✖ error</td><td>rapid move below material top crosses the workpiece</td><td>Un desplazamiento rápido G0 con Z negativa atraviesa la pieza cargada: la fresa entraría en el material. Corrige la trayectoria / sube Safe Z / revisa el programa.</td></tr>
+          <tr><td>✖ error</td><td>rapid XY move below Z0</td><td>Sin pieza cargada, un G0 con Z negativa muestra este mensaje; con pieza cargada se muestra el anterior.</td></tr>
+          <tr><td>⚠ warning</td><td>cuts below plate bottom (Z &lt; −3)</td><td>La profundidad de corte del programa supera el <strong>Cut depth</strong> actual (aquí 3 mm). Suele pasar cuando el programa se generó con otro preajuste: elige el preajuste correcto antes de cargar el archivo.</td></tr>
+          <tr><td>ℹ hint</td><td>N cutting move(s) above the plate top (Z ≥ 0) cut air</td><td>Uno o varios movimientos G1 se realizan a Z0 o por encima y no cortan el material. Inocuo pero pierde tiempo: revisa la trayectoria o el programa.</td></tr>
+          <tr><td>⚠ warning</td><td>avisos del analizador (M-code no admitido ignorado, G-code no admitido ignorado, selección de plano, G93, arco inválido, sin avance, sin velocidad de husillo)</td><td>Líneas que el simulador no puede interpretar como se espera; revísalas según el número de línea indicado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>El panel muestra como máximo 4 líneas a la vez y añade <code>… and N more</code> si hay más. Si el programa es perfecto, aparece por ejemplo <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>: <em>cut</em> es la longitud total de corte y <em>travel</em> la de recorrido en vacío, útiles para estimar tiempo y desgaste.</p>
+
+    <h2 id="issues">4. Entender y resolver los resultados</h2>
+    <ol class="steps">
+      <li><strong>Mantén el contexto.</strong> Las comprobaciones comparan el archivo con la pieza mostrada y la profundidad CAM actual. Antes de simular, carga el mismo DXF (o Demo part) y el mismo preajuste usados al exportar.</li>
+      <li><strong>Primero los errores ✖.</strong> Cualquier error implica exceso de límites o colisión; regenera con parámetros más prudentes o revisa la línea indicada.</li>
+      <li><strong>Después los avisos ⚠.</strong> «cuts below plate bottom» suele desaparecer con el preajuste correcto; los avisos del analizador indican archivos editados a mano o de otro programa.</li>
+      <li><strong>Aprovecha las pistas y las cifras.</strong> El aviso de corte en el aire y las longitudes cut/travel ayudan a saber si el trabajo es eficiente y si queda algo sin cortar.</li>
+      <li><strong>Reproduce una vez completo.</strong> A 25× o 100×, observa el orden: primero agujeros, luego contorno exterior y pestañas, igual que la máquina.</li>
+    </ol>
+
+    <h2 id="next">5. Siguiente paso</h2>
+    <ul class="checks">
+      <li>Enviar el archivo validado a la máquina: ver <a href="machine.html">Control GRBL / FluidNC</a>.</li>
+      <li>¿Necesitas cambiar la trayectoria o la exportación? Ver <a href="toolpath.html">Trayectorias y preajustes</a> y <a href="export.html">Exportar G-code</a>.</li>
+      <li>¿No entiendes un mensaje? Ver <a href="faq.html">Preguntas frecuentes y solución de problemas</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="export.html"><span class="lbl">← Anterior</span><span class="ttl">Exportar G-code</span></a>
+      <a class="next" href="machine.html"><span class="lbl">Siguiente →</span><span class="ttl">Control GRBL / FluidNC</span></a>
+    </nav>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

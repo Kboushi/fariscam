@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imbrication sur tôle · Manuel de FarisCAM</title>
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Changer le sommaire">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manuel d&#x27;utilisation</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/nest.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/nest.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/nest.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/nest.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="nest.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/nest.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Pour commencer</p>
+      <a href="overview.html">Vue d&#x27;ensemble et démarrage rapide</a>
+      <a href="install.html">Installation, lancement et fichiers</a>
+      <p class="group">Le cœur du flux de travail</p>
+      <a href="dxf.html">Import DXF et analyse des contours</a>
+      <a href="toolpath.html">Trajectoires et préréglages</a>
+      <a class="active" href="nest.html">Imbrication sur tôle</a>
+      <a href="export.html">Exporter le G-code</a>
+      <p class="group">Vérifier et usiner</p>
+      <a href="simulate.html">Simulation et vérification</a>
+      <a href="machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">Réglages et référence</p>
+      <a href="appearance.html">Apparence, langue et raccourcis</a>
+      <a href="faq.html">FAQ et dépannage</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Accueil du manuel</a> / Imbrication sur tôle</p>
+    <h1>Imbrication sur tôle</h1>
+    <p class="lead">L'imbrication (Nesting) place plusieurs copies d'une même pièce sur une tôle pour qu'un seul travail en produise plusieurs. Ce chapitre décrit la boîte Nest, la façon dont FarisCAM dispose les copies et ce que la barre d'état indique ensuite.</p>
+
+
+    <h2 id="dialog">1. Ouvrir la boîte d'imbrication</h2>
+    <p>Chargez la pièce à dupliquer, puis cliquez sur <strong>Nest…</strong> dans la barre d'outils (entre « Fit view » et « Export G-code… »). La boîte demande les dimensions de la tôle et les réglages des copies :</p>
+    <figure class="shot">
+      <img src="../../images/nest-dialog.png" alt="Boîte de dialogue d'imbrication de FarisCAM">
+      <figcaption><b>Fig. 5-1</b>　Boîte Nest : dimensions de la tôle, marge, espacement entre pièces, nombre de copies et rotation à 90°</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Champ (interface anglaise)</th><th>Plage / défaut</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td>Sheet width</td><td>10 – 3000 mm, défaut 300.0 mm</td><td>Largeur de la tôle en X.</td></tr>
+          <tr><td>Sheet height</td><td>10 – 3000 mm, défaut 200.0 mm</td><td>Hauteur de la tôle en Y.</td></tr>
+          <tr><td>Margin</td><td>0 – 100 mm, défaut 5.0 mm</td><td>Marge de sécurité sur les quatre bords. Attention : la trajectoire déborde du contour extérieur d'un rayon d'outil ; la marge doit donc dépasser le rayon d'outil (avec un peu de réserve).</td></tr>
+          <tr><td>Gap between parts</td><td>0 – 100 mm, défaut 5.0 mm</td><td>Espacement entre pièces voisines. Au moins égal au diamètre d'outil pour que la fraise passe entre elles (en tenant compte des languettes qui dépassent).</td></tr>
+          <tr><td>Copies</td><td>1 – 100, défaut 1</td><td>Nombre de copies de la pièce courante à placer.</td></tr>
+          <tr><td>Allow 90° rotation</td><td>coché par défaut</td><td>Autorise l'imbrication à tourner les copies de 90° pour en placer davantage.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>OK</strong> calcule la disposition ; <strong>Cancel</strong> laisse la pièce d'origine inchangée.</p>
+
+    <h2 id="result">2. Le résultat</h2>
+    <p>FarisCAM utilise un placement en étagères (shelf) « first-fit » : les pièces sont placées ligne par ligne de gauche à droite dans la première étagère où elles tiennent, avec rotation à 90° si nécessaire. Le résultat remplace la pièce sur le canevas :</p>
+    <figure class="shot">
+      <img src="../../images/nesting.png" alt="FarisCAM avec 3 pièces imbriquées sur une tôle de 300 × 200 mm">
+      <figcaption><b>Fig. 5-2</b>　3 copies sur une tôle 300 × 200 mm : chacune a sa trajectoire et ses languettes ; la barre d'état affiche le taux d'utilisation</figcaption>
+    </figure>
+    <ul class="checks">
+      <li><strong>Canevas :</strong> chaque copie a ses contours, sa trajectoire et ses languettes. <kbd>F</kbd> ajuste toute la tôle.</li>
+      <li><strong>Barre d'état :</strong> commence par un résumé du type <code>Nested: 3 parts on 300 × 200 mm · utilization 27.4%</code>, suivi des dimensions globales et du nombre de contours par type. Utilisation = surface totale des pièces / surface de la tôle.</li>
+      <li><strong>Copies non placées :</strong> si certaines copies ne tiennent pas, un message indique combien ; agrandissez la tôle, réduisez Margin / Gap, activez la rotation ou diminuez Copies.</li>
+      <li><strong>Aucune pièce ne tient :</strong> un message s'affiche et la pièce d'origine reste inchangée.</li>
+      <li><strong>Export :</strong> la disposition imbriquée est fusionnée en une seule trajectoire et un seul travail G-code. « Export G-code… » propose <code>nested.nc</code> ; « Simulate G-code… » et « Run G-code on machine… » l'utilisent normalement.</li>
+    </ul>
+
+    <h2 id="tips">3. Conseils pour une bonne imbrication</h2>
+    <ul class="checks">
+      <li><strong>Pensez à la fraise :</strong> la trajectoire décalée se trouve <em>à l'extérieur</em> de chaque contour extérieur d'un demi-diamètre d'outil, et les languettes dépassent encore un peu ; si Margin et Gap ne le prévoient pas, la trajectoire peut sortir de la tôle ou toucher une pièce voisine.</li>
+      <li><strong>Privilégiez la rotation :</strong> laisser « Allow 90° rotation » coché économise presque toujours de la matière pour les pièces longues et fines.</li>
+      <li><strong>Un seul type de pièce à la fois :</strong> l'imbrication duplique la pièce chargée. Pour mélanger des pièces, imbriquez/exportez-les séparément ou utilisez un DXF contenant toutes les pièces.</li>
+      <li><strong>Surveillez l'utilisation :</strong> un taux bas n'est pas grave pour les petites séries ; en série, essayez d'autres dimensions de tôle.</li>
+    </ul>
+
+    <h2 id="workflow">4. Usiner en série en quatre étapes</h2>
+    <ol class="steps">
+      <li>Ouvrez ou chargez la pièce et choisissez un préréglage dans <strong>Inspector → CAM</strong>.</li>
+      <li>Cliquez sur <strong>Nest…</strong>, renseignez dimensions, marge, espacement et copies, puis <strong>OK</strong>.</li>
+      <li>Cliquez sur <strong>Export G-code…</strong> et enregistrez <code>nested.nc</code>.</li>
+      <li>Cliquez sur <strong>Simulate G-code…</strong>, ouvrez <code>nested.nc</code> et vérifiez avant de lancer la coupe.</li>
+    </ol>
+
+    <h2 id="next">5. Étape suivante</h2>
+    <ul class="checks">
+      <li>Ce que contient le fichier <code>.nc</code> : voir <a href="export.html">Exporter le G-code</a>.</li>
+      <li>Vérifier le programme imbriqué : voir <a href="simulate.html">Simulation et vérification</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="toolpath.html"><span class="lbl">← Précédent</span><span class="ttl">Trajectoires et préréglages</span></a>
+      <a class="next" href="export.html"><span class="lbl">Suivant →</span><span class="ttl">Exporter le G-code</span></a>
+    </nav>
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

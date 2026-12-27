@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题与排查 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/faq.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="faq.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/faq.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/faq.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/faq.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/faq.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a class="active" href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 常见问题与排查</p>
+    <h1>常见问题与排查</h1>
+    <p class="lead">本章汇总新手最常问的问题：一页式完整流程、下刀前的安全检查清单，以及 DXF 导入、刀路、仿真、机器连接和语言问题的「现象 → 原因 → 解决办法」对照表。</p>
+
+
+    <h2 id="flow">1. 完整流程一览</h2>
+    <ol class="steps">
+      <li><strong>画零件</strong>：在 CAD 软件里画成闭合的 2D 外轮廓和孔，导出 DXF（设好单位，几何在模型空间）。</li>
+      <li>在 FarisCAM 里 <strong>Open DXF…</strong>（<kbd>⌘O</kbd>），在状态栏核对尺寸和轮廓数量（<code>outer / holes / islands / open</code>）。</li>
+      <li>在 <strong>Inspector → CAM</strong> 里<strong>选择预设</strong>（例如「Carbon fibre 3 mm · ⌀3」），按需要调整刀具直径、切深、分层下刀、进给、主轴和桥位。</li>
+      <li><strong>可选 — Nest…：</strong>按你的板材尺寸、边距、间距和份数把零件排满一张板。</li>
+      <li><strong>Export G-code…</strong>（<kbd>⌘S</kbd>）保存 <code>.nc</code> 文件。</li>
+      <li><strong>Simulate G-code…</strong>：打开导出的文件回放，消除所有 ✖ 错误。</li>
+      <li><strong>可选 — Machine 标签页：</strong>USB 连接，设好工作原点（Zero XY / Zero Z），点击 <strong>Run G-code on machine…</strong> 选择验证过的文件。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">提示</span>第 1–6 步只需要一台 Mac 就能完成，只有第 7 步需要 GRBL / FluidNC 雕刻机。
+    </div>
+
+    <h2 id="checklist">2. 下刀前检查清单</h2>
+    <ul class="checks">
+      <li>FarisCAM 里的刀具直径 = 主轴里实际装的刀具。</li>
+      <li>切穿板材时 Cut depth = 板材厚度；桥位已开启（4 个、宽 6–8 mm 是不错的默认值）且厚度小于板材厚度。</li>
+      <li>分层下刀、进给和扎入速度适合该材料（可参考内置预设作为起点）。</li>
+      <li>如果用了排版：Margin 和 Gap 足以容纳刀具半径以及凸出的桥位。</li>
+      <li>仿真显示「✓ No issues」，没有意外的空切。</li>
+      <li>机器：板材已夹紧，工作原点（Zero XY / Zero Z）设在板材上表面，物理急停在手边，第一遍先空跑。</li>
+    </ul>
+
+    <h2 id="common">3. 常见问题与解决办法</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象</th><th>可能原因</th><th>解决办法</th></tr></thead>
+        <tbody>
+          <tr><td>导入后零件尺寸不对</td><td>DXF 没有设置单位或单位设错</td><td>在 CAD 里设置单位后重新导出；把状态栏的 <code>W × H</code> 和实际尺寸对比。</td></tr>
+          <tr><td>提示 "No geometry" 或画布空白</td><td>图纸只包含 FarisCAM 忽略的实体，或几何在块 / 图纸空间 / 三维里</td><td>把几何移到模型空间、分解块，使用 2D 的 LINE / LWPOLYLINE / CIRCLE / ARC / ELLIPSE / SPLINE 实体。</td></tr>
+          <tr><td>轮廓显示为 <code>open</code> 而不是外轮廓 / 孔</td><td>多段线或圆弧之间有缺口</td><td>在 CAD 里闭合环（合并、闭合、端点吸附）后重新导出。</td></tr>
+          <tr><td>"hole loop skipped: too small for ⌀X mm tool"</td><td>孔比刀具还小</td><td>换更小直径的刀具，或者不切这个孔。</td></tr>
+          <tr><td>警告 "cuts below plate bottom (Z &lt; −…)"</td><td>CAM 的 <strong>Cut depth</strong> 小于程序里的切削深度</td><td>点 Simulate G-code… 之前先选中导出时使用的预设（或把 Cut depth 设为板材厚度）。</td></tr>
+          <tr><td>仿真提示 "exceeds soft limits"</td><td>X/Y 坐标超出 ±300 mm 或 Z 超出范围</td><td>检查 CAD 图形位置 / 排版板材尺寸；把程序放在检查范围内或移到预期区域。</td></tr>
+          <tr><td>Machine 标签页显示 "(no serial ports found)"</td><td>数据线、驱动问题，或端口被其他程序占用</td><td>使用 USB 数据线和直连端口，退出 Arduino IDE / Candle 等其他发送软件，重新插拔后点 ⟳，再选择新端口。</td></tr>
+          <tr><td>任务因错误停止</td><td>控制器报警（限位、复位、错误行）</td><td>点 <strong>E-STOP</strong>（软复位），排查原因，再点 <strong>Unlock $X</strong>，检查文件后重新运行。</td></tr>
+          <tr><td>macOS 拦截首次打开</td><td>临时签名，未公证</td><td>点 <strong>Done</strong>，执行 <code>xattr -dr com.apple.quarantine /Applications/FarisCAM.app</code> 后重新打开。见<a href="install.html">安装、启动与文件</a>。</td></tr>
+          <tr><td>界面语言不对</td><td>在你手动选择前，FarisCAM 一直跟随系统语言</td><td>用 <strong>View → Language → 简体中文 / English / …</strong> 选择，选择会被记住。见<a href="appearance.html">外观、语言与快捷键</a>。</td></tr>
+          <tr><td>预设删不掉 / 预设名称存不了</td><td>内置预设受保护；重名会被拒绝</td><td>只有用 <strong>Save…</strong> 保存的自定义预设能用 ✕ 删除；名称与内置预设冲突时换一个名字。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">4. 了解更多</h2>
+    <ul class="checks">
+      <li>项目主页与下载：<a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">github.com/Kboushi/fariscam</a>；最新 DMG 在 Releases 中。</li>
+      <li>命令行构建与重新生成图标：见<a href="install.html">安装、启动与文件</a>。</li>
+      <li>示例文件：仓库中的 <code>examples/quad_plate.dxf</code> 和 <code>examples/quad_plate_cf3.nc</code>。</li>
+      <li>还是没解决？查看对应章节：<a href="overview.html">快速开始</a>、<a href="dxf.html">DXF 导入</a>、<a href="toolpath.html">刀路参数</a>、<a href="nest.html">板材排版</a>、<a href="export.html">导出 G 代码</a>、<a href="simulate.html">仿真与检查</a>、<a href="machine.html">联机控制</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="appearance.html"><span class="lbl">← 返回</span><span class="ttl">外观、语言与快捷键</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

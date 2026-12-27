@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Überblick &amp; Schnellstart · FarisCAM-Benutzerhandbuch</title>
+<meta name="description" content="Benutzerhandbuch für die macOS-Desktop-App FarisCAM (2D-CAM): bebilderte Kapitel nach Funktionen, mit englischen Screenshots und Schritt-für-Schritt-Anleitungen.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Inhaltsverzeichnis wechseln">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Schnellstart</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/overview.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/overview.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/overview.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="overview.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/overview.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/overview.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a class="active" href="overview.html">Überblick &amp; Schnellstart</a>
+      <a href="install.html">Installation, Start &amp; Dateien</a>
+      <p class="group">Der Kern-Workflow</p>
+      <a href="dxf.html">DXF-Import &amp; Konturerkennung</a>
+      <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>
+      <a href="nest.html">Verschachtelung auf dem Blech</a>
+      <a href="export.html">G-Code exportieren</a>
+      <p class="group">Prüfen und fräsen</p>
+      <a href="simulate.html">Simulation &amp; Prüfung</a>
+      <a href="machine.html">GRBL-/FluidNC-Steuerung</a>
+      <p class="group">Einstellungen &amp; Nachschlagen</p>
+      <a href="appearance.html">Erscheinungsbild, Sprache &amp; Kürzel</a>
+      <a href="faq.html">Häufige Fragen &amp; Fehlerbehebung</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Startseite des Handbuchs</a> / Überblick &amp; Schnellstart</p>
+    <h1>Überblick &amp; Schnellstart</h1>
+    <p class="lead">Dieses Kapitel stellt die Oberfläche von FarisCAM vor: was die sieben nummerierten Bereiche tun, was sich in den drei Menüs und der Werkzeugleiste verbirgt und wie du in wenigen Minuten den kompletten Ablauf „Zeichnung öffnen → Werkzeugweg prüfen → G-Code exportieren → simulieren“ durchläufst.</p>
+
+
+    <h2 id="what">1. Was FarisCAM kann – und was nicht</h2>
+    <p>FarisCAM ist ein <strong>2D-CAM</strong>-Werkzeug für flache Zuschnitte (Kohlefaser, Alublech, Acryl usw.): Es liest Zeichnungen im DXF-Format, berechnet den Werkzeugweg entlang jeder Kontur und gibt <strong>GRBL-kompatiblen G-Code</strong> aus, den eine CNC-Fräse ausführen kann. Der komplette Ablauf:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Schritt</th><th>Was passiert</th><th>Wo in FarisCAM</th></tr></thead>
+        <tbody>
+          <tr><td>1. Zeichnung lesen</td><td>DXF-Datei lesen und jede geschlossene Schleife als Außenkontur, Bohrung oder Insel einordnen</td><td><code>Open DXF…</code> (<kbd>⌘O</kbd>) oder integriertes <code>Demo part</code></td></tr>
+          <tr><td>2. Werkzeugweg erzeugen</td><td>Für jede Kontur Werkzeugradius-Kompensation, Tiefenzustellungen und Haltestege berechnen</td><td><strong>Inspector → CAM</strong> rechts, Live-Vorschau auf der Zeichenfläche</td></tr>
+          <tr><td>3. G-Code ausgeben</td><td>Den Werkzeugweg als <code>.nc</code>-Datei im GRBL-Dialekt schreiben</td><td><code>Export G-code…</code> (<kbd>⌘S</kbd>)</td></tr>
+          <tr><td>4. Prüfen</td><td>Beliebige <code>.nc</code>-Dateien abspielen und auf Kollisionen, Grenzüberschreitungen und Leerschnitte prüfen</td><td><code>Simulate G-code…</code> und die Leiste Simulation unten</td></tr>
+          <tr><td>5. Auf der Maschine fräsen</td><td>Den Job per USB-Serienschnittstelle an einen GRBL-/FluidNC-Controller senden</td><td><strong>Inspector → Machine</strong> rechts (optional; die Schritte 1–4 gehen auch ohne Maschine)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Hinweis</span>FarisCAM ist kein CAD-Zeichenprogramm – es zeichnet nichts. Zeichne dein Teil in deinem gewohnten CAD-Programm (Fusion 360, FreeCAD, AutoCAD, LightBurn …), exportiere DXF und öffne es hier. Die Schritte 1–4 brauchen überhaupt keine Fräse; nur Schritt 5 benötigt Hardware.
+    </div>
+
+    <h2 id="layout">2. Das Hauptfenster im Überblick</h2>
+    <p>FarisCAM hat ein einziges Hauptfenster mit drei Bereichen: links Werkzeugleiste und Zeichenfläche, rechts der Inspektor (Inspector) und unten die Simulationsleiste (Simulation). Die Nummern im Screenshot entsprechen der folgenden Tabelle.</p>
+
+    <figure class="shot">
+      <img src="../../images/interface-overview.png" alt="Überblick über das FarisCAM-Hauptfenster mit 7 nummerierten Markierungen">
+      <figcaption><b>Abb. 1-1</b>　Überblick über die Oberfläche: Nummern 1–7 entsprechen den Bereichen in der Tabelle (englische Oberfläche mit geladenem Demo-Teil)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nr.</th><th>Bereich</th><th>Name in der englischen Oberfläche</th><th>Funktion</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Werkzeugleiste</td><td>Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>Die sechs häufigsten Aktionen mit einem Klick; Trennlinien gliedern sie in „Laden“ (Open, Demo, Fit), „Verschachteln“ (Nest) und „Ausgabe“ (Export, Simulate).</td></tr>
+          <tr><td>2</td><td>Zeichenfläche</td><td>—</td><td>Dunkle CAD-artige Fläche: Sie zeigt die Konturen des Teils und den minzgrünen Werkzeugweg. Mausrad zoomt, Ziehen mit gedrückter Taste verschiebt, <kbd>F</kbd> passt die Ansicht ein. Außenkontur gold, Bohrungen korall, Inseln grün, offene Linien bernsteinfarben; grau gestrichelt sind Eilgang-Fahrten.</td></tr>
+          <tr><td>3</td><td>Inspektor-Register</td><td>Inspector → CAM / Machine</td><td>Die beiden Register des rechten Andockbereichs: <strong>CAM</strong> verwaltet Prozessparameter und Voreinstellungen, <strong>Machine</strong> verbindet den Controller und sendet Jobs.</td></tr>
+          <tr><td>4</td><td>Voreinstellungs- und Parameterleiste</td><td>Preset / Save… / ✕ / Parameterfelder</td><td>Register <strong>CAM</strong>: erst eine integrierte oder eigene Voreinstellung wählen, dann Werkzeugdurchmesser, Schnitttiefe, Zustellung, Vorschub, Spindeldrehzahl, Sicherheits-Z und Haltestege feinjustieren. Der Werkzeugweg wird sofort neu berechnet.</td></tr>
+          <tr><td>5</td><td>Vorschau-Schalter und Export</td><td>Show toolpath preview / Export G-code…</td><td>Das Kontrollkästchen schaltet die Live-Werkzeugweg-Überlagerung auf der Zeichenfläche ein und aus; die burgunderfarbene Schaltfläche <strong>Export G-code…</strong> speichert aktuelles Teil und Parameter als <code>.nc</code>-Datei.</td></tr>
+          <tr><td>6</td><td>Simulationsleiste</td><td>Simulation</td><td>Wiedergabeleiste unten für das geladene G-Code-Programm: Restart, Play / Pause, Next move, Fortschrittsbalken, vergangene/gesamte Zeit, Z-Anzeige, Geschwindigkeit (1×–300×) und das Prüfergebnis.</td></tr>
+          <tr><td>7</td><td>Statuszeile</td><td>—</td><td>Links die Zusammenfassung des Teils bzw. Verschachtelungsergebnisses (Maße, Anzahl Konturen, gesamte Schnittlänge) oder eine kurze Meldung wie „Saved …“. Rechts die Live-Mauskoordinaten in Millimetern.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="toolbar">3. Schaltflächen der Werkzeugleiste</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Schaltfläche</th><th>Kürzel</th><th>Funktion</th></tr></thead>
+        <tbody>
+          <tr><td>Open DXF…</td><td><kbd>⌘O</kbd></td><td>Öffnet den Dialog zum Laden einer <code>.dxf</code>-Zeichnung, rechnet automatisch in Millimeter um und erkennt jede Kontur. Danach zeigt die Statuszeile Maße und Anzahl jeder Konturart.</td></tr>
+          <tr><td>Demo part</td><td>—</td><td>Lädt die integrierte 90 × 70 mm Quadrokopter-Platte neu (1 Außenkontur, 7 Bohrungen) – jederzeit zurück zu einem bekanntermaßen korrekten Beispiel.</td></tr>
+          <tr><td>Fit view</td><td><kbd>F</kbd></td><td>Passt nach Zoom oder Verschieben das ganze Teil (oder das geladene G-Code-Programm) wieder in die Zeichenfläche ein.</td></tr>
+          <tr><td>Nest…</td><td>—</td><td>Öffnet den Verschachtelungsdialog, um mehrere Kopien des aktuellen Teils auf einem Blech mit wählbaren Maßen anzuordnen, siehe <a href="nest.html">Verschachtelung auf dem Blech</a>.</td></tr>
+          <tr><td>Export G-code…</td><td><kbd>⌘S</kbd></td><td>Erzeugt den Werkzeugweg mit den aktuellen Parametern und speichert ihn als GRBL-kompatible <code>.nc</code>-Datei, siehe <a href="export.html">G-Code exportieren</a>.</td></tr>
+          <tr><td>Simulate G-code…</td><td>—</td><td>Öffnet eine <code>.nc</code>-/<code>.gcode</code>-Datei im Simulator: Wiedergabe, Werkzeugmarker und automatische Prüfung, siehe <a href="simulate.html">Simulation &amp; Prüfung</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="menus">4. Menüleiste im Überblick</h2>
+    <p>FarisCAM nutzt die native macOS-Menüleiste oben am Bildschirm (nicht im Fenster):</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menü</th><th>Einträge</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Alle datei- und jobbezogenen Aktionen; „Run G-code on machine…“ setzt eine Verbindung im Register Machine voraus.</td></tr>
+          <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Nach dem Sprachwechsel aktualisiert sich die gesamte Oberfläche sofort (Arabisch wechselt automatisch auf Rechts-nach-links-Layout); die Wahl wird gespeichert und beim nächsten Start beibehalten.</td></tr>
+          <tr><td>Help</td><td>About FarisCAM</td><td>Zeigt App-Name und Versionsnummer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="quickstart">5. Das erste Teil in fünf Minuten</h2>
+    <p>Dieser Rundgang nutzt nur das integrierte Demo-Teil und die Beispiel-G-Code-Datei – ohne Maschinenverbindung:</p>
+    <ol class="steps">
+      <li><strong>FarisCAM starten</strong>: Die Demo-Platte ist bereits geladen; goldene Außenkontur, korallfarbene Bohrungen und der minzgrüne Werkzeugweg sind gut zu sehen. Beim ersten Start folgt die Oberfläche automatisch der macOS-Systemsprache (Englisch, wenn sie keine der sechs unterstützten Sprachen ist); wechseln kannst du jederzeit unter <strong>View → Language</strong>.</li>
+      <li><strong>Zeichenfläche kennenlernen</strong>: Mausrad zoomt, Ziehen mit linker Taste verschiebt, <kbd>F</kbd> (oder „Fit view“) passt ein. Unten rechts stehen die Cursor-Koordinaten.</li>
+      <li><strong>Voreinstellungen testen</strong>: Wechsle im Register <strong>CAM</strong> die Voreinstellung von „Carbon fibre 3 mm · ⌀3“ auf „Aluminium 3 mm · ⌀3“ – Vorschub und Zustellung pro Lage ändern sich, die Vorschau wird sofort neu berechnet. Wechsle zurück zu „Carbon fibre 3 mm · ⌀3“ oder ändere ein beliebiges Zahlenfeld und beobachte die Wirkung.</li>
+      <li><strong>Zeichnung öffnen (optional)</strong>: Klicke auf <code>Open DXF…</code> (<kbd>⌘O</kbd>) und wähle <code>examples/quad_plate.dxf</code> aus dem Repository – dasselbe Teil, aber aus einer echten DXF-Datei.</li>
+      <li><strong>G-Code exportieren</strong>: Klicke auf <code>Export G-code…</code> (<kbd>⌘S</kbd>), behalte den Standardnamen <code>quad_plate.nc</code> und speichere. Die Statuszeile meldet „Saved …“ – diese Datei ist das Endergebnis.</li>
+      <li><strong>Simulieren</strong>: Klicke auf <code>Simulate G-code…</code> und wähle die gerade gespeicherte Datei (oder <code>examples/quad_plate_cf3.nc</code> aus dem Repository). Starte in der Simulation-Leiste unten mit ▶ bei 25× und beobachte, wie der Werkzeugmarker jeden Werkzeugweg abfährt; unten sollte „✓ No issues“ erscheinen.</li>
+      <li><strong>Auf die Maschine (nur mit Fräse)</strong>: Verbinde den GRBL-/FluidNC-Controller per USB, öffne <strong>Inspector → Machine</strong>, wähle den Port und klicke auf <strong>Connect</strong>, dann auf <strong>Run G-code on machine…</strong> und wähle die exportierte <code>.nc</code>-Datei, siehe <a href="machine.html">GRBL-/FluidNC-Steuerung</a>.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tipp</span>Merke dir die Reihenfolge der Schaltflächen: <strong>DXF öffnen → Parameter einstellen → G-Code exportieren → simulieren → (mit Maschine) ausführen</strong>. Die folgenden Kapitel erklären jeden Schritt im Detail.
+    </div>
+
+    <h2 id="next">6. Nächste Schritte</h2>
+    <ul class="checks">
+      <li>Noch nicht installiert oder macOS warnt beim ersten Öffnen? Siehe <a href="install.html">Installation, Start &amp; Dateien</a>.</li>
+      <li>Eigene Zeichnung importieren? Siehe <a href="dxf.html">DXF-Import &amp; Konturerkennung</a>.</li>
+      <li>Werkzeug, Tiefe, Tempo und Stege anpassen? Siehe <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>.</li>
+      <li>Mehrere Kopien auf einem Blech? Siehe <a href="nest.html">Verschachtelung</a>.</li>
+      <li>Die <code>.nc</code>-Datei schreiben? Siehe <a href="export.html">G-Code exportieren</a>.</li>
+      <li>Das Programm vor dem Fräsen prüfen? Siehe <a href="simulate.html">Simulation &amp; Prüfung</a>.</li>
+      <li>Eine echte Maschine anbinden? Siehe <a href="machine.html">GRBL-/FluidNC-Steuerung</a>.</li>
+      <li>Problem aufgetreten? Siehe <a href="faq.html">Häufige Fragen &amp; Fehlerbehebung</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="../index.html"><span class="lbl">← Zurück</span><span class="ttl">Startseite des Handbuchs</span></a>
+      <a class="next" href="install.html"><span class="lbl">Weiter →</span><span class="ttl">Installation, Start &amp; Dateien</span></a>
+    </nav>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.1.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

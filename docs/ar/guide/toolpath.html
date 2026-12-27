@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معلمات المسار والإعدادات المسبقة · دليل FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/toolpath.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/toolpath.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="toolpath.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/toolpath.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/toolpath.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/toolpath.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a class="active" href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a href="nest.html">ترتيب القطع على الصفيحة</a>
+      <a href="export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="simulate.html">المحاكاة والفحص</a>
+      <a href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">الصفحة الرئيسية للدليل</a> / معلمات المسار والإعدادات المسبقة</p>
+    <h1>معلمات المسار والإعدادات المسبقة</h1>
+    <p class="lead">علامة تبويب CAM في المفتش هي قلب FarisCAM: فهي تحوّل الكفافات إلى إستراتيجية تشغيل. يشرح هذا الفصل كل معلمة والإعدادات المدمجة وكيفية إضافة إعدادات مخصصة، وماذا تفعل معاينة المسار الخضراء بالضبط.</p>
+
+
+    <h2 id="params">1. لوحة CAM</h2>
+    <p>اختر علامة تبويب <strong>CAM</strong> في المفتش على اليمين. من الأعلى إلى الأسفل: صف الإعداد المسبق، ونموذج المعلمات، ومربع المعاينة، وزر <strong>Export G-code…</strong>. تعديل أي رقم يعيد حساب المسار فوراً وتعكس اللوحة دائماً نتيجة المعلمات الحالية.</p>
+    <figure class="shot">
+      <img src="../../images/cam-preset.png" alt="علامة تبويب CAM في FarisCAM مع اختيار إعداد Carbon fibre 2 mm المسبق">
+      <figcaption><b>شكل 4-1</b>　علامة تبويب CAM بعد اختيار إعداد مسبق آخر: اختيار الإعداد يملأ جميع الحقول وتتحدث معاينة المسار فوراً</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحقل (الواجهة الإنجليزية)</th><th>النطاق / الافتراضي</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>Tool ⌀ (mm)</td><td>0.5 – 12.0، الافتراضي 3.00</td><td>قطر الأداة المركّبة. يُعوَّض مسار مركز الأداة بنصف هذه القيمة: إلى الخارج للكفاف الخارجي والجزر، وإلى الداخل للثقوب.</td></tr>
+          <tr><td>Cut depth (mm)</td><td>0.5 – 50.0، الافتراضي 3.00</td><td>عمق القطع الكلي مقيساً من Z0 (السطح العلوي للصفيحة). اضبطه على سماكة الصفيحة عند القطع الكامل. يستخدمه المحاكي للحكم على القطع تحت قاع الصفيحة.</td></tr>
+          <tr><td>Step-down (mm)</td><td>0.1 – 20.0، الافتراضي 1.00</td><td>أقصى نزول في الطبقة الواحدة. بعمق 3 مم ونزول 1 مم ينزل على ثلاث طبقات: −1 و−2 و−3 مم.</td></tr>
+          <tr><td>Feed (mm/min)</td><td>50 – 5000، الافتراضي 800</td><td>سرعة التغذية عند القطع الأفقي بمحاذاة الكفاف (G1 مع F).</td></tr>
+          <tr><td>Plunge (mm/min)</td><td>20 – 2000، الافتراضي 300</td><td>سرعة النزول الرأسي داخل المادة.</td></tr>
+          <tr><td>Spindle (rpm)</td><td>1000 – 30000، الافتراضي 12000</td><td>سرعة المغزل، تُكتب في <code>M3 S…</code>. أبقها ضمن ما تسمح به آلتك والأداة.</td></tr>
+          <tr><td>Safe Z (mm)</td><td>1.0 – 50.0، الافتراضي 5.0</td><td>ارتفاع رفع الأداة عند الانتقال السريع (G0) بين المعالم. يجب أن يعلو المادة وأي تجهيزات تثبيت.</td></tr>
+          <tr><td>Tabs</td><td>0 – 12، الافتراضي 4</td><td>عدد وصلات التثبيت (Tabs) الموزّعة بانتظام على الكفاف الخارجي ليبقى جزء غير مقطوع يمسك القطعة حتى النهاية. 0 تعني بلا وصلات.</td></tr>
+          <tr><td>Tab width (mm)</td><td>1.0 – 30.0، الافتراضي 6.0</td><td>عرض كل وصلة على طول الكفاف.</td></tr>
+          <tr><td>Tab thickness (mm)</td><td>0.0 – 5.0، الافتراضي 0.80</td><td>سماكة المادة المتروكة تحت كل وصلة في الطبقة الأخيرة، ويجب أن تكون أقل من Cut depth؛ القيمة 0 تعني بلا وصلات. تُزال الوصلات بعد القطع يدوياً أو بأداة تشذيب.</td></tr>
+          <tr><td>Show toolpath preview</td><td>مفعّل افتراضياً</td><td>يُظهر/يُخفي طبقة المسار الأخضر على اللوحة دون تغيير أي معلمة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">2. الإعدادات المسبقة المدمجة</h2>
+    <p>توفّر القائمة المنسدلة أعلى علامة تبويب CAM أربع نقاط بداية مجرَّبة، واختيار أي منها يملأ كل المعلمات فوراً:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>اسم الإعداد</th><th>الأداة ⌀</th><th>العمق</th><th>الطبقة</th><th>التغذية</th><th>النزول</th><th>المغزل</th><th>الوصلات (عدد × عرض × سماكة)</th></tr></thead>
+        <tbody>
+          <tr><td>Carbon fibre 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>1.0 mm</td><td>800</td><td>300</td><td>12000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Carbon fibre 2 mm · ⌀2</td><td>2 mm</td><td>2 mm</td><td>0.7 mm</td><td>500</td><td>200</td><td>14000</td><td>4 × 5.0 × 0.6 mm</td></tr>
+          <tr><td>Aluminium 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>0.5 mm</td><td>400</td><td>120</td><td>14000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Acrylic 5 mm · ⌀3</td><td>3 mm</td><td>5 mm</td><td>1.5 mm</td><td>600</td><td>200</td><td>12000</td><td>4 × 8.0 × 1.0 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">تنبيه</span>هذه القيم مجرد نقاط بداية لآلات الحفر المكتبية الشائعة والأدوات الصغيرة. فكل آلة ومغزل وصفيحة تختلف: ابدأ بتغذية متحفظة، ونفّذ جولة تجريبية في الهواء، وراقب القطع الفعلي ثم ارفع السرعة تدريجياً.
+    </div>
+
+    <h2 id="custom">3. حفظ إعداداتك الخاصة</h2>
+    <ol class="steps">
+      <li>عدّل المعلمات (أو ابدأ من إعداد مدمج) حتى يناسب المسار مادتك وأداتك.</li>
+      <li>اضغط <strong>Save…</strong> بجوار القائمة المنسدلة، وأدخل اسماً في مربع «Save preset» وأكّد.</li>
+      <li>يظهر الإعداد الجديد في القائمة المنسدلة ويُحفظ في <code>~/Library/Application Support/FarisCAM/presets.json</code>، ويبقى متاحاً عند التشغيل التالي.</li>
+      <li>لحذف إعداد مخصص: اختره واضغط زر <strong>✕</strong> الصغير بجانبه. لا يمكن حذف الإعدادات المدمجة، ولا يجوز أن يحمل إعداد جديد اسم إعداد مدمج (ستظهر رسالة تطلب اسماً آخر).</li>
+    </ol>
+
+    <h2 id="calculation">4. كيف يُحسب المسار</h2>
+    <ul class="checks">
+      <li><strong>تعويض نصف القطر:</strong> تُعوَّض كل حلقة مغلقة هندسياً بنصف قطر الأداة — إلى الخارج للكفاف الخارجي والجزر وإلى الداخل للثقوب — لتأتي أبعاد القطعة مطابقة للرسمة.</li>
+      <li><strong>القطع المتوافق (Climb):</strong> يُقطَع الكفاف الخارجي والجزر عكس عقارب الساعة، والثقوب مع عقارب الساعة؛ ومع قاطعة لولبية يمنى قياسية يكون هذا قطعاً متوافقاً.</li>
+      <li><strong>الطبقات:</strong> ينزل تدريجياً بمقدار −step-down حتى يبلغ <code>−cut_depth</code> (الطبقة الأخيرة تصل إلى العمق الهدف فقط). تُرفع الأداة إلى Safe Z بعد كل كفاف.</li>
+      <li><strong>الوصلات:</strong> في الطبقة الأخيرة للكفاف الخارجي تُرفع الأداة إلى <code>−(cut_depth − tab_thickness)</code> في Tabs موضعاً بعرض Tab width لكل منها، ثم تعود إلى العمق الكامل بعد تجاوز الوصلة.</li>
+      <li><strong>ترتيب التشغيل:</strong> حسب الأولوية: الثقوب ← الجزر ← الخطوط المفتوحة ← الكفاف الخارجي؛ وداخل كل مجموعة تُختار المعلمة الأقرب إلى موضع الأداة الحالي بجشع، ويبدأ القطع من أقرب نقطة على الحلقة لتقليل الحركات الفارغة.</li>
+      <li><strong>المعالم الصغيرة:</strong> الثقوب الأصغر من الأداة لا يمكن تشغيلها فتُتخطى، مع تنبيه في شريط الحالة وتحذير في مسار CAM.</li>
+    </ul>
+
+    <h2 id="next">5. الخطوة التالية</h2>
+    <ul class="checks">
+      <li>رتّب عدة نسخ على صفيحة واحدة: انظر <a href="nest.html">ترتيب القطع على الصفيحة</a>.</li>
+      <li>حوّل المسار إلى ملف <code>.nc</code>: انظر <a href="export.html">تصدير G-code</a>.</li>
+      <li>شغّل البرنامج وافحصه: انظر <a href="simulate.html">المحاكاة والفحص</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="dxf.html"><span class="lbl">→ السابق</span><span class="ttl">استيراد DXF والتعرّف على الكفافات</span></a>
+      <a class="next" href="nest.html"><span class="lbl">التالي ←</span><span class="ttl">ترتيب القطع على الصفيحة</span></a>
+    </nav>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

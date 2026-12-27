@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>刀路参数与工艺预设 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/toolpath.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="toolpath.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/toolpath.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/toolpath.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/toolpath.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/toolpath.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a class="active" href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 刀路参数与工艺预设</p>
+    <h1>刀路参数与工艺预设</h1>
+    <p class="lead">检查器的 CAM 标签页是 FarisCAM 的核心：它把轮廓变成加工策略。本章解释每个参数、内置预设及如何新增自定义预设，以及绿色刀路预览到底做了什么。</p>
+
+
+    <h2 id="params">1. CAM 面板</h2>
+    <p>在右侧检查器中选择 <strong>CAM</strong> 标签页。从上到下依次是预设行、参数表单、预览复选框和 <strong>Export G-code…</strong> 按钮。修改任意数值都会立即重算刀路，画布始终反映当前参数的结果。</p>
+    <figure class="shot">
+      <img src="../../images/cam-preset.png" alt="FarisCAM CAM 标签页，选中 Carbon fibre 2 mm 预设">
+      <figcaption><b>图 4-1</b>　选择另一个预设后的 CAM 标签页：选择预设会填入全部字段，刀路预览立即更新</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段（英文界面）</th><th>范围 / 默认值</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>Tool ⌀ (mm)</td><td>0.5 – 12.0，默认 3.00</td><td>所装刀具的直径。刀具中心路径按这个值的一半进行偏置：外轮廓和岛向外偏，孔向内偏。</td></tr>
+          <tr><td>Cut depth (mm)</td><td>0.5 – 50.0，默认 3.00</td><td>总切深，从 Z0（板材上表面）算起。切穿板材时设为板材厚度。仿真会用这个值判断是否切到板底以下。</td></tr>
+          <tr><td>Step-down (mm)</td><td>0.1 – 20.0，默认 1.00</td><td>每层最大下刀量。切深 3 mm、每层 1 mm 时，刀具走三层：−1、−2、−3 mm。</td></tr>
+          <tr><td>Feed (mm/min)</td><td>50 – 5000，默认 800</td><td>沿轮廓水平切削时的进给速度（带 F 的 G1）。</td></tr>
+          <tr><td>Plunge (mm/min)</td><td>20 – 2000，默认 300</td><td>垂直扎入材料时的下刀速度。</td></tr>
+          <tr><td>Spindle (rpm)</td><td>1000 – 30000，默认 12000</td><td>主轴转速，写入 <code>M3 S…</code>。请保持在你的雕刻机和刀具允许范围内。</td></tr>
+          <tr><td>Safe Z (mm)</td><td>1.0 – 50.0，默认 5.0</td><td>特征之间快速移动（G0）时抬刀的高度。必须高于材料和任何夹具。</td></tr>
+          <tr><td>Tabs</td><td>0 – 12，默认 4</td><td>外轮廓上均匀分布的连接桥（Tabs，留一小段不切穿让料）数量，防止零件在最后断开。0 表示不留桥。</td></tr>
+          <tr><td>Tab width (mm)</td><td>1.0 – 30.0，默认 6.0</td><td>每个桥沿轮廓方向的宽度。</td></tr>
+          <tr><td>Tab thickness (mm)</td><td>0.0 – 5.0，默认 0.80</td><td>最后一层在每个桥下方保留的材料厚度，必须小于 Cut depth；设为 0 则不生成桥。切完后用手或修边刀去掉桥。</td></tr>
+          <tr><td>Show toolpath preview</td><td>默认开启</td><td>开关画布上的薄荷绿刀路叠加层，不改变任何参数。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">2. 内置工艺预设</h2>
+    <p>CAM 标签页顶部的预设下拉框提供四套经过验证的起点，选择后立即填入全部参数：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>预设名称</th><th>刀具 ⌀</th><th>切深</th><th>分层</th><th>进给</th><th>下刀</th><th>主轴</th><th>桥位（数量 × 宽度 × 厚度）</th></tr></thead>
+        <tbody>
+          <tr><td>Carbon fibre 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>1.0 mm</td><td>800</td><td>300</td><td>12000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Carbon fibre 2 mm · ⌀2</td><td>2 mm</td><td>2 mm</td><td>0.7 mm</td><td>500</td><td>200</td><td>14000</td><td>4 × 5.0 × 0.6 mm</td></tr>
+          <tr><td>Aluminium 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>0.5 mm</td><td>400</td><td>120</td><td>14000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Acrylic 5 mm · ⌀3</td><td>3 mm</td><td>5 mm</td><td>1.5 mm</td><td>600</td><td>200</td><td>12000</td><td>4 × 8.0 × 1.0 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">注意</span>这些数值只是常见桌面雕刻机和小刀具的起始参考。每台机器、主轴和板材都不同：先用保守的进给，空跑一遍，观察实际切削后再逐步提速。
+    </div>
+
+    <h2 id="custom">3. 保存自己的预设</h2>
+    <ol class="steps">
+      <li>调整参数（或从内置预设出发），直到刀路适合你的材料和刀具。</li>
+      <li>点击下拉框旁的 <strong>Save…</strong>，在「Save preset」对话框里输入名称并确认。</li>
+      <li>新预设会出现在下拉框中，并保存到 <code>~/Library/Application Support/FarisCAM/presets.json</code>，下次启动仍然可用。</li>
+      <li>删除自定义预设：选中它，点击旁边的小 <strong>✕</strong> 按钮。内置预设不能删除；新预设也不能与内置预设重名（会提示换一个名字）。</li>
+    </ol>
+
+    <h2 id="calculation">4. 刀路是怎么计算的</h2>
+    <ul class="checks">
+      <li><strong>半径补偿：</strong>每条闭合轮廓都用几何缓冲按刀具半径偏置——外轮廓和岛向外偏，孔向内偏——这样加工出来的零件尺寸才和图纸一致。</li>
+      <li><strong>顺铣：</strong>外轮廓和岛按逆时针方向切，孔按顺时针方向切；配合标准右旋立铣刀即为顺铣。</li>
+      <li><strong>分层下刀：</strong>按 −step-down 逐层递增，直到达到 <code>−cut_depth</code>（最后一层只切到目标深度）。每条轮廓切完后抬刀到 Safe Z。</li>
+      <li><strong>桥位：</strong>外轮廓的最后一层在 Tabs 个位置、每处 Tab width 宽度内把刀抬到 <code>−(cut_depth − tab_thickness)</code>，越过桥位后恢复全深。</li>
+      <li><strong>加工顺序：</strong>按 孔 → 岛 → 开放线 → 外轮廓 的优先级加工；每组内部贪心选择离当前刀位最近的特征，并从句环上最近的点开始，减少空程。</li>
+      <li><strong>小特征：</strong>比刀具还小的孔无法加工，会被跳过，并在状态栏和 CAM 刀路警告中提示。</li>
+    </ul>
+
+    <h2 id="next">5. 下一步</h2>
+    <ul class="checks">
+      <li>把多份零件排到一张板上：见<a href="nest.html">板材排版</a>。</li>
+      <li>把刀路变成 <code>.nc</code> 文件：见<a href="export.html">导出 G 代码</a>。</li>
+      <li>回放并验证程序：见<a href="simulate.html">仿真与检查</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="dxf.html"><span class="lbl">← 返回</span><span class="ttl">导入 DXF 与轮廓识别</span></a>
+      <a class="next" href="nest.html"><span class="lbl">下一章 →</span><span class="ttl">板材排版</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

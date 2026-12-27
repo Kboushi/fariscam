@@ -8,6 +8,8 @@ FarisCAM est une application de bureau CAO/FAO 2D (CAM) pour macOS dédiée à l
 
 ![Fenêtre principale de FarisCAM](docs/screenshot.png)
 
+**Manuel d'utilisation :** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) est un guide pas à pas avec captures d'écran, disponible dans les six langues.
+
 ## Fonctionnalités
 
 - **Import DXF et analyse des contours :** les entités LINE, CIRCLE, ARC, SPLINE et LWPOLYLINE sont converties en polylignes (les unités passent automatiquement en millimètres) puis classées en contours extérieurs, trous, îlots et lignes ouvertes. Une platine quadrirotor de 90 × 70 mm est fournie en démo.
@@ -75,7 +77,9 @@ src/fariscam/i18n.py       Traductions en six langues
 src/fariscam/assets/       Icône de l'application
 packaging/                 Scripts de build DMG et notes d'installation
 examples/                  Exemples DXF et G-code
+docs/                      Site du manuel (GitHub Pages ; accueil anglais dans docs/index.html)
 docs/requirements.md       Cahier des charges par phases (chinois)
+tools/docs_site/           Générateur du site du manuel
 ```
 
 ## Confidentialité

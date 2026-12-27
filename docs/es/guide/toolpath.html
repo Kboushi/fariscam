@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trayectorias y preajustes · Manual de FarisCAM</title>
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Cambiar índice">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manual de usuario</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Inicio rápido</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/toolpath.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/toolpath.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/toolpath.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/toolpath.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/toolpath.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="toolpath.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Para empezar</p>
+      <a href="overview.html">Vista general e inicio rápido</a>
+      <a href="install.html">Instalación, inicio y archivos</a>
+      <p class="group">El flujo principal</p>
+      <a href="dxf.html">Importar DXF y análisis de contornos</a>
+      <a class="active" href="toolpath.html">Trayectorias y preajustes</a>
+      <a href="nest.html">Anidado en chapa</a>
+      <a href="export.html">Exportar G-code</a>
+      <p class="group">Verificar y mecanizar</p>
+      <a href="simulate.html">Simulación y verificación</a>
+      <a href="machine.html">Control GRBL / FluidNC</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Aspecto, idioma y atajos</a>
+      <a href="faq.html">Preguntas frecuentes y solución de problemas</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Inicio del manual</a> / Trayectorias y preajustes</p>
+    <h1>Trayectorias y preajustes</h1>
+    <p class="lead">La pestaña CAM del inspector es el corazón de FarisCAM: convierte los contornos en estrategia de mecanizado. Este capítulo explica cada parámetro, los preajustes integrados, cómo crear los tuyos y qué hace exactamente la vista previa verde.</p>
+
+
+    <h2 id="params">1. El panel CAM</h2>
+    <p>En el inspector derecho elige la pestaña <strong>CAM</strong>. De arriba abajo: fila de preajuste, formulario de parámetros, casilla de vista previa y botón <strong>Export G-code…</strong>. Cualquier cambio numérico recalcula la trayectoria al instante y el lienzo refleja siempre los parámetros actuales.</p>
+    <figure class="shot">
+      <img src="../../images/cam-preset.png" alt="Pestaña CAM de FarisCAM con el preajuste Carbon fibre 2 mm seleccionado">
+      <figcaption><b>Fig. 4-1</b>　Pestaña CAM tras elegir otro preajuste: el preajuste rellena todos los campos y la vista previa se actualiza al instante</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campo (interfaz inglesa)</th><th>Rango / valor inicial</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td>Tool ⌀ (mm)</td><td>0.5 – 12.0, pred. 3.00</td><td>Diámetro de la fresa montada. El recorrido del centro de la herramienta se desplaza la mitad de este valor: hacia fuera en contorno exterior e islas, hacia dentro en agujeros.</td></tr>
+          <tr><td>Cut depth (mm)</td><td>0.5 – 50.0, pred. 3.00</td><td>Profundidad total de corte medida desde Z0 (cara superior de la chapa). Para cortar del todo, ajústala al espesor de la chapa. El simulador la usa para detectar cortes por debajo de la cara inferior.</td></tr>
+          <tr><td>Step-down (mm)</td><td>0.1 – 20.0, pred. 1.00</td><td>Bajada máxima por pasada. Con profundidad 3 mm y bajada 1 mm, la fresa hace tres pasadas: −1, −2, −3 mm.</td></tr>
+          <tr><td>Feed (mm/min)</td><td>50 – 5000, pred. 800</td><td>Avance de corte horizontal a lo largo del contorno (G1 con F).</td></tr>
+          <tr><td>Plunge (mm/min)</td><td>20 – 2000, pred. 300</td><td>Velocidad de penetración vertical en el material.</td></tr>
+          <tr><td>Spindle (rpm)</td><td>1000 – 30000, pred. 12000</td><td>Velocidad del husillo, escrita como <code>M3 S…</code>. Mantenla dentro de lo que permiten tu máquina y tu fresa.</td></tr>
+          <tr><td>Safe Z (mm)</td><td>1.0 – 50.0, pred. 5.0</td><td>Altura a la que se eleva la herramienta en desplazamientos rápidos (G0) entre elementos. Debe quedar por encima del material y de todas las sujeciones.</td></tr>
+          <tr><td>Tabs</td><td>0 – 12, pred. 4</td><td>Número de pestañas (Tabs) repartidas uniformemente en el contorno exterior que dejan un pequeño puente de material para que la pieza no se desprenda al final. 0 = sin pestañas.</td></tr>
+          <tr><td>Tab width (mm)</td><td>1.0 – 30.0, pred. 6.0</td><td>Ancho de cada pestaña a lo largo del contorno.</td></tr>
+          <tr><td>Tab thickness (mm)</td><td>0.0 – 5.0, pred. 0.80</td><td>Espesor de material que queda bajo cada pestaña en la última pasada; debe ser menor que Cut depth; 0 las suprime. Retíralas después a mano o con desbarbador.</td></tr>
+          <tr><td>Show toolpath preview</td><td>activada por defecto</td><td>Muestra u oculta la superposición verde menta de la trayectoria en el lienzo, sin cambiar parámetros.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">2. Los preajustes integrados</h2>
+    <p>La lista desplegable de la parte superior de la pestaña CAM ofrece cuatro puntos de partida probados; al elegir uno se rellenan todos los parámetros:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nombre del preajuste</th><th>Herramienta ⌀</th><th>Profundidad</th><th>Pasada</th><th>Avance</th><th>Penetración</th><th>Husillo</th><th>Pestañas (número × ancho × grosor)</th></tr></thead>
+        <tbody>
+          <tr><td>Carbon fibre 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>1.0 mm</td><td>800</td><td>300</td><td>12000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Carbon fibre 2 mm · ⌀2</td><td>2 mm</td><td>2 mm</td><td>0.7 mm</td><td>500</td><td>200</td><td>14000</td><td>4 × 5.0 × 0.6 mm</td></tr>
+          <tr><td>Aluminium 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>0.5 mm</td><td>400</td><td>120</td><td>14000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Acrylic 5 mm · ⌀3</td><td>3 mm</td><td>5 mm</td><td>1.5 mm</td><td>600</td><td>200</td><td>12000</td><td>4 × 8.0 × 1.0 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Atención</span>Estos valores son solo puntos de partida para fresadoras de escritorio y fresas pequeñas habituales. Cada máquina, husillo y chapa es distinta: empieza con avances prudentes, haz una pasada en vacío, observa el corte real y sube la velocidad poco a poco.
+    </div>
+
+    <h2 id="custom">3. Guardar tus propios preajustes</h2>
+    <ol class="steps">
+      <li>Ajusta los parámetros (o parte de un preajuste integrado) hasta que la trayectoria encaje con tu material y tu herramienta.</li>
+      <li>Pulsa <strong>Save…</strong> junto a la lista, escribe un nombre en el diálogo «Save preset» y confirma.</li>
+      <li>El nuevo preajuste aparece en la lista y se guarda en <code>~/Library/Application Support/FarisCAM/presets.json</code>; seguirá disponible en el próximo arranque.</li>
+      <li>Borrar un preajuste personalizado: selecciónalo y pulsa el pequeño botón <strong>✕</strong> a su lado. Los preajustes integrados no se pueden borrar; un nombre nuevo no puede coincidir con uno integrado (se pedirá otro nombre).</li>
+    </ol>
+
+    <h2 id="calculation">4. Cómo se calcula la trayectoria</h2>
+    <ul class="checks">
+      <li><strong>Compensación de radio:</strong> cada lazo cerrado se desplaza geométricamente el radio de la herramienta: hacia fuera en contorno exterior e islas, hacia dentro en agujeros, para que la pieza mecanizada coincida con el dibujo.</li>
+      <li><strong>Fresado concordante:</strong> contorno exterior e islas en sentido antihorario, agujeros en sentido horario; con una fresa helicoidal estándar de corte a derecha eso es fresado concordante (climb).</li>
+      <li><strong>Pasadas en profundidad:</strong> bajada progresiva de −step-down hasta <code>−cut_depth</code> (la última pasada llega exactamente a la profundidad objetivo). La herramienta sube a Safe Z tras cada contorno.</li>
+      <li><strong>Pestañas:</strong> en la última pasada del contorno exterior la herramienta sube a <code>−(cut_depth − tab_thickness)</code> en los Tabs puntos, con un ancho Tab width cada uno, y recupera la profundidad completa tras la pestaña.</li>
+      <li><strong>Orden:</strong> prioridad agujeros → islas → líneas abiertas → contorno exterior; dentro de cada grupo se elige de forma voraz el elemento más cercano a la posición actual y se empieza por el punto más próximo del lazo para reducir desplazamientos vacíos.</li>
+      <li><strong>Elementos pequeños:</strong> los agujeros más pequeños que la herramienta no se pueden mecanizar y se omiten, con un aviso en la barra de estado y en los avisos de trayectoria CAM.</li>
+    </ul>
+
+    <h2 id="next">5. Siguiente paso</h2>
+    <ul class="checks">
+      <li>Colocar varias copias en una chapa: ver <a href="nest.html">Anidado en chapa</a>.</li>
+      <li>Convertir la trayectoria en un archivo <code>.nc</code>: ver <a href="export.html">Exportar G-code</a>.</li>
+      <li>Reproducir y verificar el programa: ver <a href="simulate.html">Simulación y verificación</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="dxf.html"><span class="lbl">← Anterior</span><span class="ttl">Importar DXF y análisis de contornos</span></a>
+      <a class="next" href="nest.html"><span class="lbl">Siguiente →</span><span class="ttl">Anidado en chapa</span></a>
+    </nav>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

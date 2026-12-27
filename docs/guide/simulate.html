@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation &amp; Checks · FarisCAM User Guide</title>
+<meta name="description" content="FarisCAM desktop 2D CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Quick Start</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="simulate.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/simulate.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/simulate.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/simulate.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/simulate.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/simulate.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="install.html">Installing, Launching &amp; Files</a>
+      <p class="group">Core Workflow</p>
+      <a href="dxf.html">Importing DXF &amp; Contour Analysis</a>
+      <a href="toolpath.html">Toolpaths &amp; Process Presets</a>
+      <a href="nest.html">Nesting Parts on a Sheet</a>
+      <a href="export.html">Exporting G-code</a>
+      <p class="group">Check &amp; Run</p>
+      <a class="active" href="simulate.html">Simulation &amp; Checks</a>
+      <a href="machine.html">GRBL / FluidNC Machine Control</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+      <a href="faq.html">Troubleshooting &amp; FAQ</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Simulation &amp; Checks</p>
+    <h1>Simulation &amp; Checks</h1>
+    <p class="lead">The simulator is your safety net: it replays any G-code file before the machine does. This chapter explains how to load a program, how the playback controls work and what each automatic check means.</p>
+
+
+    <h2 id="open">1. Loading a Program</h2>
+    <p>Click <strong>Simulate G-code…</strong> in the toolbar or <strong>File → Simulate G-code…</strong>, then choose a <code>.nc</code> or <code>.gcode</code> file — for a first try use the bundled <code>examples/quad_plate_cf3.nc</code>, or a file you exported yourself. When the file is loaded:</p>
+    <ul class="checks">
+      <li>The status bar reports <code>Loaded quad_plate_cf3.nc: 1645 moves, 0 issue(s)</code>.</li>
+      <li>The canvas switches to the program path, with the tool marker at the start; the live toolpath preview checkbox is switched off automatically.</li>
+      <li>The bottom <strong>Simulation</strong> dock becomes active: its buttons, slider and speed selector were greyed out until now.</li>
+      <li>The check results appear below the playback row.</li>
+    </ul>
+
+    <h2 id="controls">2. Playback Controls</h2>
+    <figure class="shot">
+      <img src="../images/simulation.png" alt="FarisCAM simulation dock playing back quad_plate_cf3.nc at 42%">
+      <figcaption><b>Figure 7-1</b>　Simulation playback at 42%: executed moves are bright, remaining moves are dim, the ivory crosshair follows the tool, and the check line reports no issues</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>⏮ Restart</td><td>Jumps back to the start of the program and resets the tool marker and time to 0:00.</td></tr>
+          <tr><td>▶ Play / Pause</td><td>Starts and pauses playback; the button shows ▶ or ⏸ accordingly. When the end is reached the tool stops at the last move.</td></tr>
+          <tr><td>⏭ Next move</td><td>Advances exactly one G-code move for close inspection (rapid or cut).</td></tr>
+          <tr><td>Timeline slider</td><td>Scrubs the playback: drag or click to jump to any time in the program; the canvas updates to the tool position at that time.</td></tr>
+          <tr><td>Time readout</td><td>Elapsed time / total estimated time, in <code>m:ss</code> format, e.g. <code>2:10 / 5:11</code>.</td></tr>
+          <tr><td>Z readout</td><td>Current tool height, e.g. <code>Z: -1.00</code>; useful against the contour layers.</td></tr>
+          <tr><td>Speed selector</td><td>Playback speed: 1×, 5×, 10×, 25× (default), 100× or 300×. Playback time is estimated from the feed rates and plunge rates in the file.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On the canvas, executed cutting moves are drawn in mint green, remaining moves are dimmed, and rapid moves are dashed grey. The ivory crosshair marks where the tool is at the current playback time.</p>
+
+    <h2 id="checks">3. Automatic Checks</h2>
+    <p>Each time a file is loaded, FarisCAM checks the program using the currently loaded part and the current CAM cut depth. Issues are listed in the dock with an icon and the G-code line number:</p>
+    <figure class="shot">
+      <img src="../images/simulation-issues.png" alt="FarisCAM simulation showing three issues">
+      <figcaption><b>Figure 7-2</b>　A deliberately broken test program: the dock lists errors (✖) and hints (ℹ) with their line numbers</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Icon / severity</th><th>Message (English UI)</th><th>What it means and what to do</th></tr></thead>
+        <tbody>
+          <tr><td>✖ error</td><td>exceeds soft limits</td><td>A move goes outside the simulator's safe travel box (X or Y beyond ±300 mm, Z outside −50 … 100 mm). Check the program origin and nesting sheet; edit the program if needed.</td></tr>
+          <tr><td>✖ error</td><td>rapid move below material top crosses the workpiece</td><td>A G0 travel at negative Z crosses the loaded part — the tool would crash into the material. Fix the toolpath / raise Safe Z / check the program.</td></tr>
+          <tr><td>✖ error</td><td>rapid XY move below Z0</td><td>A G0 travel at negative Z while no part is loaded; with a part loaded this is reported as the message above instead.</td></tr>
+          <tr><td>⚠ warning</td><td>cuts below plate bottom (Z &lt; −3)</td><td>A cutting move goes deeper than the current CAM <strong>Cut depth</strong> (here 3 mm). Usually the program was generated with a different preset: select the matching preset before loading the file.</td></tr>
+          <tr><td>ℹ hint</td><td>N cutting move(s) above the plate top (Z ≥ 0) cut air</td><td>One or more cutting moves stay at or above Z0, removing no material. Harmless but wasteful — check the toolpath or program.</td></tr>
+          <tr><td>⚠ warning</td><td>Parser warnings (unsupported M-code ignored, unsupported G-code ignored, plane selection, G93, invalid arc, no feed rate, no spindle speed)</td><td>Lines the simulator could not interpret exactly as intended; review the mentioned line numbers in the program.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Up to four issues are shown at once; if there are more, a final line says <code>… and N more</code>. When the program is clean, the label reads for example <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>, where <em>cut</em> is the total cutting distance and <em>travel</em> is the total rapid distance — handy for estimating machining time and wear.</p>
+
+    <h2 id="issues">4. Working Through Issues</h2>
+    <ol class="steps">
+      <li><strong>Match the context.</strong> The checks compare the file against the part loaded on the canvas and the current CAM cut depth. Before simulating, load the same DXF (or Demo part) and the same preset you used to export.</li>
+      <li><strong>Start with ✖ errors.</strong> Any error means the machine would move out of bounds or crash; regenerate the file with safer parameters or inspect the listed line.</li>
+      <li><strong>Review ⚠ warnings.</strong> "cuts below plate bottom" almost always disappears after choosing the right preset; parser warnings point to hand-edited or foreign G-code.</li>
+      <li><strong>Use hints and stats.</strong> Air-cut hints and cut / travel lengths tell you whether the job is efficient and whether anything is missing.</li>
+      <li><strong>Play it back.</strong> Run the playback at 25× or 100× and watch the marker order: holes first, then the outer contour with tabs — the same order the real machine will follow.</li>
+    </ol>
+
+    <h2 id="next">5. Next Steps</h2>
+    <ul class="checks">
+      <li>Send a verified file to the machine: see <a href="machine.html">GRBL / FluidNC Machine Control</a>.</li>
+      <li>Need to fix the toolpath or export settings? See <a href="toolpath.html">Toolpaths &amp; Process Presets</a> and <a href="export.html">Exporting G-code</a>.</li>
+      <li>Debugging a check message? See <a href="faq.html">Troubleshooting &amp; FAQ</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="export.html"><span class="lbl">← Back</span><span class="ttl">Exporting G-code</span></a>
+      <a class="next" href="machine.html"><span class="lbl">Next →</span><span class="ttl">GRBL / FluidNC Machine Control</span></a>
+    </nav>
+<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.1.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

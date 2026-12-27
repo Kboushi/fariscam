@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>界面总览与快速开始 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/overview.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="overview.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/overview.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/overview.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/overview.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/overview.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a class="active" href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 界面总览与快速开始</p>
+    <h1>界面总览与快速开始</h1>
+    <p class="lead">本章先带你认识 FarisCAM 的主界面：7 个编号区域分别做什么、三个菜单和工具栏里有什么，以及如何用几分钟完成「打开图纸 → 检查刀路 → 导出 G 代码 → 仿真」的完整流程。</p>
+
+
+    <h2 id="what">1. FarisCAM 能做什么、不能做什么</h2>
+    <p>FarisCAM 是一款面向平板切割（碳纤维、铝板、亚克力等）的 <strong>2D CAM</strong> 工具：它读取 DXF 格式的图纸，算出刀具沿每条轮廓行走的路径，并输出 CNC 雕刻机可运行的 <strong>GRBL 兼容 G 代码</strong>。完整流程如下：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>步骤</th><th>发生了什么</th><th>在 FarisCAM 里的位置</th></tr></thead>
+        <tbody>
+          <tr><td>1. 读入图纸</td><td>读取 DXF 文件，把每条闭合环分类为外轮廓、孔或岛</td><td><code>Open DXF…</code>（<kbd>⌘O</kbd>）或内置 <code>Demo part</code></td></tr>
+          <tr><td>2. 生成刀路</td><td>对每条轮廓计算刀具半径补偿、分层下刀和桥位</td><td>右侧 <strong>Inspector → CAM</strong>，画布实时预览</td></tr>
+          <tr><td>3. 输出 G 代码</td><td>把刀路写成 GRBL 方言的 <code>.nc</code> 文件</td><td><code>Export G-code…</code>（<kbd>⌘S</kbd>）</td></tr>
+          <tr><td>4. 验证</td><td>回放任意 <code>.nc</code> 文件，检查碰撞、越界和空切</td><td><code>Simulate G-code…</code> 与底部仿真面板</td></tr>
+          <tr><td>5. 上机加工</td><td>通过 USB 串口把任务发送给 GRBL / FluidNC 控制器</td><td>右侧 <strong>Inspector → Machine</strong>（可选，没有机器也能完成前四步）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">说明</span>FarisCAM 不是 CAD 绘图软件，它不负责画图。请在常用 CAD 软件（Fusion 360、FreeCAD、AutoCAD、LightBurn 等）里画好零件，导出 DXF，再在这里打开。第 1–4 步完全不需要连接雕刻机，只有第 5 步需要硬件。
+    </div>
+
+    <h2 id="layout">2. 主界面一览</h2>
+    <p>FarisCAM 只有一个主窗口，分为三个区域：左侧是工具栏和画布，右侧是检查器（Inspector），底部是仿真面板（Simulation）。截图中的编号与下表一一对应。</p>
+
+    <figure class="shot">
+      <img src="../../images/interface-overview.png" alt="FarisCAM 主界面总览，带 7 处编号标注">
+      <figcaption><b>图 1-1</b>　主界面总览：编号 1–7 依次对应下表中的区域（英文界面，已载入示例零件）</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>编号</th><th>区域</th><th>英文界面名称</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>工具栏</td><td>Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>一键调用六个最常用的操作；分隔线把它分为「载入」（Open、Demo、Fit）、「排版」（Nest）和「输出」（Export、Simulate）三组。</td></tr>
+          <tr><td>2</td><td>画布</td><td>—</td><td>CAD 风格的深色画布：显示零件轮廓和薄荷绿色的刀路。滚轮缩放、按住拖动平移、按 <kbd>F</kbd> 适应窗口。外轮廓为金色、孔为珊瑚色、岛为绿色、开放线为琥珀色；灰色虚线是快速空程。</td></tr>
+          <tr><td>3</td><td>检查器标签</td><td>Inspector → CAM / Machine</td><td>右侧停靠面板的两个标签：<strong>CAM</strong> 管理工艺参数和预设，<strong>Machine</strong> 负责连接控制器和发送任务。</td></tr>
+          <tr><td>4</td><td>预设与参数面板</td><td>Preset 下拉框 / Save… / ✕ / 参数输入框</td><td><strong>CAM</strong> 标签页：先选内置或自定义预设，再微调刀具直径、切深、分层下刀、进给、主轴转速、安全 Z 和桥位。刀路会立即重算。</td></tr>
+          <tr><td>5</td><td>预览开关与导出</td><td>Show toolpath preview / Export G-code…</td><td>复选框开关画布上的实时刀路叠加层；酒红色的 <strong>Export G-code…</strong> 按钮把当前零件和参数保存为 <code>.nc</code> 文件。</td></tr>
+          <tr><td>6</td><td>仿真面板</td><td>Simulation</td><td>底部回放栏，用于已载入的 G 代码程序：Restart、Play / Pause、Next move、进度条、已用/总时间、Z 读数、倍速（1×–300×）以及自动检查结果。</td></tr>
+          <tr><td>7</td><td>状态栏</td><td>—</td><td>左侧显示当前零件或排版结果的摘要（尺寸、轮廓数量、切削总长），或短暂的操作提示，例如 "Saved …"。右侧实时显示鼠标坐标（毫米）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="toolbar">3. 工具栏按钮</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>按钮</th><th>快捷键</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>Open DXF…</td><td><kbd>⌘O</kbd></td><td>打开文件对话框载入 <code>.dxf</code> 图纸，自动换算为毫米并识别每条轮廓。成功后状态栏显示尺寸和各类轮廓数量。</td></tr>
+          <tr><td>Demo part</td><td>—</td><td>重新载入内置的 90 × 70 mm 四轴机架板（1 条外轮廓、7 个孔），随时可以回到这个已知正常的示例。</td></tr>
+          <tr><td>Fit view</td><td><kbd>F</kbd></td><td>缩放或平移后，把整个零件（或载入的 G 代码程序）重新适配到画布中。</td></tr>
+          <tr><td>Nest…</td><td>—</td><td>打开排版对话框，把当前零件的多份拷贝排到指定尺寸的板材上，见<a href="nest.html">板材排版</a>。</td></tr>
+          <tr><td>Export G-code…</td><td><kbd>⌘S</kbd></td><td>按当前参数生成刀路并保存为 GRBL 兼容的 <code>.nc</code> 文件，见<a href="export.html">导出 G 代码</a>。</td></tr>
+          <tr><td>Simulate G-code…</td><td>—</td><td>在仿真器中打开 <code>.nc</code> / <code>.gcode</code> 文件：回放、刀具标记和自动检查，见<a href="simulate.html">仿真与检查</a>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="menus">4. 菜单栏一览</h2>
+    <p>FarisCAM 使用 macOS 屏幕顶部的原生菜单栏（不在窗口内部）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单</th><th>条目</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>File</td><td>Open DXF…（<kbd>⌘O</kbd>）· Export G-code…（<kbd>⌘S</kbd>）· Simulate G-code… · Run G-code on machine… · Quit FarisCAM（<kbd>⌘Q</kbd>）</td><td>所有与文件和任务有关的操作；「Run G-code on machine…」需要先在 Machine 标签页连接机器。</td></tr>
+          <tr><td>View</td><td>Fit view（<kbd>F</kbd>）· Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>切换语言后整个界面立即刷新（阿拉伯语自动切换为从右到左排版），并记住选择，下次启动继续使用。</td></tr>
+          <tr><td>Help</td><td>About FarisCAM</td><td>显示应用名称和版本号。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="quickstart">5. 五分钟完成第一个零件</h2>
+    <p>下面只用内置示例零件和示例 G 代码文件走一遍完整流程，不需要连接机器：</p>
+    <ol class="steps">
+      <li><strong>启动 FarisCAM</strong>：示例板已经载入，金色外轮廓、珊瑚色孔和薄荷绿刀路一目了然。首次启动时界面自动跟随 macOS 系统语言（不在支持的六种语言内则用英文）；随时可以在 <strong>View → Language</strong> 中切换。</li>
+      <li><strong>熟悉画布</strong>：滚轮缩放，按住鼠标左键拖动平移，按 <kbd>F</kbd>（或「Fit view」）适应窗口。右下角显示光标坐标。</li>
+      <li><strong>试试预设</strong>：在右侧 <strong>CAM</strong> 标签页把预设下拉框从「Carbon fibre 3 mm · ⌀3」换成「Aluminium 3 mm · ⌀3」——进给和每层下刀量随之改变，预览立即重算。再换回「Carbon fibre 3 mm · ⌀3」，或直接修改任意数值框观察效果。</li>
+      <li><strong>打开图纸（可选）</strong>：点击 <code>Open DXF…</code>（<kbd>⌘O</kbd>），选择仓库里的 <code>examples/quad_plate.dxf</code>——它和示例零件是同一个零件，只是来自真实的 DXF 文件。</li>
+      <li><strong>导出 G 代码</strong>：点击 <code>Export G-code…</code>（<kbd>⌘S</kbd>），保留默认文件名 <code>quad_plate.nc</code> 并保存。状态栏提示 "Saved …"，这个文件就是最终成品。</li>
+      <li><strong>仿真</strong>：点击 <code>Simulate G-code…</code>，选择刚保存的文件（或仓库自带的 <code>examples/quad_plate_cf3.nc</code>）。在底部 Simulation 面板以 25× 速度按 ▶，看刀具标记沿每一条刀路走完；下方应提示「✓ No issues」。</li>
+      <li><strong>上机（有机器才做）</strong>：用 USB 接上 GRBL / FluidNC 控制器，打开 <strong>Inspector → Machine</strong>，选择端口并点击 <strong>Connect</strong>，然后点 <strong>Run G-code on machine…</strong> 选择导出的 <code>.nc</code> 文件，见<a href="machine.html">GRBL / FluidNC 联机控制</a>。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">提示</span>记住按钮顺序：<strong>打开 DXF → 调参数 → 导出 G 代码 → 仿真 →（有机器）运行</strong>。本手册后面各章会逐步详细讲解每一步。
+    </div>
+
+    <h2 id="next">6. 下一步</h2>
+    <ul class="checks">
+      <li>还没安装，或者首次打开 macOS 弹出警告？见<a href="install.html">安装、启动与文件</a>。</li>
+      <li>想导入自己的图纸？见<a href="dxf.html">导入 DXF 与轮廓识别</a>。</li>
+      <li>想调整刀具、切深、速度和桥位？见<a href="toolpath.html">刀路参数与工艺预设</a>。</li>
+      <li>想在一张板上切多份零件？见<a href="nest.html">板材排版</a>。</li>
+      <li>准备写出 <code>.nc</code> 文件？见<a href="export.html">导出 G 代码</a>。</li>
+      <li>下刀前想检查程序？见<a href="simulate.html">仿真与检查</a>。</li>
+      <li>要连接真实机器？见<a href="machine.html">GRBL / FluidNC 联机控制</a>。</li>
+      <li>遇到问题？见<a href="faq.html">常见问题与排查</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="../index.html"><span class="lbl">← 返回</span><span class="ttl">文档首页</span></a>
+      <a class="next" href="install.html"><span class="lbl">下一章 →</span><span class="ttl">安装、启动与文件</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

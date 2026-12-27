@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DXF-Import &amp; Konturerkennung · FarisCAM-Benutzerhandbuch</title>
+<meta name="description" content="Benutzerhandbuch für die macOS-Desktop-App FarisCAM (2D-CAM): bebilderte Kapitel nach Funktionen, mit englischen Screenshots und Schritt-für-Schritt-Anleitungen.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Inhaltsverzeichnis wechseln">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Schnellstart</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/dxf.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/dxf.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/dxf.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="dxf.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/dxf.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/dxf.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Überblick &amp; Schnellstart</a>
+      <a href="install.html">Installation, Start &amp; Dateien</a>
+      <p class="group">Der Kern-Workflow</p>
+      <a class="active" href="dxf.html">DXF-Import &amp; Konturerkennung</a>
+      <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>
+      <a href="nest.html">Verschachtelung auf dem Blech</a>
+      <a href="export.html">G-Code exportieren</a>
+      <p class="group">Prüfen und fräsen</p>
+      <a href="simulate.html">Simulation &amp; Prüfung</a>
+      <a href="machine.html">GRBL-/FluidNC-Steuerung</a>
+      <p class="group">Einstellungen &amp; Nachschlagen</p>
+      <a href="appearance.html">Erscheinungsbild, Sprache &amp; Kürzel</a>
+      <a href="faq.html">Häufige Fragen &amp; Fehlerbehebung</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Startseite des Handbuchs</a> / DXF-Import &amp; Konturerkennung</p>
+    <h1>DXF-Import &amp; Konturerkennung</h1>
+    <p class="lead">Müll rein, Müll raus: Die Qualität des Werkzeugwegs hängt von einer sauberen, geschlossenen 2D-Zeichnung ab. Dieses Kapitel erklärt, was FarisCAM aus einer DXF liest, wie jede Schleife eingeordnet wird und was du nach dem Import sofort kontrollieren solltest.</p>
+
+
+    <h2 id="formats">1. Was importiert werden kann</h2>
+    <p>FarisCAM liest den <strong>Modellbereich (Model Space)</strong> der DXF und wandelt jede 2D-Kurve mit einer Toleranz von 0,05 mm in Polylinien um. Unterstützte Entitätstypen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Entität</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>LINE</td><td>Gerade Linie. Die Endpunkte müssen lückenlos aneinanderliegen, um eine geschlossene Schleife zu bilden.</td></tr>
+          <tr><td>LWPOLYLINE / POLYLINE</td><td>Am besten für Konturen geeignet; in CAD die Polylinie auf <em>geschlossen</em> stellen.</td></tr>
+          <tr><td>CIRCLE</td><td>Von Natur aus geschlossen – meist ein Montageloch.</td></tr>
+          <tr><td>ARC</td><td>Zählt nur dann als geschlossene Kontur, wenn er sich mit anderen Entitäten zu einer Schleife fügt.</td></tr>
+          <tr><td>ELLIPSE</td><td>Wird als geschlossene Polylinie angenähert.</td></tr>
+          <tr><td>SPLINE</td><td>Wird als Polylinie angenähert; soll er Außenkontur oder Bohrung sein, in CAD schließen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Die <strong>Einheit</strong> kommt aus dem DXF-Dateikopf (<code>$INSUNITS</code>) und wird in Millimeter umgerechnet: Zoll ×25,4, Fuß ×304,8, Millimeter ×1, Zentimeter ×10, Meter ×1000. Fehlt die Einheit (oder ist sie ungewöhnlich), wird die Zeichnung als Millimeter behandelt. Text, Bemaßungen, Schraffuren, 3D-Körper und andere Nicht-Pfad-Entitäten werden ignoriert.</p>
+    <div class="tip">
+      <span class="tag">Tipp</span>Vor dem Export aus CAD: alles in der XY-Ebene halten, die Geometrie in den Modellbereich legen (Blöcke / INSERT auflösen), jede Außenkontur und Bohrung schließen und als ASCII-DXF exportieren (R2010 oder neuer ist in Ordnung).
+    </div>
+
+    <h2 id="import">2. DXF öffnen</h2>
+    <p>Klicke in der Werkzeugleiste auf <strong>Open DXF…</strong> (oder <strong>File → Open DXF…</strong> bzw. <kbd>⌘O</kbd>) und wähle eine <code>.dxf</code>-Datei. Nach dem Laden zeigt die Statuszeile eine Zusammenfassung, z. B.:</p>
+    <pre><code>examples/quad_plate.dxf  ·  90.0 × 70.0 mm  ·  1 outer / 7 holes / 0 islands / 0 open  ·  cut 1358 mm</code></pre>
+    <figure class="shot">
+      <img src="../../images/dxf-loaded.png" alt="FarisCAM nach dem Laden von examples/quad_plate.dxf">
+      <figcaption><b>Abb. 3-1</b>　Importierte DXF: Die Statuszeile zeigt Dateiname, Bounding-Box-Maße, Anzahl jeder Konturart und gesamte Schnittlänge; der Werkzeugweg wird sofort mitangezeigt</figcaption>
+    </figure>
+    <p>Lässt sich die Datei nicht parsen, erscheint ein Warndialog mit Fehlermeldung; lässt sie sich öffnen, enthält aber keine brauchbaren Pfade, wird „keine Geometrie“ gemeldet. Jederzeit kannst du mit <strong>Demo part</strong> zum integrierten Beispiel zurück.</p>
+
+    <h2 id="classification">3. Wie Konturen eingeordnet werden</h2>
+    <p>Jede geschlossene Schleife wird per Enthaltensein mit den anderen Schleifen verglichen: Was in keiner Schleife liegt, ist <strong>outer</strong> (Außenkontur); was innerhalb der Außenkontur liegt, ist <strong>hole</strong> (Bohrung); was innerhalb einer Bohrung liegt, ist <strong>island</strong> (Insel, also stehenbleibendes Material). Nicht geschlossene Linien, Bögen oder Polylinien sind <strong>open</strong> (offene Linie). Die Zeichenfläche unterscheidet sie farbig:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Typ</th><th>Farbe</th><th>Bedeutung</th><th>Bearbeitung</th></tr></thead>
+        <tbody>
+          <tr><td>outer</td><td>Gold</td><td>Äußerste geschlossene Grenze des Teils</td><td>Werkzeug nach außen versetzt; zuletzt bearbeitet, mit Haltestegen (Tabs) in der letzten Lage</td></tr>
+          <tr><td>hole</td><td>Korall</td><td>Geschlossene Schleife innerhalb der Außenkontur</td><td>Werkzeug nach innen versetzt; zuerst bearbeitet, damit das Teil gestützt bleibt</td></tr>
+          <tr><td>island</td><td>Grün</td><td>Geschlossene Schleife in einer Bohrung (Material, das erhalten bleibt)</td><td>Werkzeug nach außen versetzt; nach den Bohrungen und vor der Außenkontur</td></tr>
+          <tr><td>open</td><td>Bernstein</td><td>Nicht geschlossene Linie, Bogen oder Polylinie</td><td>Nicht als Tasche ausgeräumt, sondern als einzelner Schnitt entlang der Linie; wenn eine Bohrung gemeint ist, die Zeichnung prüfen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Die minzgrünen Linien über den Konturen sind der Werkzeugmittelpunktweg (Ergebnis des Versatzes um den Werkzeugradius); die grau gestrichelten Linien sind Eilgang-Fahrten auf Sicherheits-Z zwischen den Features.</p>
+
+    <h2 id="check">4. Was nach dem Import zu prüfen ist</h2>
+    <ul class="checks">
+      <li><strong>Maße:</strong> Vergleiche <code>W × H</code> in der Statuszeile mit den echten Maßen deiner Zeichnung. Ein Faktor 25,4 (oder 1/25,4) bedeutet falsche Einheit – in CAD korrigieren und neu exportieren.</li>
+      <li><strong>Anzahl:</strong> Die Demo-Platte zeigt <code>1 outer / 7 holes / 0 islands / 0 open</code>. Steht bei einem eigentlich durchweg geschlossenen Teil etwas anderes als 0 bei <code>open</code>, ist eine Schleife unterbrochen.</li>
+      <li><strong>Bohrungen:</strong> Jede gezeichnete Bohrung sollte korall erscheinen. Bohrungen kleiner als der Werkzeugdurchmesser werden automatisch übersprungen; dahinter folgt eine Warnung (z. B. <code>⚠ hole loop skipped: too small for ⌀6 mm tool</code>).</li>
+      <li><strong>Werkzeugweg:</strong> Der grüne Pfad sollte gleichmäßig versetzt an jeder Kontur anliegen. Mit <strong>Show toolpath preview</strong> im CAM-Register ein- und ausblenden; Mausrad zoomt, Ziehen verschiebt, <kbd>F</kbd> passt ein.</li>
+    </ul>
+
+    <h2 id="troubleshooting">5. Häufige Importprobleme</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr></thead>
+        <tbody>
+          <tr><td>Teil um Faktor 25,4 zu groß/klein</td><td>DXF in Zoll oder Einheit falsch gesetzt</td><td>In CAD die richtige Einheit setzen und neu exportieren; oder Geometrie ×25,4 bzw. ÷25,4 skalieren.</td></tr>
+          <tr><td>Zeichenfläche leer / „keine Geometrie“</td><td>Objekte im Papierbereich, in Blöcken oder keine 2D-Pfade</td><td>Geometrie in den Modellbereich holen, Blöcke (INSERT) und 3D-Objekte in 2D-Kurven auflösen, neu exportieren.</td></tr>
+          <tr><td>Anzahl erscheint unter <code>open</code> statt als Bohrungen</td><td>Lücken zwischen Polylinien- oder Bogenenden</td><td>In CAD die Schleife schließen (Endpunkte fangen oder JOIN / CLOSE), neu exportieren.</td></tr>
+          <tr><td>Warnung „loop skipped: too small for ⌀… mm tool“</td><td>Bohrung kleiner als das Werkzeug</td><td>Im CAM-Register ein Werkzeug mit kleinerem Durchmesser wählen oder die Bohrung ignorieren / entfernen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">6. Nächste Schritte</h2>
+    <ul class="checks">
+      <li>Werkzeug, Tiefe, Vorschub und Stege einstellen: siehe <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>.</li>
+      <li>Mehrere Kopien auf ein Blech legen: siehe <a href="nest.html">Verschachtelung</a>.</li>
+      <li>Programm speichern: siehe <a href="export.html">G-Code exportieren</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="install.html"><span class="lbl">← Zurück</span><span class="ttl">Installation, Start &amp; Dateien</span></a>
+      <a class="next" href="toolpath.html"><span class="lbl">Weiter →</span><span class="ttl">Werkzeugwege &amp; Voreinstellungen</span></a>
+    </nav>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.1.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

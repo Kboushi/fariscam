@@ -8,6 +8,8 @@ FarisCAM تطبيق CAM مكتبي ثنائي الأبعاد لنظام macOS م
 
 ![النافذة الرئيسية لـ FarisCAM](docs/screenshot.png)
 
+**دليل الاستخدام:** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) شرح خطوة بخطوة مع لقطات شاشة، متوفر بست لغات.
+
 ## الميزات
 
 - **استيراد DXF وتحليل الخطوط:** يتم تحويل عناصر LINE وCIRCLE وARC وSPLINE وLWPOLYLINE إلى خطوط متعددة (مع تحويل الوحدات تلقائيًا إلى ملليمترات) وتصنيفها إلى خطوط خارجية وفتحات وجزر وخطوط مفتوحة. تتضمن البرنامج قطعة تجريبية للوحة رباعية الأذرع بقياس 90 × 70 مم.
@@ -75,7 +77,9 @@ src/fariscam/i18n.py       ترجمات بست لغات
 src/fariscam/assets/       أيقونة التطبيق
 packaging/                 سكربتات بناء DMG وتعليمات التثبيت
 examples/                  نماذج DXF وG-code
+docs/                      موقع دليل الاستخدام (GitHub Pages؛ الصفحة الرئيسية الإنجليزية في docs/index.html)
 docs/requirements.md       وثيقة المتطلبات المرحلية (بالصينية)
+tools/docs_site/           مولّد موقع دليل الاستخدام
 ```
 
 ## الخصوصية

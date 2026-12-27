@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外观、语言与快捷键 · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/appearance.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="appearance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/appearance.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/appearance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/appearance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/appearance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a class="active" href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 外观、语言与快捷键</p>
+    <h1>外观、语言与快捷键</h1>
+    <p class="lead">FarisCAM 希望用起来就像原生的 Mac 应用。本章介绍浅色与深色外观、六种界面语言，以及能让加工更高效的键盘和鼠标快捷键。</p>
+
+
+    <h2 id="theme">1. 浅色与深色外观</h2>
+    <p>FarisCAM 自动跟随 macOS 外观：在系统设置 → 外观中切换浅色 / 深色，应用会立即更新——浅色模式为奶油色底、酒红点缀和金色细节；深色模式为深炭底配同一套精致配色。绘图画布在两种主题下都保持深色，让轮廓和刀路始终保持良好对比度。</p>
+    <figure class="shot">
+      <img src="../../images/dark-theme.png" alt="深色外观下的 FarisCAM">
+      <figcaption><b>图 9-1</b>　深色外观：同样的示例零件和刀路，换成深色调色板</figcaption>
+    </figure>
+
+    <h2 id="language">2. 六种界面语言</h2>
+    <p>FarisCAM 提供六种界面语言：<strong>简体中文、English、العربية、Deutsch、Français、Español</strong>。阿拉伯语会把整个布局切换为从右到左。</p>
+    <ul class="checks">
+      <li><strong>默认：</strong>启动时跟随 macOS 系统语言；如果系统语言不在支持的六种语言内，则使用<strong>英语</strong>。不会在首次启动时弹出选择窗口。</li>
+      <li><strong>随时切换：</strong>选择 <strong>View → Language → 简体中文</strong>（或 English / العربية / Deutsch / Français / Español）。整个界面——工具栏、菜单、面板、对话框、状态提示和仿真检查结果——立即刷新。</li>
+      <li><strong>记住选择：</strong>手动选择的语言保存到偏好设置（<code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code> 的 <code>ui/language</code> 键），下次启动优先使用它而不是系统语言。</li>
+      <li><strong>恢复跟随系统：</strong>如果想让 FarisCAM 重新跟随 macOS 语言，在终端删除 <code>ui/language</code> 偏好设置（例如 <code>defaults delete com.fariscam.FarisCAM ui/language</code>）并重启应用。</li>
+    </ul>
+    <p>本指南的截图均使用英文界面；其他语言的布局和控件完全相同，只是文字经过翻译。</p>
+
+    <h2 id="shortcuts">3. 键盘与鼠标快捷键</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>快捷键</th><th>动作</th><th>位置</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>⌘O</kbd></td><td>Open DXF… — 载入图纸</td><td>File 菜单 / 工具栏</td></tr>
+          <tr><td><kbd>⌘S</kbd></td><td>Export G-code… — 把当前刀路保存为 <code>.nc</code></td><td>File 菜单 / 工具栏 / CAM 标签页</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Fit view — 把零件或载入的程序适配到画布</td><td>View 菜单 / 工具栏</td></tr>
+          <tr><td><kbd>⌘Q</kbd></td><td>退出 FarisCAM</td><td>File 菜单</td></tr>
+          <tr><td>鼠标滚轮</td><td>放大 / 缩小画布</td><td>画布</td></tr>
+          <tr><td>按住左键拖动</td><td>平移画布</td><td>画布</td></tr>
+          <tr><td>鼠标悬停</td><td>右下角实时显示光标坐标（毫米）</td><td>画布 → 状态栏</td></tr>
+          <tr><td>点击截图</td><td>在灯箱中放大（再点一次或按 <kbd>Esc</kbd> 关闭）</td><td>本指南</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="about">4. 关于与隐私</h2>
+    <p><strong>Help → About FarisCAM</strong> 显示应用名称和版本号（<code>0.1.0</code>）。FarisCAM 完全在本地运行：只有点击 Connect 时才打开串口，不会向任何地方上传数据。界面偏好位于 <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>；自定义预设位于 <code>~/Library/Application Support/FarisCAM/presets.json</code>。DXF 图纸和导出的 G 代码只会保存在你选择的保存位置。</p>
+
+    <h2 id="next">5. 下一步</h2>
+    <ul class="checks">
+      <li>查找问题：见<a href="faq.html">常见问题与排查</a>。</li>
+      <li>回到总览：见<a href="overview.html">界面总览与快速开始</a>。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="machine.html"><span class="lbl">← 返回</span><span class="ttl">GRBL / FluidNC 联机控制</span></a>
+      <a class="next" href="faq.html"><span class="lbl">下一章 →</span><span class="ttl">常见问题与排查</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

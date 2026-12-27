@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkzeugwege &amp; Voreinstellungen · FarisCAM-Benutzerhandbuch</title>
+<meta name="description" content="Benutzerhandbuch für die macOS-Desktop-App FarisCAM (2D-CAM): bebilderte Kapitel nach Funktionen, mit englischen Screenshots und Schritt-für-Schritt-Anleitungen.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Inhaltsverzeichnis wechseln">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Schnellstart</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/toolpath.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/toolpath.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/toolpath.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="toolpath.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/toolpath.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/toolpath.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Überblick &amp; Schnellstart</a>
+      <a href="install.html">Installation, Start &amp; Dateien</a>
+      <p class="group">Der Kern-Workflow</p>
+      <a href="dxf.html">DXF-Import &amp; Konturerkennung</a>
+      <a class="active" href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>
+      <a href="nest.html">Verschachtelung auf dem Blech</a>
+      <a href="export.html">G-Code exportieren</a>
+      <p class="group">Prüfen und fräsen</p>
+      <a href="simulate.html">Simulation &amp; Prüfung</a>
+      <a href="machine.html">GRBL-/FluidNC-Steuerung</a>
+      <p class="group">Einstellungen &amp; Nachschlagen</p>
+      <a href="appearance.html">Erscheinungsbild, Sprache &amp; Kürzel</a>
+      <a href="faq.html">Häufige Fragen &amp; Fehlerbehebung</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Startseite des Handbuchs</a> / Werkzeugwege &amp; Voreinstellungen</p>
+    <h1>Werkzeugwege &amp; Voreinstellungen</h1>
+    <p class="lead">Das Register CAM im Inspektor ist das Herz von FarisCAM: Es verwandelt Konturen in eine Bearbeitungsstrategie. Dieses Kapitel erklärt jeden Parameter, die integrierten Voreinstellungen und eigene Einträge sowie die grüne Werkzeugweg-Vorschau.</p>
+
+
+    <h2 id="params">1. Der CAM-Bereich</h2>
+    <p>Wähle im Inspektor rechts das Register <strong>CAM</strong>. Von oben nach unten: Voreinstellungszeile, Parameterformular, Vorschau-Kontrollkästchen und die Schaltfläche <strong>Export G-code…</strong>. Jede Zahlenänderung berechnet den Werkzeugweg sofort neu – die Zeichenfläche zeigt immer das Ergebnis der aktuellen Einstellungen.</p>
+    <figure class="shot">
+      <img src="../../images/cam-preset.png" alt="FarisCAM-Register CAM mit gewählter Voreinstellung Carbon fibre 2 mm">
+      <figcaption><b>Abb. 4-1</b>　CAM-Register nach Auswahl einer anderen Voreinstellung: Die Voreinstellung füllt alle Felder, die Vorschau wird sofort aktualisiert</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feld (englische Oberfläche)</th><th>Bereich / Standard</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td>Tool ⌀ (mm)</td><td>0.5 – 12.0, Standard 3.00</td><td>Durchmesser des eingesetzten Fräsers. Der Werkzeugmittelpunktweg wird um den halben Wert versetzt: nach außen bei Außenkontur und Inseln, nach innen bei Bohrungen.</td></tr>
+          <tr><td>Cut depth (mm)</td><td>0.5 – 50.0, Standard 3.00</td><td>Gesamtschnitttiefe ab Z0 (Blechoberseite). Für Durchschnitt gleich der Blechdicke setzen. Der Simulator prüft damit, ob unter die Blechunterseite geschnitten wird.</td></tr>
+          <tr><td>Step-down (mm)</td><td>0.1 – 20.0, Standard 1.00</td><td>Maximale Zustellung pro Lage. Bei Tiefe 3 mm und Zustellung 1 mm fährt der Fräser drei Lagen: −1, −2, −3 mm.</td></tr>
+          <tr><td>Feed (mm/min)</td><td>50 – 5000, Standard 800</td><td>Vorschub beim horizontalen Schneiden entlang der Kontur (G1 mit F).</td></tr>
+          <tr><td>Plunge (mm/min)</td><td>20 – 2000, Standard 300</td><td>Eintauchgeschwindigkeit senkrecht ins Material.</td></tr>
+          <tr><td>Spindle (rpm)</td><td>1000 – 30000, Standard 12000</td><td>Spindeldrehzahl, geschrieben als <code>M3 S…</code>. Im zulässigen Bereich von Maschine und Fräser bleiben.</td></tr>
+          <tr><td>Safe Z (mm)</td><td>1.0 – 50.0, Standard 5.0</td><td>Höhe, auf die bei Eilgängen (G0) zwischen Features angehoben wird. Muss über Material und allen Spannmitteln liegen.</td></tr>
+          <tr><td>Tabs</td><td>0 – 12, Standard 4</td><td>Anzahl gleichmäßig verteilter Haltestege (Tabs) an der Außenkontur, die einen Rest Material stehen lassen, damit das Teil nicht wegspringt. 0 = keine Stege.</td></tr>
+          <tr><td>Tab width (mm)</td><td>1.0 – 30.0, Standard 6.0</td><td>Breite jedes Stegs entlang der Kontur.</td></tr>
+          <tr><td>Tab thickness (mm)</td><td>0.0 – 5.0, Standard 0.80</td><td>Materialstärke, die in der letzten Lage unter jedem Steg stehen bleibt; muss kleiner als Cut depth sein; 0 erzeugt keine Stege. Stege nach dem Schnitt von Hand oder mit Entgrater entfernen.</td></tr>
+          <tr><td>Show toolpath preview</td><td>standardmäßig aktiv</td><td>Schaltet die minzgrüne Werkzeugweg-Überlagerung auf der Zeichenfläche ein/aus, ohne Parameter zu ändern.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">2. Integrierte Prozess-Voreinstellungen</h2>
+    <p>Die Auswahlliste oben im CAM-Register enthält vier erprobte Ausgangspunkte; Auswahl füllt sofort alle Parameter:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name der Voreinstellung</th><th>Werkzeug ⌀</th><th>Tiefe</th><th>Zustellung</th><th>Vorschub</th><th>Eintauchen</th><th>Spindel</th><th>Stege (Anzahl × Breite × Dicke)</th></tr></thead>
+        <tbody>
+          <tr><td>Carbon fibre 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>1.0 mm</td><td>800</td><td>300</td><td>12000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Carbon fibre 2 mm · ⌀2</td><td>2 mm</td><td>2 mm</td><td>0.7 mm</td><td>500</td><td>200</td><td>14000</td><td>4 × 5.0 × 0.6 mm</td></tr>
+          <tr><td>Aluminium 3 mm · ⌀3</td><td>3 mm</td><td>3 mm</td><td>0.5 mm</td><td>400</td><td>120</td><td>14000</td><td>4 × 6.0 × 0.8 mm</td></tr>
+          <tr><td>Acrylic 5 mm · ⌀3</td><td>3 mm</td><td>5 mm</td><td>1.5 mm</td><td>600</td><td>200</td><td>12000</td><td>4 × 8.0 × 1.0 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Achtung</span>Diese Werte sind nur Ausgangspunkte für gängige Desktop-Fräsen und kleine Fräser. Maschine, Spindel und Blech unterscheiden sich: erst mit vorsichtigem Vorschub starten, einen Probelauf in der Luft machen, den echten Schnitt beobachten und dann schrittweise schneller werden.
+    </div>
+
+    <h2 id="custom">3. Eigene Voreinstellungen speichern</h2>
+    <ol class="steps">
+      <li>Parameter anpassen (oder von einer integrierten Voreinstellung starten), bis der Werkzeugweg zu Material und Fräser passt.</li>
+      <li>Auf <strong>Save…</strong> neben der Auswahlliste klicken, im Dialog „Save preset“ einen Namen eingeben und bestätigen.</li>
+      <li>Die neue Voreinstellung erscheint in der Liste und wird in <code>~/Library/Application Support/FarisCAM/presets.json</code> gespeichert; sie steht beim nächsten Start wieder zur Verfügung.</li>
+      <li>Eigene Voreinstellung löschen: auswählen und auf das kleine <strong>✕</strong> daneben klicken. Integrierte Voreinstellungen lassen sich nicht löschen; ein neuer Name darf nicht mit einer integrierten Voreinstellung übereinstimmen (es erscheint eine Aufforderung, einen anderen Namen zu wählen).</li>
+    </ol>
+
+    <h2 id="calculation">4. Wie der Werkzeugweg berechnet wird</h2>
+    <ul class="checks">
+      <li><strong>Radiuskompensation:</strong> Jede geschlossene Kontur wird geometrisch um den Werkzeugradius versetzt – Außenkontur und Inseln nach außen, Bohrungen nach innen –, damit die gefräste Teilgröße der Zeichnung entspricht.</li>
+      <li><strong>Gleichlauffräsen:</strong> Außenkontur und Inseln gegen den Uhrzeigersinn, Bohrungen im Uhrzeigersinn; mit einem üblichen rechts schneidenden Fräser ist das Gleichlauffräsen (Climb Milling).</li>
+      <li><strong>Tiefenzustellung:</strong> schrittweise um −step-down nach unten bis <code>−cut_depth</code> (die letzte Lage fährt genau auf Ziel tiefe). Nach jeder Kontur wird auf Safe Z angehoben.</li>
+      <li><strong>Stege:</strong> In der letzten Lage der Außenkontur wird an Tabs Stellen über die Breite Tab width auf <code>−(cut_depth − tab_thickness)</code> angehoben und nach dem Steg wieder auf volle Tiefe abgesenkt.</li>
+      <li><strong>Reihenfolge:</strong> nach Priorität Bohrungen → Inseln → offene Linien → Außenkontur; innerhalb jeder Gruppe wird gierig das nächste Feature gewählt und an dessen nächstgelegenem Punkt begonnen, um Leerfahrten zu verringern.</li>
+      <li><strong>Kleine Features:</strong> Bohrungen, die kleiner als das Werkzeug sind, lassen sich nicht bearbeiten und werden mit Hinweis in Statuszeile und CAM-Warnung übersprungen.</li>
+    </ul>
+
+    <h2 id="next">5. Nächste Schritte</h2>
+    <ul class="checks">
+      <li>Mehrere Kopien auf ein Blech legen: siehe <a href="nest.html">Verschachtelung</a>.</li>
+      <li>Werkzeugweg in eine <code>.nc</code>-Datei schreiben: siehe <a href="export.html">G-Code exportieren</a>.</li>
+      <li>Programm abspielen und prüfen: siehe <a href="simulate.html">Simulation &amp; Prüfung</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="dxf.html"><span class="lbl">← Zurück</span><span class="ttl">DXF-Import &amp; Konturerkennung</span></a>
+      <a class="next" href="nest.html"><span class="lbl">Weiter →</span><span class="ttl">Verschachtelung auf dem Blech</span></a>
+    </nav>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.1.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

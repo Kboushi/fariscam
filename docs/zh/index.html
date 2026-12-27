@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="guide/overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../index.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="index.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/index.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/index.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="guide/overview.html">界面总览与快速开始</a>
+      <a href="guide/install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="guide/dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="guide/toolpath.html">刀路参数与工艺预设</a>
+      <a href="guide/nest.html">板材排版</a>
+      <a href="guide/export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="guide/simulate.html">仿真与检查</a>
+      <a href="guide/machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">设置与参考</p>
+      <a href="guide/appearance.html">外观、语言与快捷键</a>
+      <a href="guide/faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <section class="hero">
+      <p class="eyebrow">FARISCAM v0.1.0 · 操作文档</p>
+      <h1>FarisCAM 操作文档</h1>
+      <p>FarisCAM 是一款 macOS 桌面 2D CAM 应用，用于 CNC 板材切割。本手册分为 10 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。</p>
+      <div class="hero-tags">
+        <span>DXF 导入与轮廓识别</span>
+        <span>刀路与工艺预设</span>
+        <span>板材排版</span>
+        <span>兼容 GRBL 的 G 代码导出</span>
+        <span>仿真与程序检查</span>
+        <span>GRBL / FluidNC 联机控制</span>
+        <span>六种界面语言</span>
+      </div>
+    </section>
+
+    <figure class="shot hero-figure">
+      <img src="../images/interface-overview.png" alt="FarisCAM 主界面总览，带 7 处编号标注">
+      <figcaption><b>主界面总览</b>：图中 7 个编号依次对应工具栏、画布、检查器标签页、预设与参数面板、刀路预览开关与导出按钮、仿真面板和状态栏（详见「界面总览与快速开始」）。</figcaption>
+    </figure>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span><b>关于截图与名称</b>：本指南以中文编写，所有截图使用 FarisCAM 的<b>英文界面</b>（View → Language → English）。正文中的界面名称按应用里的英文原样书写，例如 "Open DXF…"，方便你对照截图操作。点击任意截图可以放大查看。</span>
+    </div>
+
+    <h2>从这里开始</h2>
+    <ol class="steps">
+      <li><strong>打开图纸或使用示例零件</strong>：FarisCAM 启动后会自动载入内置的 90 × 70 mm 四轴机架板并立即生成刀路。点击「Open DXF…」（<kbd>⌘O</kbd>）载入你自己的图纸，或用「Demo part」回到示例零件。</li>
+      <li><strong>选择工艺预设</strong>：在右侧检查器的 <strong>CAM</strong> 标签页里选择内置预设（例如「Carbon fibre 3 mm · ⌀3」），或手动调整刀具直径、切深、分层下刀、进给和桥位。刀路预览会随修改实时刷新。</li>
+      <li><strong>导出 G 代码</strong>：点击「Export G-code…」（<kbd>⌘S</kbd>）保存为 <code>.nc</code> 文件。这个文件就是机器实际读取的程序。</li>
+      <li><strong>仿真并检查</strong>：点击「Simulate G-code…」打开刚导出的文件，按播放键回放，并查看自动检查结果。上真机前先解决所有 ✖ 错误。</li>
+      <li><strong>可选：排版与上机加工</strong>：「Nest…」可以把零件复制排满一张板；<strong>Machine</strong> 标签页通过 USB 连接 GRBL / FluidNC 控制器并发送任务。</li>
+    </ol>
+
+    <h2>按功能浏览</h2>
+
+    <p class="group-title">开始</p>
+    <div class="card-grid">
+      <a class="card" href="guide/overview.html">
+        <h3><span class="num">01</span>界面总览与快速开始</h3>
+        <p>认识主窗口的 7 个主要区域、工具栏和三个菜单，并用五分钟完成第一份 G 代码文件。</p>
+      </a>
+      <a class="card" href="guide/install.html">
+        <h3><span class="num">02</span>安装、启动与文件</h3>
+        <p>从 DMG 安装、处理 macOS Gatekeeper 警告、从源码运行，以及设置、预设和示例文件分别存放在哪里。</p>
+      </a>
+    </div>
+    <p class="group-title">核心流程</p>
+    <div class="card-grid">
+      <a class="card" href="guide/dxf.html">
+        <h3><span class="num">03</span>导入 DXF 与轮廓识别</h3>
+        <p>支持哪些 DXF 实体和单位、如何打开图纸、轮廓如何分为外轮廓 / 孔 / 岛 / 开放线，以及导入后要检查什么。</p>
+      </a>
+      <a class="card" href="guide/toolpath.html">
+        <h3><span class="num">04</span>刀路参数与工艺预设</h3>
+        <p>CAM 面板每个字段的含义、四套内置预设、如何保存自己的预设，以及刀路是如何计算的（偏置、分层、桥位、顺序）。</p>
+      </a>
+      <a class="card" href="guide/nest.html">
+        <h3><span class="num">05</span>板材排版</h3>
+        <p>用 Nest 对话框把多份零件排到一张板上，支持边距、间距和 90° 旋转，并读懂利用率结果。</p>
+      </a>
+      <a class="card" href="guide/export.html">
+        <h3><span class="num">06</span>导出 G 代码</h3>
+        <p>把当前零件或排版结果导出为 GRBL 兼容的 .nc 文件，了解文件里有什么，以及下刀前必须做哪些检查。</p>
+      </a>
+    </div>
+    <p class="group-title">检查与加工</p>
+    <div class="card-grid">
+      <a class="card" href="guide/simulate.html">
+        <h3><span class="num">07</span>仿真与检查</h3>
+        <p>载入 .nc 文件，用仿真面板回放，并读懂针对软限位、快速碰撞、深度和空切的自动检查。</p>
+      </a>
+      <a class="card" href="guide/machine.html">
+        <h3><span class="num">08</span>GRBL / FluidNC 联机控制</h3>
+        <p>通过 USB 串口连接 GRBL / FluidNC 控制器，实时显示状态和进度地发送任务，并使用暂停、回零、清零、急停和解锁。</p>
+      </a>
+    </div>
+    <p class="group-title">设置与参考</p>
+    <div class="card-grid">
+      <a class="card" href="guide/appearance.html">
+        <h3><span class="num">09</span>外观、语言与快捷键</h3>
+        <p>跟随 macOS 的浅色 / 深色外观、六种界面语言（阿拉伯语从右到左）、全部键盘鼠标快捷键以及关于窗口。</p>
+      </a>
+      <a class="card" href="guide/faq.html">
+        <h3><span class="num">10</span>常见问题与排查</h3>
+        <p>一页看完完整流程、下刀前检查清单，以及 DXF、刀路、仿真、联机和语言最常见问题的解决办法。</p>
+      </a>
+      <a class="card" href="guide/overview.html#menus">
+        <h3><span class="num">附录</span>菜单栏一览</h3>
+        <p>File / View / Help 三个菜单的全部条目，以及工具栏按钮和快捷键。</p>
+      </a>
+    </div>
+
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrôle GRBL / FluidNC · Manuel de FarisCAM</title>
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Changer le sommaire">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manuel d&#x27;utilisation</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/machine.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/machine.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/machine.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/machine.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="machine.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/machine.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Pour commencer</p>
+      <a href="overview.html">Vue d&#x27;ensemble et démarrage rapide</a>
+      <a href="install.html">Installation, lancement et fichiers</a>
+      <p class="group">Le cœur du flux de travail</p>
+      <a href="dxf.html">Import DXF et analyse des contours</a>
+      <a href="toolpath.html">Trajectoires et préréglages</a>
+      <a href="nest.html">Imbrication sur tôle</a>
+      <a href="export.html">Exporter le G-code</a>
+      <p class="group">Vérifier et usiner</p>
+      <a href="simulate.html">Simulation et vérification</a>
+      <a class="active" href="machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">Réglages et référence</p>
+      <a href="appearance.html">Apparence, langue et raccourcis</a>
+      <a href="faq.html">FAQ et dépannage</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Accueil du manuel</a> / Contrôle GRBL / FluidNC</p>
+    <h1>Contrôle GRBL / FluidNC</h1>
+    <p class="lead">Avec une fraiseuse GRBL ou FluidNC, l'onglet Machine permet de lancer un travail directement depuis FarisCAM, sans logiciel d'envoi supplémentaire. Ce chapitre présente la connexion, l'envoi, chaque bouton et les règles de sécurité à respecter sur une vraie machine.</p>
+
+
+    <div class="warn">
+      <span class="tag">Sécurité d'abord</span>Une fraiseuse CNC n'est pas un jouet : une origine erronée, un serrage desserré ou une longueur d'outil fausse peuvent casser la fraise, abîmer la pièce ou la machine. Simulez d'abord, faites un passage à vide, puis coupez la matière ; gardez l'arrêt d'urgence physique à portée de main et ne laissez jamais un travail sans surveillance. Le bouton E-STOP du logiciel envoie une réinitialisation logicielle et ne remplace pas l'arrêt d'urgence matériel.
+    </div>
+
+    <h2 id="connect">1. Connecter le contrôleur</h2>
+    <ol class="steps">
+      <li>Branchez la carte contrôleur (GRBL 1.1 ou FluidNC) au Mac avec un câble USB de données, puis allumez la machine.</li>
+      <li>Ouvrez l'inspecteur à droite et cliquez sur l'onglet <strong>Machine</strong>.</li>
+      <li>Choisissez le contrôleur dans la <strong>liste des ports</strong> (par ex. <code>/dev/cu.usbserial-…</code>). Si la liste est vide, elle affiche « (no serial ports found) » : vérifiez le câble puis cliquez sur <strong>⟳</strong> pour rafraîchir, fermez les autres logiciels série (Arduino IDE, Candle…), ou essayez un autre câble de données / un port USB direct.</li>
+      <li>Choisissez le <strong>débit (baud)</strong> : 115200 est le défaut de GRBL et convient à la plupart des cartes ; FluidNC utilise généralement 115200 aussi. Autres choix : 250000, 230400, 57600.</li>
+      <li>Cliquez sur <strong>Connect</strong>. Le bouton devient « Disconnect » et les lectures s'actualisent : <strong>State</strong> (Idle / Run / Hold / Alarm…), <strong>Position</strong> (X, Y, Z) et <strong>Feed / S</strong> (avance et broche en direct).</li>
+    </ol>
+    <figure class="shot">
+      <img src="../../images/machine-panel.png" alt="Onglet Machine de l'inspecteur FarisCAM">
+      <figcaption><b>Fig. 8-1</b>　Onglet Machine : choix du port et rafraîchissement, débit et Connect, lectures en direct, progression du travail, puis boutons lancer / origine / remises à zéro / arrêt d'urgence</figcaption>
+    </figure>
+    <p>Avant la connexion, tous les boutons de commande sauf Connect sont grisés. Pendant l'envoi d'un travail, seuls Pause, Resume et E-STOP sont disponibles.</p>
+
+    <h2 id="run">2. Envoyer un programme</h2>
+    <ol class="steps">
+      <li>Connectez d'abord le contrôleur (voir ci-dessus).</li>
+      <li>Cliquez sur <strong>Run G-code on machine…</strong> (ou <strong>File → Run G-code on machine…</strong>) et choisissez le fichier <code>.nc</code> exporté et vérifié dans le simulateur.</li>
+      <li>Le travail est envoyé ligne par ligne avec le contrôle de flux par comptage de caractères de GRBL, sans saturer le tampon du contrôleur. La barre avance, l'étiquette affiche par ex. <code>Sending… 240 / 1658 lines</code>.</li>
+      <li>Une fois la dernière ligne acquittée, l'étiquette affiche <code>Done ✓ (N lines)</code> ; si le contrôleur signale une erreur, elle affiche <code>Error ✖ — press E-STOP, then Unlock $X</code>.</li>
+    </ol>
+    <p>Si un travail s'arrête sur une alarme : cliquez sur <strong>E-STOP</strong> (réinitialisation logicielle), éliminez la cause, puis cliquez sur <strong>Unlock $X</strong> pour lever l'alarme avant de relancer.</p>
+
+    <h2 id="controls">3. Les boutons de commande</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bouton (interface anglaise)</th><th>G-code / action</th><th>Disponible quand…</th></tr></thead>
+        <tbody>
+          <tr><td>Connect / Disconnect</td><td>Ouvre / ferme le port série, démarre / arrête l'interrogation d'état.</td><td>toujours (port choisi).</td></tr>
+          <tr><td>Run G-code on machine…</td><td>Choisir un fichier <code>.nc</code> / <code>.gcode</code> et l'envoyer au contrôleur.</td><td>connecté et aucun travail en cours.</td></tr>
+          <tr><td>Pause</td><td>Maintien d'avance (<code>!</code>) — arrête le mouvement en conservant la position.</td><td>connecté (pendant un travail).</td></tr>
+          <tr><td>Resume</td><td>Départ cycle (<code>~</code>) — reprend après une pause.</td><td>connecté (pendant un travail).</td></tr>
+          <tr><td>$H Home</td><td>Prise d'origine, recherche des fins de course.</td><td>connecté et aucun travail en cours.</td></tr>
+          <tr><td>Zero XY</td><td><code>G10 L20 P1 X0 Y0</code> — définit la position X/Y courante comme origine pièce.</td><td>connecté et aucun travail en cours.</td></tr>
+          <tr><td>Zero Z</td><td><code>G10 L20 P1 Z0</code> — définit la position Z courante comme origine pièce (face supérieure de la tôle).</td><td>connecté et aucun travail en cours.</td></tr>
+          <tr><td>E-STOP</td><td>Réinitialisation logicielle (Ctrl-X) — arrête immédiatement le mouvement, GRBL passe en état réinitialisé.</td><td>connecté.</td></tr>
+          <tr><td>Unlock $X</td><td>Lève le verrouillage d'alarme GRBL après avoir vérifié que la machine est sûre.</td><td>connecté et aucun travail en cours.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="flow">4. Liste de contrôle pour le premier usinage</h2>
+    <ol class="steps">
+      <li>Simuler le fichier <code>.nc</code> dans FarisCAM et vérifier l'absence d'erreurs ✖.</li>
+      <li>Serrer fermement la tôle, monter la bonne fraise et vérifier son serrage.</li>
+      <li>Allumer la machine, se connecter dans l'onglet Machine et exécuter <strong>$H Home</strong> (machines avec fins de course ; sinon déplacer manuellement en position sûre).</li>
+      <li>Aller à l'origine pièce voulue et cliquer sur <strong>Zero XY</strong> ; faire toucher légèrement la face supérieure de la tôle avec la pointe et cliquer sur <strong>Zero Z</strong>.</li>
+      <li>Faire un <strong>passage à vide</strong> (outil surélevé ou sans matière) : lancer avec <strong>Run G-code on machine…</strong>, main près du E-STOP, et vérifier que l'outil suit les contours et revient à Safe Z.</li>
+      <li>Lancer la coupe réelle, surveiller les premières passes et l'aspiration ; au moindre son ou phénomène anormal, cliquer sur <strong>Pause</strong>.</li>
+      <li>À la fin, broche à l'arrêt (M5), outil relevé ; retirer la pièce et éliminer les languettes.</li>
+    </ol>
+
+    <h2 id="safety">5. Sécurité et limites</h2>
+    <ul class="checks">
+      <li>E-STOP est une <strong>réinitialisation logicielle</strong> ; seul l'arrêt d'urgence physique coupant l'alimentation des moteurs arrête réellement la machine.</li>
+      <li>Le contrôle des limites logicielles de FarisCAM s'effectue pendant la simulation sur le Mac et ne vérifie pas les limites du contrôleur — configurez aussi les courses dans GRBL / FluidNC.</li>
+      <li>FarisCAM n'ouvre le port série qu'au clic sur Connect ; il le libère à la fermeture de la fenêtre ou au clic sur Disconnect.</li>
+      <li>Utilisez la même version de FarisCAM et les mêmes réglages pour simuler et usiner ; après un changement de paramètres, réexportez et resimulez.</li>
+    </ul>
+
+    <h2 id="next">6. Étape suivante</h2>
+    <ul class="checks">
+      <li>Changer la langue ou le thème : voir <a href="appearance.html">Apparence, langue et raccourcis</a>.</li>
+      <li>La connexion échoue ou le travail a échoué ? Voir <a href="faq.html">FAQ et dépannage</a>.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="simulate.html"><span class="lbl">← Précédent</span><span class="ttl">Simulation et vérification</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">Suivant →</span><span class="ttl">Apparence, langue et raccourcis</span></a>
+    </nav>
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

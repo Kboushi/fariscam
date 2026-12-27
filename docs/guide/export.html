@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exporting G-code · FarisCAM User Guide</title>
+<meta name="description" content="FarisCAM desktop 2D CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Quick Start</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="export.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/export.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/export.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/export.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/export.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/export.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="install.html">Installing, Launching &amp; Files</a>
+      <p class="group">Core Workflow</p>
+      <a href="dxf.html">Importing DXF &amp; Contour Analysis</a>
+      <a href="toolpath.html">Toolpaths &amp; Process Presets</a>
+      <a href="nest.html">Nesting Parts on a Sheet</a>
+      <a class="active" href="export.html">Exporting G-code</a>
+      <p class="group">Check &amp; Run</p>
+      <a href="simulate.html">Simulation &amp; Checks</a>
+      <a href="machine.html">GRBL / FluidNC Machine Control</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+      <a href="faq.html">Troubleshooting &amp; FAQ</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Exporting G-code</p>
+    <h1>Exporting G-code</h1>
+    <p class="lead">Exporting is the moment the drawing becomes a machine program. This chapter shows how to save the .nc file, what the generated G-code contains and which checks you should always do before sending it to a router.</p>
+
+
+    <h2 id="export">1. Export Steps</h2>
+    <ol class="steps">
+      <li>Make sure the part, nesting layout and CAM parameters are what you want — the export always regenerates the toolpath from the current values.</li>
+      <li>Click <strong>Export G-code…</strong> in any of its three places: the toolbar, the burgundy button at the bottom of the CAM tab, or <strong>File → Export G-code…</strong> (<kbd>⌘S</kbd>).</li>
+      <li>In the save dialog choose a folder and file name. The suggested name comes from the drawing: a DXF named <code>quad_plate.dxf</code> suggests <code>quad_plate.nc</code>; the demo part suggests <code>demo_plate.nc</code>; a nested layout suggests <code>nested.nc</code>.</li>
+      <li>Press Save. The status bar shows <code>Saved /path/to/file.nc</code>; if you cancel the dialog, nothing is written.</li>
+    </ol>
+
+    <h2 id="format">2. What's Inside the File</h2>
+    <p>The output is plain-text G-code in the GRBL dialect, readable in any text editor. The first lines are comments with the process information, followed by the program:</p>
+    <pre><code>%
+( FarisCAM )
+( quad_plate_cf3.nc )
+( tool dia 3 mm, depth 3 mm, stepdown 1 mm )
+( feed 800 mm/min, plunge 300 mm/min, tabs 4 x 6 x 0.8 mm )
+G21
+G90
+G17
+G94
+M3 S12000
+G0 Z5.000
+G0 X8.132 Y2.467 Z5.000
+G1 Z-1.000 F300
+G1 X8.335 Y1.658
+...
+G0 Z5.000
+M5
+M30
+%</code></pre>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Meaning in a FarisCAM file</th></tr></thead>
+        <tbody>
+          <tr><td><code>%</code></td><td>Program start / end marker (GRBL accepts it and ignores it).</td></tr>
+          <tr><td><code>( … )</code></td><td>Comments: app name, file name, tool diameter, depths, feed rates and tab settings for quick reference.</td></tr>
+          <tr><td><code>G21</code> / <code>G90</code> / <code>G17</code> / <code>G94</code></td><td>Millimetres, absolute coordinates, XY plane, feed rate per minute.</td></tr>
+          <tr><td><code>M3 S12000</code></td><td>Spindle on clockwise at the chosen RPM.</td></tr>
+          <tr><td><code>G0 Z5.000</code> / <code>G0 X… Y… Z…</code></td><td>Rapid travel at Safe Z between contours and to the start of the next feature.</td></tr>
+          <tr><td><code>G1 Z… F…</code></td><td>Plunge into the material at the Plunge rate.</td></tr>
+          <tr><td><code>G1 X… Y…</code></td><td>Linear cutting move at the Feed rate (the F word is omitted when it has not changed).</td></tr>
+          <tr><td><code>M5</code> / <code>M30</code></td><td>Spindle off, end of program.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>FarisCAM writes only linear <code>G0</code>/<code>G1</code> moves, modal words are omitted on purpose to keep files compact, and coordinates are rounded to 0.001 mm. The bundled <code>examples/quad_plate_cf3.nc</code> (1658 lines) was produced this way from <code>examples/quad_plate.dxf</code> with the "Carbon fibre 3 mm · ⌀3" preset.</p>
+
+    <h2 id="safety">3. Before You Cut</h2>
+    <div class="warn">
+      <span class="tag">Caution</span>Always preview the toolpath and run <strong>Simulate G-code…</strong> on the exported file before sending it to a machine. Check that tool diameter, cut depth and tabs match the real sheet and bit. Never skip the checks simply because a file exported without errors — export only proves the G-code could be written, not that the cutter will survive it.
+    </div>
+    <ul class="checks">
+      <li><strong>Tool and depth:</strong> the values in the header comments must match the bit in the spindle and the thickness of the sheet.</li>
+      <li><strong>Origin:</strong> G-code coordinates are relative to the machine work origin (X0 Y0 Z0 = top surface of the plate). Set the origin on the Machine tab before running.</li>
+      <li><strong>Tabs:</strong> for through cuts keep a few tabs so the part does not jump loose on the final pass.</li>
+      <li><strong>Simulation:</strong> confirm "✓ No issues" and watch the playback for unexpected rapids or air cuts.</li>
+    </ul>
+
+    <h2 id="regen">4. Changing Something Afterwards</h2>
+    <p>If you loaded a program in the simulator, the live toolpath preview is switched off. Changing the part, selecting a preset or editing any CAM parameter clears the simulator program and returns to the live green toolpath preview. Simply export again after any change — there is no separate "save project" step; the CAM settings live in the app (or in your saved preset).</p>
+
+    <h2 id="next">5. Next Steps</h2>
+    <ul class="checks">
+      <li>Check the exported program in detail: see <a href="simulate.html">Simulation &amp; Checks</a>.</li>
+      <li>Send it to a controller: see <a href="machine.html">GRBL / FluidNC Machine Control</a>.</li>
+      <li>Pick up the example files in the repository's <code>examples/</code> folder.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="nest.html"><span class="lbl">← Back</span><span class="ttl">Nesting Parts on a Sheet</span></a>
+      <a class="next" href="simulate.html"><span class="lbl">Next →</span><span class="ttl">Simulation &amp; Checks</span></a>
+    </nav>
+<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.1.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

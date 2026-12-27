@@ -8,6 +8,8 @@ FarisCAM ist eine Desktop-2D-CAM-Anwendung für macOS zum CNC-Blechzuschnitt, en
 
 ![FarisCAM-Hauptfenster](docs/screenshot.png)
 
+**Benutzerhandbuch:** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) ist eine Schritt-für-Schritt-Anleitung mit Screenshots, in allen sechs Sprachen.
+
 ## Funktionen
 
 - **DXF-Import und Konturanalyse:** LINE-, CIRCLE-, ARC-, SPLINE- und LWPOLYLINE-Entitäten werden in Polylinien umgewandelt (Einheiten werden automatisch in Millimeter umgerechnet) und in Außenkonturen, Bohrungen, Inseln und offene Linien klassifiziert. Eine 90 × 70 mm große Quadrokopter-Platte ist als Demo enthalten.
@@ -75,7 +77,9 @@ src/fariscam/i18n.py       Übersetzungen in sechs Sprachen
 src/fariscam/assets/       Anwendungssymbol
 packaging/                 DMG-Build-Skripte und Installationshinweise
 examples/                  Beispiel-DXF und G-Code
+docs/                      Handbuch-Website (GitHub Pages; englische Startseite unter docs/index.html)
 docs/requirements.md       Phasenweise Anforderungen (Chinesisch)
+tools/docs_site/           Generator der Handbuch-Website
 ```
 
 ## Datenschutz
