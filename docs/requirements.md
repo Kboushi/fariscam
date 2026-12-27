@@ -109,13 +109,14 @@ macOS 桌面 app（PySide6），核心目标：
 - 实现说明：`sim.Fixture` + `check_program(..., fixtures, tool_radius)`（按刀半径外扩、每个夹具只报首次碰撞、计算低于夹具高度的线段部分）；`check_process(params)` 检查伸出与切屑负载（材料组 carbon / aluminium / acrylic / wood / pcb / generic，`CHIP_LOAD` 推荐每刃进给区间并给出边界进给）；`parse_gcode` 增加 GRBL lint（支持 G40 / G43.1 / G49 / G54–G59 / G61 / G80 / G91.1 / G94，告警 G41/G42、G43/G44、G73/G81/G82/G83/G98/G99、M6/T、G18/G19 及其他未识别 G 代码）；CAM 面板新增材料下拉、刃数、刀具伸出（mm）、夹具按钮（`FixtureDialog`）与实时工艺提示条
 - 验收：越界 / 撞夹具 / 伸出不足 / 切屑负载异常的测试程序都能被定位到行号并给出正确级别
 
-### Phase 10 多刀与后处理
+### Phase 10 多刀与后处理（已完成）
 
 - P10-1 刀具表：名称、直径、刃数、类型（平底 / 球刀 / 钻头），增删改，随预设 / 工程保存
 - P10-2 工序分配：通切 / 挖槽 / 钻孔各自选刀具；一次导出按刀具分组。GRBL 用 `M0` + 注释提示手动换刀；可选 `M6 Tn` 给支持换刀的控制器
 - P10-3 后处理：GRBL 1.1 / FluidNC、LinuxCNC、Fanuc 子集（程序号 Oxxxx、% 起止、G40 G49 G80、G28 回零、换刀格式），导出前自动 lint
 - P10-4 工程文件：`.fariscam` JSON 保存 / 打开（DXF 路径或示例 id、CamParams、后处理、夹具、刀具表），最近文件
 - 验收：两把刀（通切 + 钻孔 / 挖槽）程序能被 sim 回放，换刀段有 M0 提示且无越界；三种后处理头尾符合各自语法
+- 实现说明：`tools.py`（`Tool`、`normalize_tools`、`primary_tool`、`resolve_tools`；主面板刀具隐式 T1，刀具表编号从 T2 起）；`cam.ToolSection` 与 `generate_toolpath` 按刀具分组输出（组内顺序 钻孔 → 挖槽 → 通切，分段间共享 Z 状态，非主刀自动替换直径 / 刃数）；`post.py` 提供 GRBL / LinuxCNC / Fanuc 三种后处理与 `lint_export`（GRBL lint + 各后处理语法不变量：%、O 程序号、G40 G49 G80、G28、T n M6、M2/M30），单刀 GRBL 输出与原格式逐字一致；`project.py` 读写 `.fariscam` JSON 并维护最近工程列表（最多 8 个）；CAM 面板新增 Cut / Pocket / Drill 刀具选择、`Tools…`（`ToolDialog`）、`Fixtures…`、后处理下拉、Fanuc 程序号、GRBL `Tn M6` 选项；菜单栏新增 Open Project / Save Project / Recent
 
 ### Phase 11 3D CAD 建模基础（规划）
 
@@ -164,6 +165,6 @@ macOS 桌面 app（PySide6），核心目标：
 | Phase 7 | 刀路策略升级 | 已完成 |
 | Phase 8 | DXF 导入健壮性 | 已完成 |
 | Phase 9 | 碰撞与工艺校验 | 已完成 |
-| Phase 10 | 多刀与后处理 | 待开始 |
+| Phase 10 | 多刀与后处理 | 已完成 |
 | Phase 11 | 3D CAD 建模基础 | 规划 |
 | Phase 12 | 3D CAM | 规划 |

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 from bisect import bisect_right
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from math import atan2, ceil, hypot, pi, radians, tan
 
 from .geometry import loop_role
+from .tools import Tool, normalize_tools, resolve_tools
 
 Point = tuple[float, float]
 
@@ -31,6 +32,14 @@ class CamParams:
     flutes: int = 2
     stickout: float = 15.0
     material: str = "carbon"
+    tools: list[Tool] = field(default_factory=list)
+    tool_cut: int = 0  # 0 = primary T1 (tool_diameter / flutes above)
+    tool_pocket: int = 0
+    tool_drill: int = 0
+
+    def __post_init__(self) -> None:
+        if self.tools:
+            self.tools = normalize_tools(self.tools)
 
 
 @dataclass
@@ -45,9 +54,16 @@ class Move:
 
 
 @dataclass
+class ToolSection:
+    tool: Tool
+    moves: list[Move] = field(default_factory=list)
+
+
+@dataclass
 class Toolpath:
     moves: list[Move] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    sections: list[ToolSection] = field(default_factory=list)
 
     def cut_length(self) -> float:
         total = 0.0
@@ -352,26 +368,32 @@ def _drill_centers(part) -> list[Point]:
     return out
 
 
-def generate_toolpath(part, params: CamParams) -> Toolpath:
+def _emit_group(
+    moves: list[Move],
+    warnings: list[str],
+    st: list[float],
+    part,
+    region,
+    island_ids: set[int],
+    params: CamParams,
+    roles: set[str],
+) -> None:
     r = params.tool_diameter / 2.0
-    tp = Toolpath()
-    moves = tp.moves
-    st: list[float] = [0.0, 0.0, params.safe_z]
     safe = params.safe_z
 
     # 1. drills (nearest-neighbour order)
-    remaining = list(_drill_centers(part))
-    while remaining:
-        idx = min(
-            range(len(remaining)),
-            key=lambda k: hypot(remaining[k][0] - st[0], remaining[k][1] - st[1]),
-        )
-        x, y = remaining.pop(idx)
-        _emit_drill(moves, st, x, y, params.cut_depth, params)
+    if "drill" in roles:
+        remaining = list(_drill_centers(part))
+        while remaining:
+            idx = min(
+                range(len(remaining)),
+                key=lambda k: hypot(remaining[k][0] - st[0], remaining[k][1] - st[1]),
+            )
+            x, y = remaining.pop(idx)
+            _emit_drill(moves, st, x, y, params.cut_depth, params)
 
     # 2. pockets: concentric rings from the inside out
-    region, island_ids = _pocket_region(part)
-    if region is not None and not region.is_empty:
+    if "pocket" in roles and region is not None and not region.is_empty:
         stepover = max(params.pocket_stepover, 0.05) * params.tool_diameter
         levels = []
         g = region.buffer(-r, quad_segs=8)
@@ -381,7 +403,7 @@ def generate_toolpath(part, params: CamParams) -> Toolpath:
             g = g.buffer(-stepover, quad_segs=8)
             guard += 1
         if not levels:
-            tp.warnings.append(f"pocket skipped: too small for ⌀{params.tool_diameter:g} mm tool")
+            warnings.append(f"pocket skipped: too small for ⌀{params.tool_diameter:g} mm tool")
         else:
             rings: list[list[Point]] = []
             for g in reversed(levels):
@@ -395,6 +417,8 @@ def generate_toolpath(part, params: CamParams) -> Toolpath:
                 _cut_path(moves, st, path, loop_s0, params, depths)
 
     # 3. through-cuts and open lines
+    if "cut" not in roles:
+        return
     feats: list[tuple[str, list[Point], bool]] = []
     for loop in part.loops:
         if not loop.closed:
@@ -404,7 +428,7 @@ def generate_toolpath(part, params: CamParams) -> Toolpath:
             continue
         pts = _offset_loop(loop.kind, loop.points, r)
         if len(pts) < 3:
-            tp.warnings.append(f"{loop.kind} loop skipped: too small for ⌀{params.tool_diameter:g} mm tool")
+            warnings.append(f"{loop.kind} loop skipped: too small for ⌀{params.tool_diameter:g} mm tool")
             continue
         feats.append((loop.kind, pts, True))
 
@@ -438,6 +462,29 @@ def generate_toolpath(part, params: CamParams) -> Toolpath:
                 + [(path[-1][0] + u1x * lead, path[-1][1] + u1y * lead)]
             )
         _cut_path(moves, st, path, 0.0, params, depths)
+
+
+def generate_toolpath(part, params: CamParams) -> Toolpath:
+    tp = Toolpath()
+    st: list[float] = [0.0, 0.0, params.safe_z]
+    region, island_ids = _pocket_region(part)
+    assign = resolve_tools(params)
+    groups: dict[int, tuple[Tool, set[str]]] = {}
+    for role in ("drill", "pocket", "cut"):
+        tool = assign[role]
+        if tool.number not in groups:
+            groups[tool.number] = (tool, set())
+        groups[tool.number][1].add(role)
+    for number in sorted(groups):
+        tool, roles = groups[number]
+        sec = ToolSection(tool)
+        sub = params
+        if tool.diameter != params.tool_diameter or tool.flutes != params.flutes:
+            sub = replace(params, tool_diameter=tool.diameter, flutes=tool.flutes)
+        _emit_group(sec.moves, tp.warnings, st, part, region, island_ids, sub, roles)
+        if sec.moves:
+            tp.sections.append(sec)
+            tp.moves.extend(sec.moves)
     return tp
 
 
@@ -594,62 +641,21 @@ def _fit_arcs(moves: list[Move], tol: float) -> list[Move]:
     return out
 
 
-def to_gcode(tp: Toolpath, params: CamParams, title: str = "") -> str:
-    lines = ["%", "( FarisCAM )"]
-    if title:
-        lines.append(f"( {_sanitize_comment(title)} )")
-    lines += [
-        f"( tool dia {params.tool_diameter:g} mm, depth {params.cut_depth:g} mm,"
-        f" stepdown {params.step_down:g} mm )",
-        f"( feed {params.feed_rate:g} mm/min, plunge {params.plunge_rate:g} mm/min,"
-        f" tabs {params.tab_count} x {params.tab_width:g} x {params.tab_thickness:g} mm )",
-        "G21",
-        "G90",
-        "G17",
-        "G94",
-        f"M3 S{params.spindle_rpm}",
-        f"G0 Z{params.safe_z + 0.0:.3f}",
-    ]
-    moves = tp.moves
-    if params.arc_tolerance and params.arc_tolerance > 0:
-        moves = _fit_arcs(moves, params.arc_tolerance)
-    cx = cy = cz = None
-    cf = None
-    for mv in moves:
-        x = round(mv.x, 3) + 0.0
-        y = round(mv.y, 3) + 0.0
-        z = round(mv.z, 3) + 0.0
-        words: list[str] = []
-        if mv.arc is not None and not mv.travel:
-            i_off = round(mv.arc[0], 3) + 0.0
-            j_off = round(mv.arc[1], 3) + 0.0
-            words.append(f"X{x:.3f}")
-            words.append(f"Y{y:.3f}")
-            words.append(f"I{i_off:.3f}")
-            words.append(f"J{j_off:.3f}")
-            if mv.f is not None and (cf is None or abs(mv.f - cf) > 1e-9):
-                words.append(f"F{mv.f:g}")
-                cf = mv.f
-            lines.append(("G2 " if mv.cw else "G3 ") + " ".join(words))
-            cx, cy, cz = x, y, z
-            continue
-        if cx is None or abs(x - cx) > 1e-9:
-            words.append(f"X{x:.3f}")
-        if cy is None or abs(y - cy) > 1e-9:
-            words.append(f"Y{y:.3f}")
-        if cz is None or abs(z - cz) > 1e-9:
-            words.append(f"Z{z:.3f}")
-        if mv.travel:
-            if words:
-                lines.append("G0 " + " ".join(words))
-        else:
-            if mv.f is not None and (cf is None or abs(mv.f - cf) > 1e-9):
-                words.append(f"F{mv.f:g}")
-                cf = mv.f
-            if words:
-                lines.append("G1 " + " ".join(words))
-        cx, cy, cz = x, y, z
-    if cz is None or abs(cz - (round(params.safe_z, 3) + 0.0)) > 1e-9:
-        lines.append(f"G0 Z{params.safe_z + 0.0:.3f}")
-    lines += ["M5", "M30", "%"]
-    return "\n".join(lines) + "\n"
+def to_gcode(
+    tp: Toolpath,
+    params: CamParams,
+    title: str = "",
+    post: str = "grbl",
+    program_number: int = 1000,
+    use_m6: bool = False,
+) -> str:
+    from .post import to_gcode as _post_gcode
+
+    return _post_gcode(
+        tp,
+        params,
+        title=title,
+        post=post,
+        program_number=program_number,
+        use_m6=use_m6,
+    )

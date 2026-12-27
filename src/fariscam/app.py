@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QInputDialog,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMenu,
     QMessageBox,
@@ -52,9 +53,19 @@ from .i18n import (
 )
 from .machine import ControllerInfo, GrblController, MachineStatus, list_serial_ports
 from .nest import NestParams, nest, split_part
+from .post import POSTS, PostOptions, lint_export
 from .presets import all_presets, save_custom_presets
+from .project import (
+    load_project,
+    project_fixtures,
+    project_params,
+    project_post,
+    push_recent,
+    save_project as write_project,
+)
 from .sim import Fixture, GProgram, Issue, check_process, check_program, parse_gcode
 from .theme import apply_theme
+from .tools import KINDS, Tool, normalize_tools
 
 
 def _asset_path(name: str) -> Path:
@@ -134,6 +145,109 @@ class NestDialog(QDialog):
             copies=self.copies.value(),
             allow_rotate=self.rotate.isChecked(),
         )
+
+
+class ToolDialog(QDialog):
+    def __init__(self, tools: list[Tool], parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("tools.title"))
+        self.setMinimumWidth(600)
+        v = QVBoxLayout(self)
+        hint = QLabel(t("tools.hint"))
+        hint.setWordWrap(True)
+        hint.setObjectName("hintLabel")
+        v.addWidget(hint)
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(
+            [
+                t("tools.col_no"),
+                t("tools.col_name"),
+                t("tools.col_dia"),
+                t("tools.col_flutes"),
+                t("tools.col_kind"),
+            ]
+        )
+        self.table.verticalHeader().setVisible(False)
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        for tool in tools:
+            self._add_row(tool)
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+        v.addWidget(self.table)
+        row = QHBoxLayout()
+        add_btn = QPushButton(t("tools.add"))
+        add_btn.clicked.connect(lambda: self._add_row(None))
+        rm_btn = QPushButton(t("tools.remove"))
+        rm_btn.clicked.connect(self._remove_row)
+        row.addWidget(add_btn)
+        row.addWidget(rm_btn)
+        row.addStretch(1)
+        v.addLayout(row)
+        btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        btns.button(QDialogButtonBox.Ok).setText(t("common.ok"))
+        btns.button(QDialogButtonBox.Cancel).setText(t("common.cancel"))
+        btns.accepted.connect(self.accept)
+        btns.rejected.connect(self.reject)
+        v.addWidget(btns)
+
+    def _next_number(self) -> int:
+        used = {self.table.cellWidget(r, 0).value() for r in range(self.table.rowCount())}
+        n = 2
+        while n in used:
+            n += 1
+        return n
+
+    def _add_row(self, tool: Tool | None) -> None:
+        number = tool.number if tool else self._next_number()
+        r = self.table.rowCount()
+        self.table.insertRow(r)
+        no = QSpinBox()
+        no.setRange(2, 99)
+        no.setValue(number)
+        no.setFixedWidth(64)
+        self.table.setCellWidget(r, 0, no)
+        name = QLineEdit(tool.name if tool else t("tools.default_name"))
+        self.table.setCellWidget(r, 1, name)
+        dia = QDoubleSpinBox()
+        dia.setDecimals(2)
+        dia.setRange(0.1, 50.0)
+        dia.setSingleStep(0.5)
+        dia.setValue(tool.diameter if tool else 3.0)
+        dia.setFixedWidth(90)
+        self.table.setCellWidget(r, 2, dia)
+        flutes = QSpinBox()
+        flutes.setRange(1, 6)
+        flutes.setValue(tool.flutes if tool else 2)
+        flutes.setFixedWidth(64)
+        self.table.setCellWidget(r, 3, flutes)
+        kind = QComboBox()
+        for k in KINDS:
+            kind.addItem(t(f"tools.kind.{k}"), k)
+        kind.setCurrentIndex(max(0, kind.findData(tool.kind if tool else "flat")))
+        self.table.setCellWidget(r, 4, kind)
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+
+    def _remove_row(self) -> None:
+        r = self.table.currentRow()
+        if r >= 0:
+            self.table.removeRow(r)
+
+    def tools(self) -> list[Tool]:
+        out: list[Tool] = []
+        for r in range(self.table.rowCount()):
+            name = self.table.cellWidget(r, 1).text().strip() or t("tools.default_name")
+            out.append(
+                Tool(
+                    number=int(self.table.cellWidget(r, 0).value()),
+                    name=name,
+                    diameter=float(self.table.cellWidget(r, 2).value()),
+                    flutes=int(self.table.cellWidget(r, 3).value()),
+                    kind=str(self.table.cellWidget(r, 4).currentData() or "flat"),
+                )
+            )
+        return normalize_tools(out)
 
 
 class FixtureDialog(QDialog):
@@ -319,6 +433,13 @@ class MainWindow(QMainWindow):
         self._job_total = 0
         self._controller_info = ControllerInfo()
         self.fixtures: list[Fixture] = []
+        self.tools: list[Tool] = []
+        self._last_export_lint: list[str] = []
+        raw_recent = self._settings.value("project/recent", [])
+        if isinstance(raw_recent, str):
+            self._recent_projects = [raw_recent] if raw_recent else []
+        else:
+            self._recent_projects = [str(p) for p in (raw_recent or [])]
         self._timer = QTimer(self)
         self._timer.setInterval(33)
         self._timer.timeout.connect(self._on_tick)
@@ -378,6 +499,10 @@ class MainWindow(QMainWindow):
         self.act_run.setText(t("machine.run"))
         self.act_quit.setText(t("menu.quit"))
         self.act_about.setText(t("menu.about"))
+        self.act_open_project.setText(t("menu.open_project"))
+        self.act_save_project.setText(t("menu.save_project"))
+        self._recent_menu.setTitle(t("menu.recent"))
+        self._rebuild_recent_menu()
         self._file_menu.setTitle(t("menu.file"))
         self._view_menu.setTitle(t("menu.view"))
         self._lang_menu.setTitle(t("menu.language"))
@@ -401,6 +526,15 @@ class MainWindow(QMainWindow):
             self.material_combo.setItemText(idx, t(f"material.{self.material_combo.itemData(idx)}"))
         self.layer_hint.setText(t("cam.layer_hint"))
         self.fixtures_btn.setText(t("fixtures.button"))
+        for key, label in self.tool_labels:
+            label.setText(t(key))
+        self.tools_btn.setText(t("tools.button"))
+        self._refresh_tool_combos()
+        self.post_label.setText(t("post.label"))
+        for idx in range(self.post_combo.count()):
+            self.post_combo.setItemText(idx, t(f"post.{self.post_combo.itemData(idx)}"))
+        self.progno_label.setText(t("post.progno"))
+        self.m6_cb.setText(t("post.m6"))
         self._refresh_hints()
         self.show_path_cb.setText(t("cam.show_preview"))
         self.export_btn.setText(t("toolbar.export"))
@@ -452,6 +586,17 @@ class MainWindow(QMainWindow):
 
         self.act_demo = QAction(self)
         self.act_demo.triggered.connect(lambda: self.set_part(demo_part()))
+
+        self.act_open_project = QAction(self)
+        self.act_open_project.setShortcut("Ctrl+Shift+O")
+        self.act_open_project.triggered.connect(self.open_project)
+
+        self.act_save_project = QAction(self)
+        self.act_save_project.setShortcut("Ctrl+Shift+S")
+        self.act_save_project.triggered.connect(self.save_project)
+
+        self._recent_menu = QMenu(self)
+        self._rebuild_recent_menu()
 
         self._examples_menu = QMenu(self)
         self._example_actions: dict[str, QAction] = {}
@@ -507,7 +652,15 @@ class MainWindow(QMainWindow):
     def _build_menus(self) -> None:
         bar = self.menuBar()
         self._file_menu = bar.addMenu("")
-        for action in (self.act_open, self.act_export, self.act_simulate, self.act_run):
+        for action in (self.act_open, self.act_open_project):
+            self._file_menu.addAction(action)
+        self._file_menu.addMenu(self._recent_menu)
+        for action in (
+            self.act_save_project,
+            self.act_export,
+            self.act_simulate,
+            self.act_run,
+        ):
             self._file_menu.addAction(action)
         self._file_menu.addSeparator()
         self._file_menu.addAction(self.act_quit)
@@ -618,6 +771,24 @@ class MainWindow(QMainWindow):
             self._spin_labels.append((label_key, label))
             form.addRow(label, sb)
         layout.addLayout(form)
+        tools_form = QFormLayout()
+        tools_form.setContentsMargins(0, 4, 0, 2)
+        tools_form.setHorizontalSpacing(10)
+        tools_form.setVerticalSpacing(7)
+        self.tool_labels: list[tuple[str, QLabel]] = []
+        self.tool_combos: dict[str, QComboBox] = {}
+        for role in ("cut", "pocket", "drill"):
+            tlabel = QLabel()
+            combo = QComboBox()
+            combo.currentIndexChanged.connect(self._refresh_toolpath)
+            self.tool_labels.append((f"cam.tool_{role}", tlabel))
+            self.tool_combos[role] = combo
+            tools_form.addRow(tlabel, combo)
+        layout.addLayout(tools_form)
+        self.tools_btn = QPushButton()
+        self.tools_btn.clicked.connect(self.edit_tools)
+        layout.addWidget(self.tools_btn)
+        self._refresh_tool_combos()
         self.layer_hint = QLabel()
         self.layer_hint.setWordWrap(True)
         self.layer_hint.setObjectName("hintLabel")
@@ -631,6 +802,27 @@ class MainWindow(QMainWindow):
         self.show_path_cb.setChecked(True)
         self.show_path_cb.toggled.connect(self._refresh_toolpath)
         layout.addWidget(self.show_path_cb)
+
+        post_form = QFormLayout()
+        post_form.setContentsMargins(0, 4, 0, 2)
+        post_form.setHorizontalSpacing(10)
+        post_form.setVerticalSpacing(7)
+        self.post_label = QLabel()
+        self.post_combo = QComboBox()
+        for pname in POSTS:
+            self.post_combo.addItem("", pname)
+        self.post_combo.currentIndexChanged.connect(self._sync_post_ui)
+        post_form.addRow(self.post_label, self.post_combo)
+        self.progno_label = QLabel()
+        self.progno_spin = QSpinBox()
+        self.progno_spin.setRange(1, 9999)
+        self.progno_spin.setValue(1000)
+        self.progno_spin.setFixedWidth(96)
+        post_form.addRow(self.progno_label, self.progno_spin)
+        layout.addLayout(post_form)
+        self.m6_cb = QCheckBox()
+        layout.addWidget(self.m6_cb)
+        self._sync_post_ui()
 
         self.export_btn = QPushButton()
         self.export_btn.setProperty("primary", True)
@@ -1104,7 +1296,36 @@ class MainWindow(QMainWindow):
             flutes=int(s["flutes"].value()),
             stickout=s["stickout"].value(),
             material=self.material_combo.currentData() or "carbon",
+            tools=list(self.tools),
+            tool_cut=int(self.tool_combos["cut"].currentData() or 0),
+            tool_pocket=int(self.tool_combos["pocket"].currentData() or 0),
+            tool_drill=int(self.tool_combos["drill"].currentData() or 0),
         )
+
+    def post_options(self) -> PostOptions:
+        return PostOptions(
+            name=self.post_combo.currentData() or "grbl",
+            program_number=int(self.progno_spin.value()),
+            use_m6=self.m6_cb.isChecked(),
+        )
+
+    def set_post_options(self, opts: PostOptions) -> None:
+        self.post_combo.blockSignals(True)
+        self.post_combo.setCurrentIndex(max(0, self.post_combo.findData(opts.name)))
+        self.post_combo.blockSignals(False)
+        self.progno_spin.blockSignals(True)
+        self.progno_spin.setValue(int(opts.program_number))
+        self.progno_spin.blockSignals(False)
+        self.m6_cb.blockSignals(True)
+        self.m6_cb.setChecked(bool(opts.use_m6))
+        self.m6_cb.blockSignals(False)
+        self._sync_post_ui()
+
+    def _sync_post_ui(self, *_args) -> None:
+        post = self.post_combo.currentData() or "grbl"
+        self.progno_label.setVisible(post == "fanuc")
+        self.progno_spin.setVisible(post == "fanuc")
+        self.m6_cb.setVisible(post == "grbl")
 
     def _reload_presets(self, select: str | None = None) -> None:
         builtin, custom = all_presets()
@@ -1129,10 +1350,7 @@ class MainWindow(QMainWindow):
         data = self.preset_combo.itemData(idx) if idx >= 0 else None
         self.del_preset_btn.setEnabled(bool(data))
 
-    def _apply_preset(self, index: int) -> None:
-        params = self._presets.get(self.preset_combo.itemText(index))
-        if params is None:
-            return
+    def _set_params_ui(self, params: CamParams) -> None:
         for key, sb in self._spins.items():
             if key == "pocket_stepover_pct":
                 val = params.pocket_stepover * 100.0
@@ -1147,6 +1365,45 @@ class MainWindow(QMainWindow):
         self.material_combo.blockSignals(True)
         self.material_combo.setCurrentIndex(max(0, self.material_combo.findData(params.material)))
         self.material_combo.blockSignals(False)
+        self.tools = list(params.tools)
+        self._refresh_tool_combos(
+            assign={
+                "cut": int(params.tool_cut),
+                "pocket": int(params.tool_pocket),
+                "drill": int(params.tool_drill),
+            }
+        )
+        self._refresh_toolpath()
+
+    def _apply_preset(self, index: int) -> None:
+        params = self._presets.get(self.preset_combo.itemText(index))
+        if params is None:
+            return
+        self._set_params_ui(params)
+
+    def _refresh_tool_combos(self, assign: dict[str, int] | None = None) -> None:
+        dia = f"{self._spins['tool_diameter'].value():g}"
+        primary_label = t("cam.tool_primary", dia=dia)
+        for role, combo in self.tool_combos.items():
+            current = combo.currentData() if assign is None else assign.get(role, 0)
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(primary_label, 0)
+            for tool in self.tools:
+                combo.addItem(f"T{tool.number} {tool.name} ⌀{tool.diameter:g}", int(tool.number))
+            idx = combo.findData(int(current or 0))
+            combo.setCurrentIndex(idx if idx >= 0 else 0)
+            combo.blockSignals(False)
+
+    def edit_tools(self) -> None:
+        dlg = ToolDialog(self.tools, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        assigned = {role: int(c.currentData() or 0) for role, c in self.tool_combos.items()}
+        self.tools = dlg.tools()
+        valid = {tool.number for tool in self.tools}
+        assigned = {r: (n if (n in valid or n == 0) else 0) for r, n in assigned.items()}
+        self._refresh_tool_combos(assign=assigned)
         self._refresh_toolpath()
 
     def _save_preset(self) -> None:
@@ -1270,6 +1527,7 @@ class MainWindow(QMainWindow):
     def _refresh_toolpath(self, *_args) -> None:
         if self.part is None:
             return
+        self._refresh_tool_combos()
         self._refresh_hints()
         if self.show_path_cb.isChecked():
             if self.prog is not None:
@@ -1329,10 +1587,107 @@ class MainWindow(QMainWindow):
         )
         if not filename:
             return
-        Path(filename).write_text(
-            to_gcode(tp, params, title=Path(filename).name), encoding="utf-8"
+        post = self.post_options()
+        text = to_gcode(
+            tp,
+            params,
+            title=Path(filename).name,
+            post=post.name,
+            program_number=post.program_number,
+            use_m6=post.use_m6,
         )
-        self.statusBar().showMessage(t("status.saved", filename=filename), 5000)
+        Path(filename).write_text(text, encoding="utf-8")
+        problems = lint_export(text, post.name)
+        self._last_export_lint = problems
+        if problems:
+            self.statusBar().showMessage(
+                t(
+                    "status.export_lint",
+                    filename=Path(filename).name,
+                    n=len(problems),
+                    first=problems[0],
+                ),
+                8000,
+            )
+        else:
+            self.statusBar().showMessage(t("status.saved", filename=filename), 5000)
+
+    # --------------------------------------------------------------- project
+
+    def _rebuild_recent_menu(self) -> None:
+        self._recent_menu.clear()
+        if not self._recent_projects:
+            act = self._recent_menu.addAction(t("menu.recent_empty"))
+            act.setEnabled(False)
+            return
+        for path in self._recent_projects:
+            act = self._recent_menu.addAction(Path(path).name)
+            act.setToolTip(path)
+            act.triggered.connect(lambda checked=False, p=path: self.open_project_path(p))
+
+    def _remember_recent(self, filename: str) -> None:
+        self._recent_projects = push_recent(self._recent_projects, filename)
+        self._settings.setValue("project/recent", self._recent_projects)
+        self._rebuild_recent_menu()
+
+    def save_project(self) -> None:
+        if self.part is None:
+            return
+        if self.part.source.lower().endswith(".dxf"):
+            stem = Path(self.part.source).stem
+        else:
+            stem = example_id(self.part.source) or "project"
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_") or "project"
+        filename, _ = QFileDialog.getSaveFileName(
+            self, t("dialog.save_project"), stem + ".fariscam", t("filter.project")
+        )
+        if not filename:
+            return
+        if not filename.lower().endswith(".fariscam"):
+            filename += ".fariscam"
+        try:
+            write_project(filename, self.part.source, self.params(), self.fixtures, self.post_options())
+        except OSError as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.could_not_save", filename=filename, exc=exc))
+            return
+        self._remember_recent(filename)
+        self.statusBar().showMessage(t("status.project_saved", filename=filename), 5000)
+
+    def open_project(self) -> None:
+        filename, _ = QFileDialog.getOpenFileName(
+            self, t("dialog.open_project"), "", t("filter.project")
+        )
+        if filename:
+            self.open_project_path(filename)
+
+    def open_project_path(self, filename: str) -> None:
+        try:
+            data = load_project(filename)
+        except Exception as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.bad_project", exc=exc))
+            return
+        src = data.get("source") if isinstance(data.get("source"), dict) else {}
+        kind = src.get("kind")
+        if kind == "example" and src.get("id") in EXAMPLE_IDS:
+            part = example_part(str(src["id"]))
+        elif kind == "dxf":
+            path = str(src.get("path", ""))
+            if not path or not Path(path).exists():
+                QMessageBox.warning(self, "FarisCAM", t("msg.missing_source", path=path))
+                return
+            try:
+                part = load_dxf(path)
+            except Exception as exc:
+                QMessageBox.warning(self, "FarisCAM", t("msg.could_not_load", filename=path, exc=exc))
+                return
+        else:
+            part = demo_part()
+        self.fixtures = project_fixtures(data)
+        self.set_post_options(project_post(data))
+        self._set_params_ui(project_params(data))
+        self.set_part(part)
+        self._remember_recent(filename)
+        self.statusBar().showMessage(t("status.project_opened", filename=filename), 5000)
 
     def _on_cursor(self, x, y) -> None:
         if x is None:
