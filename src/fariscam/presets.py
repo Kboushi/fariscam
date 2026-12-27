@@ -22,6 +22,7 @@ BUILTIN_PRESETS: list[tuple[str, CamParams]] = [
             tab_width=5.0,
             tab_thickness=0.6,
             pocket_depth=1.0,
+            material="carbon",
         ),
     ),
     (
@@ -38,6 +39,7 @@ BUILTIN_PRESETS: list[tuple[str, CamParams]] = [
             tab_thickness=0.8,
             pocket_depth=1.5,
             drill_peck=0.5,
+            material="aluminium",
         ),
     ),
     (
@@ -53,6 +55,7 @@ BUILTIN_PRESETS: list[tuple[str, CamParams]] = [
             tab_width=8.0,
             tab_thickness=1.0,
             pocket_depth=3.0,
+            material="acrylic",
         ),
     ),
 ]

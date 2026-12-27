@@ -53,7 +53,7 @@ from .i18n import (
 from .machine import ControllerInfo, GrblController, MachineStatus, list_serial_ports
 from .nest import NestParams, nest, split_part
 from .presets import all_presets, save_custom_presets
-from .sim import GProgram, Issue, check_program, parse_gcode
+from .sim import Fixture, GProgram, Issue, check_process, check_program, parse_gcode
 from .theme import apply_theme
 
 
@@ -134,6 +134,76 @@ class NestDialog(QDialog):
             copies=self.copies.value(),
             allow_rotate=self.rotate.isChecked(),
         )
+
+
+class FixtureDialog(QDialog):
+    def __init__(self, fixtures: list[Fixture], parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("fixtures.title"))
+        self.setMinimumWidth(540)
+        v = QVBoxLayout(self)
+        hint = QLabel(t("fixtures.hint"))
+        hint.setWordWrap(True)
+        hint.setObjectName("hintLabel")
+        v.addWidget(hint)
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(
+            ["X0", "Y0", "X1", "Y1", t("fixtures.col_h")]
+        )
+        self.table.verticalHeader().setVisible(False)
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        for fx in fixtures:
+            self._add_row(fx)
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+        v.addWidget(self.table)
+        row = QHBoxLayout()
+        add_btn = QPushButton(t("fixtures.add"))
+        add_btn.clicked.connect(lambda: self._add_row(None))
+        rm_btn = QPushButton(t("fixtures.remove"))
+        rm_btn.clicked.connect(self._remove_row)
+        row.addWidget(add_btn)
+        row.addWidget(rm_btn)
+        row.addStretch(1)
+        v.addLayout(row)
+        btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        btns.button(QDialogButtonBox.Ok).setText(t("common.ok"))
+        btns.button(QDialogButtonBox.Cancel).setText(t("common.cancel"))
+        btns.accepted.connect(self.accept)
+        btns.rejected.connect(self.reject)
+        v.addWidget(btns)
+
+    def _add_row(self, fx: Fixture | None) -> None:
+        r = self.table.rowCount()
+        self.table.insertRow(r)
+        vals = [fx.x0, fx.y0, fx.x1, fx.y1, fx.height] if fx else [0.0, 0.0, 20.0, 20.0, 10.0]
+        for c, val in enumerate(vals):
+            sb = QDoubleSpinBox()
+            sb.setDecimals(1)
+            sb.setRange(-2000.0, 2000.0)
+            sb.setSingleStep(1.0)
+            sb.setValue(val)
+            sb.setFixedWidth(92)
+            self.table.setCellWidget(r, c, sb)
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+
+    def _remove_row(self) -> None:
+        r = self.table.currentRow()
+        if r >= 0:
+            self.table.removeRow(r)
+
+    def fixtures(self) -> list[Fixture]:
+        out: list[Fixture] = []
+        for r in range(self.table.rowCount()):
+            vals = [self.table.cellWidget(r, c).value() for c in range(5)]
+            x0, x1 = sorted((vals[0], vals[2]))
+            y0, y1 = sorted((vals[1], vals[3]))
+            if x1 - x0 <= 1e-6 or y1 - y0 <= 1e-6:
+                continue
+            out.append(Fixture(x0, y0, x1, y1, vals[4]))
+        return out
 
 
 class ImportDialog(QDialog):
@@ -248,6 +318,7 @@ class MainWindow(QMainWindow):
         self._job_sent = 0
         self._job_total = 0
         self._controller_info = ControllerInfo()
+        self.fixtures: list[Fixture] = []
         self._timer = QTimer(self)
         self._timer.setInterval(33)
         self._timer.timeout.connect(self._on_tick)
@@ -325,7 +396,12 @@ class MainWindow(QMainWindow):
         self.entry_label.setText(t("cam.entry"))
         self.entry_combo.setItemText(0, t("cam.entry.ramp"))
         self.entry_combo.setItemText(1, t("cam.entry.plunge"))
+        self.material_label.setText(t("cam.material"))
+        for idx in range(self.material_combo.count()):
+            self.material_combo.setItemText(idx, t(f"material.{self.material_combo.itemData(idx)}"))
         self.layer_hint.setText(t("cam.layer_hint"))
+        self.fixtures_btn.setText(t("fixtures.button"))
+        self._refresh_hints()
         self.show_path_cb.setText(t("cam.show_preview"))
         self.export_btn.setText(t("toolbar.export"))
 
@@ -480,6 +556,11 @@ class MainWindow(QMainWindow):
         preset_row.addWidget(self.save_btn)
         preset_row.addWidget(self.del_preset_btn)
         layout.addLayout(preset_row)
+        self.cam_hints = QLabel()
+        self.cam_hints.setWordWrap(True)
+        self.cam_hints.setObjectName("hintLabel")
+        self.cam_hints.setVisible(False)
+        layout.addWidget(self.cam_hints)
         form = QFormLayout()
         form.setContentsMargins(0, 4, 0, 2)
         form.setHorizontalSpacing(10)
@@ -492,8 +573,16 @@ class MainWindow(QMainWindow):
         self.entry_combo.addItem("", "plunge")
         self.entry_combo.currentIndexChanged.connect(self._refresh_toolpath)
         form.addRow(self.entry_label, self.entry_combo)
+        self.material_label = QLabel()
+        self.material_combo = QComboBox()
+        for key in ("carbon", "aluminium", "acrylic", "wood", "pcb", "generic"):
+            self.material_combo.addItem("", key)
+        self.material_combo.currentIndexChanged.connect(self._refresh_toolpath)
+        form.addRow(self.material_label, self.material_combo)
         specs = [
             ("tool_diameter", "cam.tool_diameter", 3.0, 0.5, 12.0, 0.5, 2),
+            ("flutes", "cam.flutes", 2, 1, 6, 1, 0),
+            ("stickout", "cam.stickout", 15.0, 3.0, 100.0, 1.0, 1),
             ("cut_depth", "cam.cut_depth", 3.0, 0.5, 50.0, 0.5, 2),
             ("step_down", "cam.step_down", 1.0, 0.1, 20.0, 0.1, 2),
             ("feed_rate", "cam.feed_rate", 800.0, 50.0, 5000.0, 50.0, 0),
@@ -533,6 +622,9 @@ class MainWindow(QMainWindow):
         self.layer_hint.setWordWrap(True)
         self.layer_hint.setObjectName("hintLabel")
         layout.addWidget(self.layer_hint)
+        self.fixtures_btn = QPushButton()
+        self.fixtures_btn.clicked.connect(self.edit_fixtures)
+        layout.addWidget(self.fixtures_btn)
         self._reload_presets()
 
         self.show_path_cb = QCheckBox()
@@ -635,7 +727,7 @@ class MainWindow(QMainWindow):
         self.slider.blockSignals(False)
         self._set_sim_enabled(True)
         self._apply_sim(0.0)
-        issues = check_program(prog, self.part, self.params().cut_depth, travel=self.controller.info.travel())
+        issues = self._collect_issues()
         self._show_issues(issues)
         self.statusBar().showMessage(
             t(
@@ -665,7 +757,10 @@ class MainWindow(QMainWindow):
         lines = []
         for i in issues:
             msg = t(i.key, **i.kwargs) if i.key else i.message
-            lines.append(t("sim.line", icon=icons[i.severity], line=i.line_no, msg=msg))
+            if i.line_no > 0:
+                lines.append(t("sim.line", icon=icons[i.severity], line=i.line_no, msg=msg))
+            else:
+                lines.append(f"{icons[i.severity]} {msg}")
         shown = lines[:4]
         if len(lines) > 4:
             shown.append(t("sim.more", n=len(lines) - 4))
@@ -919,10 +1014,7 @@ class MainWindow(QMainWindow):
         self._controller_info = info
         self._render_machine_info()
         if self.prog is not None and self._last_issues is not None:
-            issues = check_program(
-                self.prog, self.part, self.params().cut_depth, travel=info.travel()
-            )
-            self._show_issues(issues)
+            self._show_issues(self._collect_issues())
 
     def _render_machine_info(self) -> None:
         info = self._controller_info
@@ -1009,6 +1101,9 @@ class MainWindow(QMainWindow):
             pocket_stepover=s["pocket_stepover_pct"].value() / 100.0,
             drill_peck=s["drill_peck"].value(),
             arc_tolerance=s["arc_tolerance"].value(),
+            flutes=int(s["flutes"].value()),
+            stickout=s["stickout"].value(),
+            material=self.material_combo.currentData() or "carbon",
         )
 
     def _reload_presets(self, select: str | None = None) -> None:
@@ -1049,6 +1144,9 @@ class MainWindow(QMainWindow):
         self.entry_combo.blockSignals(True)
         self.entry_combo.setCurrentIndex(max(0, self.entry_combo.findData(params.entry)))
         self.entry_combo.blockSignals(False)
+        self.material_combo.blockSignals(True)
+        self.material_combo.setCurrentIndex(max(0, self.material_combo.findData(params.material)))
+        self.material_combo.blockSignals(False)
         self._refresh_toolpath()
 
     def _save_preset(self) -> None:
@@ -1136,9 +1234,43 @@ class MainWindow(QMainWindow):
         self.canvas.fit()
         self._refresh_toolpath()
 
+    def _refresh_hints(self) -> None:
+        hints = check_process(self.params())
+        icons = {"error": "✖", "warning": "⚠", "hint": "ℹ"}
+        lines = []
+        for i in hints:
+            msg = t(i.key, **i.kwargs) if i.key else i.message
+            lines.append(f"{icons[i.severity]} {msg}")
+        self.cam_hints.setText("\n".join(lines))
+        self.cam_hints.setVisible(bool(lines))
+
+    def edit_fixtures(self) -> None:
+        dlg = FixtureDialog(self.fixtures, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        self.fixtures = dlg.fixtures()
+        self._refresh_toolpath()
+        if self.prog is not None and self._last_issues is not None:
+            self._show_issues(self._collect_issues())
+
+    def _collect_issues(self) -> list[Issue]:
+        if self.prog is None:
+            return []
+        params = self.params()
+        issues = check_program(
+            self.prog,
+            self.part,
+            params.cut_depth,
+            travel=self.controller.info.travel(),
+            fixtures=self.fixtures,
+            tool_radius=params.tool_diameter / 2.0,
+        )
+        return issues + check_process(params)
+
     def _refresh_toolpath(self, *_args) -> None:
         if self.part is None:
             return
+        self._refresh_hints()
         if self.show_path_cb.isChecked():
             if self.prog is not None:
                 self._clear_program()

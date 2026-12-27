@@ -49,6 +49,27 @@ class Issue:
     kwargs: dict = field(default_factory=dict)
 
 
+@dataclass
+class Fixture:
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    height: float = 10.0
+
+
+# recommended chip load per tooth (mm), (min, max), by material group
+CHIP_LOAD: dict[str, tuple[float, float]] = {
+    "carbon": (0.01, 0.05),
+    "aluminium": (0.01, 0.05),
+    "acrylic": (0.015, 0.08),
+    "wood": (0.03, 0.15),
+    "pcb": (0.008, 0.03),
+    "generic": (0.01, 0.08),
+}
+STICKOUT_MARGIN = 2.0
+
+
 def _arc_points(
     x0: float, y0: float, x1: float, y1: float, i: float, j: float, r: float | None, cw: bool
 ) -> list[Point] | None:
@@ -121,11 +142,12 @@ def parse_gcode(text: str, source: str = "") -> GProgram:
         words = [(m.group(1), float(m.group(2))) for m in _WORD.finditer(line)]
         if not words:
             continue
-        gcodes = [int(v) for l, v in words if l == "G"]
+        gcodes = [v for l, v in words if l == "G"]
         mcodes = [int(v) for l, v in words if l == "M"]
         vals = {l: v for l, v in words if l not in ("G", "M", "N")}
 
         stop = False
+        tool_warned = False
         for m in mcodes:
             if m in (3, 4):
                 spindle_on = True
@@ -133,8 +155,24 @@ def parse_gcode(text: str, source: str = "") -> GProgram:
                 spindle_on = False
             elif m in (2, 30):
                 stop = True
-            elif m not in (0, 1, 6, 7, 8, 9):
+            elif m == 6:
+                tool_warned = True
+                warn(
+                    line_no,
+                    "GRBL does not support tool changes (M6); change the tool by hand and resume",
+                    "lint.toolchange",
+                    code="M6",
+                )
+            elif m not in (0, 1, 7, 8, 9):
                 warn(line_no, f"M{m} ignored", "warn.mcode_ignored", code=m)
+        if "T" in vals and not tool_warned:
+            code = f"T{vals['T']:g}"
+            warn(
+                line_no,
+                f"GRBL does not support tool changes ({code}); change the tool by hand and resume",
+                "lint.toolchange",
+                code=code,
+            )
         dwell = 0.0
         for g in gcodes:
             if g in (0, 1, 2, 3):
@@ -153,12 +191,37 @@ def parse_gcode(text: str, source: str = "") -> GProgram:
                 absolute = True
             elif g == 91:
                 absolute = False
-            elif g in (40, 49, 54, 55, 56, 57, 58, 59, 61, 80, 94):
+            elif g in (40, 43.1, 49, 54, 55, 56, 57, 58, 59, 61, 80, 91.1, 94):
                 pass
+            elif g in (41, 42):
+                code = f"G{g:g}"
+                warn(
+                    line_no,
+                    f"GRBL does not support cutter compensation ({code}); offset the toolpath in CAM",
+                    "lint.comp",
+                    code=code,
+                )
+            elif g in (43, 44):
+                code = f"G{g:g}"
+                warn(
+                    line_no,
+                    f"GRBL does not support tool length offset ({code})",
+                    "lint.tlo",
+                    code=code,
+                )
+            elif g in (73, 81, 82, 83, 98, 99):
+                code = f"G{g:g}"
+                warn(
+                    line_no,
+                    f"GRBL does not support canned cycle {code}; expand it into G0/G1 moves",
+                    "lint.canned",
+                    code=code,
+                )
             elif g == 93:
                 warn(line_no, "G93 inverse-time feed unsupported; using F rate", "warn.g93")
             else:
-                warn(line_no, f"G{g} ignored", "warn.gcode_ignored", code=g)
+                code = f"G{g:g}"
+                warn(line_no, f"{code} ignored", "warn.gcode_ignored", code=code)
         if "F" in vals:
             feed = vals["F"] * scale
 
@@ -289,6 +352,127 @@ def build_material(part):
     return mat
 
 
+def check_process(params) -> list[Issue]:
+    """Check cutting parameters: stick-out and chip load."""
+    from .i18n import t
+
+    issues: list[Issue] = []
+    depth = float(params.cut_depth)
+    stick = float(getattr(params, "stickout", 0.0) or 0.0)
+    if stick > 0:
+        if stick <= depth + 1e-9:
+            issues.append(
+                Issue(
+                    0,
+                    "error",
+                    f"collet reaches the stock top: stick-out {stick:g} mm <= cut depth {depth:g} mm",
+                    "issue.stickout_error",
+                    {"stickout": f"{stick:g}", "depth": f"{depth:g}"},
+                )
+            )
+        elif depth > stick - STICKOUT_MARGIN + 1e-9:
+            issues.append(
+                Issue(
+                    0,
+                    "warning",
+                    f"stick-out {stick:g} mm is tight: cut depth {depth:g} mm leaves under "
+                    f"{STICKOUT_MARGIN:g} mm collet clearance",
+                    "issue.stickout_warn",
+                    {"stickout": f"{stick:g}", "depth": f"{depth:g}"},
+                )
+            )
+    rpm = float(params.spindle_rpm)
+    flutes = max(1, int(getattr(params, "flutes", 2) or 2))
+    feed = float(params.feed_rate)
+    mat = str(getattr(params, "material", "generic") or "generic")
+    lo, hi = CHIP_LOAD.get(mat, CHIP_LOAD["generic"])
+    if rpm > 0 and feed > 0:
+        cl = feed / (rpm * flutes)
+        mat_name = t(f"material.{mat}") if mat in CHIP_LOAD else t("material.generic")
+        if cl < lo - 1e-9:
+            sug = lo * rpm * flutes
+            issues.append(
+                Issue(
+                    0,
+                    "hint",
+                    f"chip load {cl:.4f} mm/tooth is below the {mat} range {lo:g}-{hi:g}; "
+                    f"use feed >= {sug:.0f} mm/min ({rpm:g} rpm x {flutes} flutes)",
+                    "issue.chipload_low",
+                    {
+                        "cl": f"{cl:.4f}",
+                        "mat": mat_name,
+                        "lo": f"{lo:g}",
+                        "hi": f"{hi:g}",
+                        "feed": f"{sug:.0f}",
+                        "rpm": f"{rpm:g}",
+                        "flutes": flutes,
+                    },
+                )
+            )
+        elif cl > hi + 1e-9:
+            sug = hi * rpm * flutes
+            issues.append(
+                Issue(
+                    0,
+                    "hint",
+                    f"chip load {cl:.4f} mm/tooth is above the {mat} range {lo:g}-{hi:g}; "
+                    f"use feed <= {sug:.0f} mm/min ({rpm:g} rpm x {flutes} flutes)",
+                    "issue.chipload_high",
+                    {
+                        "cl": f"{cl:.4f}",
+                        "mat": mat_name,
+                        "lo": f"{lo:g}",
+                        "hi": f"{hi:g}",
+                        "feed": f"{sug:.0f}",
+                        "rpm": f"{rpm:g}",
+                        "flutes": flutes,
+                    },
+                )
+            )
+    return issues
+
+
+def _slice_xy(xy: list[Point], t0: float, t1: float) -> list[Point]:
+    cum = [0.0]
+    for a, b in zip(xy, xy[1:]):
+        cum.append(cum[-1] + hypot(b[0] - a[0], b[1] - a[1]))
+    total = cum[-1]
+
+    def at(fr: float) -> Point:
+        sv = min(max(fr, 0.0), 1.0) * total
+        k = max(0, min(bisect_right(cum, sv) - 1, len(xy) - 2))
+        span = cum[k + 1] - cum[k]
+        tt = 0.0 if span <= 1e-12 else (sv - cum[k]) / span
+        return (xy[k][0] + (xy[k + 1][0] - xy[k][0]) * tt, xy[k][1] + (xy[k + 1][1] - xy[k][1]) * tt)
+
+    pts = [at(t0)]
+    for k, c in enumerate(cum):
+        if t0 * total < c < t1 * total:
+            pts.append(xy[k])
+    pts.append(at(t1))
+    return pts
+
+
+def _below_geom(st: SimStep, height: float):
+    from shapely.geometry import LineString, Point
+
+    if min(st.z0, st.z1) >= height - 1e-9:
+        return None
+    if max(st.z0, st.z1) <= height + 1e-9:
+        t0, t1 = 0.0, 1.0
+    elif st.z0 < height:
+        t0, t1 = 0.0, (height - st.z0) / (st.z1 - st.z0)
+    else:
+        t0, t1 = (st.z0 - height) / (st.z0 - st.z1), 1.0
+    if len(st.xy) < 2 or st.len_xy <= 1e-9:
+        return Point(st.xy[0])
+    pts = _slice_xy(st.xy, t0, t1)
+    x0, y0 = pts[0]
+    if all(hypot(p[0] - x0, p[1] - y0) < 1e-9 for p in pts):
+        return Point(x0, y0)
+    return LineString(pts)
+
+
 def check_program(
     prog: GProgram,
     part=None,
@@ -297,8 +481,10 @@ def check_program(
     z_min: float = -50.0,
     z_max: float = 100.0,
     travel: tuple[float, float, float] | None = None,
+    fixtures: list[Fixture] | None = None,
+    tool_radius: float = 0.0,
 ) -> list[Issue]:
-    from shapely.geometry import LineString
+    from shapely.geometry import LineString, box
 
     if travel is not None:
         limit_x, limit_y, limit_z = (float(v) for v in travel)
@@ -308,13 +494,40 @@ def check_program(
         z_lo, z_hi = z_min, z_max
     issues: list[Issue] = []
     material = build_material(part) if part is not None and part.loops else None
+    fix_polys = []
+    for idx, fx in enumerate(fixtures or []):
+        x0, x1 = sorted((float(fx.x0), float(fx.x1)))
+        y0, y1 = sorted((float(fx.y0), float(fx.y1)))
+        if x1 - x0 <= 1e-9 or y1 - y0 <= 1e-9:
+            continue
+        poly = box(x0, y0, x1, y1)
+        if tool_radius > 0:
+            poly = poly.buffer(tool_radius)
+        fix_polys.append((idx + 1, float(fx.height), poly))
     air_count = 0
     air_first = 0
+    hit_fixtures: set[int] = set()
     for st in prog.steps:
         for fx, fy, fz in ((st.x0, st.y0, st.z0), (st.x1, st.y1, st.z1)):
             if abs(fx) > limit_x or abs(fy) > limit_y or fz < z_lo or fz > z_hi:
                 issues.append(Issue(st.line_no, "error", "exceeds soft limits", "issue.limits"))
                 break
+        if fix_polys and min(st.z0, st.z1) < max(fh for _, fh, _ in fix_polys):
+            for fno, fh, fpoly in fix_polys:
+                if fno in hit_fixtures or min(st.z0, st.z1) >= fh - 1e-9:
+                    continue
+                geom = _below_geom(st, fh)
+                if geom is not None and geom.intersects(fpoly):
+                    hit_fixtures.add(fno)
+                    issues.append(
+                        Issue(
+                            st.line_no,
+                            "error",
+                            f"tool hits fixture #{fno} below its height {fh:g} mm",
+                            "issue.fixture",
+                            {"n": fno, "height": f"{fh:g}"},
+                        )
+                    )
         if st.kind == "rapid":
             if st.len_xy > 0.5 and min(st.z0, st.z1) < 0:
                 if material is not None:

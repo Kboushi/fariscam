@@ -28,6 +28,9 @@ class CamParams:
     pocket_stepover: float = 0.45
     drill_peck: float = 1.0
     arc_tolerance: float = 0.02
+    flutes: int = 2
+    stickout: float = 15.0
+    material: str = "carbon"
 
 
 @dataclass
