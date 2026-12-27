@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دليل استخدام FarisCAM</title>
-<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAM ثنائي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAD و CAM ثنائي وثلاثي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -41,6 +41,8 @@
       <p class="group">الفحص والتشغيل</p>
       <a href="guide/simulate.html">المحاكاة والفحص</a>
       <a href="guide/machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">CAD وCAM ثلاثية الأبعاد</p>
+      <a href="guide/threed.html">CAD وCAM ثلاثية الأبعاد</a>
       <p class="group">الإعدادات والمراجع</p>
       <a href="guide/appearance.html">المظهر واللغة والاختصارات</a>
       <a href="guide/faq.html">الأسئلة الشائعة وحل المشكلات</a>
@@ -50,7 +52,7 @@
     <section class="hero">
       <p class="eyebrow">FARISCAM v0.1.0 · دليل الاستخدام</p>
       <h1>دليل استخدام FarisCAM</h1>
-      <p>FarisCAM تطبيق مكتبي لـ CAM ثنائي الأبعاد على macOS مخصّص لقطع صفائح CNC. يقسّم هذا الدليل إلى 10 فصول، لكل فصل صفحة مستقلة تشرح كل قسم مع لقطات الشاشة، لتأخذك من ملف DXF واحد خطوة بخطوة إلى ملف G-code مُتحقَّق منه — وإذا كانت لديك آلة حفر GRBL / FluidNC فيمكنك أيضاً الإرسال إليها مباشرة: ماذا تفعل أولاً وما الخطوة التالية.</p>
+      <p>FarisCAM تطبيق مكتبي لـ CAD و CAM على macOS مخصّص لقطع الصفائح CNC والقطع ثلاثي الأبعاد. يقسّم هذا الدليل إلى 11 فصلاً، لكل فصل صفحة مستقلة تشرح كل قسم مع لقطات الشاشة، لتأخذك من ملف DXF واحد خطوة بخطوة إلى ملف G-code مُتحقَّق منه — وإذا كانت لديك آلة حفر GRBL / FluidNC فيمكنك أيضاً الإرسال إليها مباشرة: ماذا تفعل أولاً وما الخطوة التالية.</p>
       <div class="hero-tags">
         <span>استيراد DXF والتعرّف على الكفافات</span>
         <span>المسارات وإعدادات العمليات المسبقة</span>
@@ -58,6 +60,7 @@
         <span>تصدير G-code متوافق مع GRBL</span>
         <span>المحاكاة وفحص البرنامج</span>
         <span>التحكم المباشر بـ GRBL / FluidNC</span>
+        <span>نمذجة ثلاثية الأبعاد وتشغيل CAM ثلاثي الأبعاد</span>
         <span>ست لغات للواجهة</span>
       </div>
     </section>
@@ -124,14 +127,21 @@
         <p>اتصل بجهاز تحكم GRBL / FluidNC عبر منفذ USB التسلسلي، وأرسل المهام مع حالة وتقدم مباشرين، واستخدم الإيقاف المؤقت والتصفير والطوارئ والفتح.</p>
       </a>
     </div>
+    <p class="group-title">CAD وCAM ثلاثية الأبعاد</p>
+    <div class="card-grid">
+      <a class="card" href="guide/threed.html">
+        <h3><span class="num">09</span>CAD وCAM ثلاثية الأبعاد</h3>
+        <p>صمّم القطع في مساحة العمل ثلاثية الأبعاد بالرسومات والمجسّم والجيب والتجويف والدوران والمصفوفات والشطف/التدوير والقشرة، وصدّر STL / STEP / OBJ أو مقطع DXF، ثم أنشئ مسارات ثلاثية الأبعاد وحاكِها وافحصها بأدوات القطع المسطحة والكروية وذات الأنف الدائري.</p>
+      </a>
+    </div>
     <p class="group-title">الإعدادات والمراجع</p>
     <div class="card-grid">
       <a class="card" href="guide/appearance.html">
-        <h3><span class="num">09</span>المظهر واللغة والاختصارات</h3>
+        <h3><span class="num">10</span>المظهر واللغة والاختصارات</h3>
         <p>مظهر macOS الفاتح / الداكن، وست لغات للواجهة (العربية من اليمين إلى اليسار)، وجميع اختصارات لوحة المفاتيح والفأرة، ونافذة حول.</p>
       </a>
       <a class="card" href="guide/faq.html">
-        <h3><span class="num">10</span>الأسئلة الشائعة وحل المشكلات</h3>
+        <h3><span class="num">11</span>الأسئلة الشائعة وحل المشكلات</h3>
         <p>سير العمل الكامل في صفحة واحدة، وقائمة الفحص قبل النزول على المادة، وحلول أكثر مشكلات DXF والمسار والمحاكاة والتشغيل واللغة.</p>
       </a>
       <a class="card" href="guide/overview.html#menus">

@@ -1,5 +1,5 @@
 UI = {
-    "meta_description": "Manuel d'utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.",
+    "meta_description": "Manuel d'utilisation de FarisCAM, application macOS de CAO et FAO 2D/3D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.",
     "brand_sub": "Manuel d'utilisation",
     "nav_aria": "Changer le sommaire",
     "quick": "Démarrage rapide",
@@ -7,6 +7,7 @@ UI = {
         "start": "Pour commencer",
         "workflow": "Le cœur du flux de travail",
         "run": "Vérifier et usiner",
+        "threed": "CAO et FAO 3D",
         "reference": "Réglages et référence",
     },
     "footer": "Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise",
@@ -15,7 +16,7 @@ UI = {
     "home": "Accueil du manuel",
     "hero_eyebrow": "FARISCAM v0.1.0 · MANUEL D'UTILISATION",
     "hero_title": "Manuel d'utilisation de FarisCAM",
-    "hero_p": "FarisCAM est une application de bureau macOS de CAM 2D pour la découpe de tôles sur CNC. Ce manuel est composé de 10 chapitres indépendants et illustrés qui vous mènent, étape par étape, d'un dessin DXF à une machine : quoi faire d'abord, quoi faire ensuite — jusqu'à l'envoi direct vers votre fraiseuse GRBL / FluidNC.",
+    "hero_p": "FarisCAM est une application de bureau macOS de CAO et FAO 2D/3D pour la découpe de tôles et le fraisage 3D sur CNC. Ce manuel est composé de 11 chapitres indépendants et illustrés qui vous mènent, étape par étape, d'un dessin DXF à une machine : quoi faire d'abord, quoi faire ensuite — jusqu'à l'envoi direct vers votre fraiseuse GRBL / FluidNC.",
     "hero_tags": [
         "Import DXF et analyse des contours",
         "Trajectoires et préréglages",
@@ -23,6 +24,7 @@ UI = {
         "Export G-code compatible GRBL",
         "Simulation et contrôle du programme",
         "Contrôle machine GRBL / FluidNC",
+        "Modélisation CAO 3D et FAO 3D",
         "Six langues d'interface",
     ],
     "hero_img_alt": "Vue d'ensemble de la fenêtre principale de FarisCAM avec 7 repères numérotés",
@@ -861,3 +863,9 @@ CHAPTERS["faq"] = {
     </ul>
     """,
 }
+
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from fariscam_docs_3d import CHAPTERS_3D
+CHAPTERS["threed"] = CHAPTERS_3D['fr']

@@ -1,5 +1,5 @@
 UI = {
-    "meta_description": "FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。",
+    "meta_description": "FarisCAM macOS 桌面 2D/3D CAD & CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。",
     "brand_sub": "操作文档",
     "nav_aria": "切换目录",
     "quick": "快速开始",
@@ -7,6 +7,7 @@ UI = {
         "start": "开始",
         "workflow": "核心流程",
         "run": "检查与加工",
+        "threed": "3D CAD 与 CAM",
         "reference": "设置与参考",
     },
     "footer": "FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面",
@@ -15,7 +16,7 @@ UI = {
     "home": "文档首页",
     "hero_eyebrow": "FARISCAM v0.1.0 · 操作文档",
     "hero_title": "FarisCAM 操作文档",
-    "hero_p": "FarisCAM 是一款 macOS 桌面 2D CAM 应用，用于 CNC 板材切割。本手册分为 10 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。",
+    "hero_p": "FarisCAM 是一款 macOS 桌面 2D/3D CAD & CAM 应用，用于 CNC 板材切割与三维加工。本手册分为 11 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。",
     "hero_tags": [
         "DXF 导入与轮廓识别",
         "刀路与工艺预设",
@@ -23,6 +24,7 @@ UI = {
         "兼容 GRBL 的 G 代码导出",
         "仿真与程序检查",
         "GRBL / FluidNC 联机控制",
+        "3D 建模与 3D CAM",
         "六种界面语言",
     ],
     "hero_img_alt": "FarisCAM 主界面总览，带 7 处编号标注",
@@ -861,3 +863,9 @@ CHAPTERS["faq"] = {
     </ul>
     """,
 }
+
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from fariscam_docs_3d import CHAPTERS_3D
+CHAPTERS["threed"] = CHAPTERS_3D['zh']

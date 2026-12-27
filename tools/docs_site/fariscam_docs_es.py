@@ -1,5 +1,5 @@
 UI = {
-    "meta_description": "Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.",
+    "meta_description": "Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAD y CAM 2D/3D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.",
     "brand_sub": "Manual de usuario",
     "nav_aria": "Cambiar índice",
     "quick": "Inicio rápido",
@@ -7,6 +7,7 @@ UI = {
         "start": "Para empezar",
         "workflow": "El flujo principal",
         "run": "Verificar y mecanizar",
+        "threed": "CAD y CAM 3D",
         "reference": "Ajustes y referencia",
     },
     "footer": "Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa",
@@ -15,7 +16,7 @@ UI = {
     "home": "Inicio del manual",
     "hero_eyebrow": "FARISCAM v0.1.0 · MANUAL DE USUARIO",
     "hero_title": "Manual de usuario de FarisCAM",
-    "hero_p": "FarisCAM es una aplicación de escritorio macOS de CAM 2D para cortar chapa en CNC. Este manual tiene 10 capítulos independientes e ilustrados que te llevan paso a paso de un dibujo DXF a una máquina: qué hacer primero y qué hacer después, incluido el envío directo a tu fresadora GRBL / FluidNC.",
+    "hero_p": "FarisCAM es una aplicación de escritorio macOS de CAD y CAM 2D/3D para cortar chapa y fresar en 3D con CNC. Este manual tiene 11 capítulos independientes e ilustrados que te llevan paso a paso de un dibujo DXF a una máquina: qué hacer primero y qué hacer después, incluido el envío directo a tu fresadora GRBL / FluidNC.",
     "hero_tags": [
         "Importación DXF y análisis de contornos",
         "Trayectorias y preajustes de proceso",
@@ -23,6 +24,7 @@ UI = {
         "Exportación de G-code compatible con GRBL",
         "Simulación y comprobación del programa",
         "Control de máquina GRBL / FluidNC",
+        "Modelado CAD 3D y CAM 3D",
         "Seis idiomas de interfaz",
     ],
     "hero_img_alt": "Vista general de la ventana principal de FarisCAM con 7 llamadas numeradas",
@@ -861,3 +863,9 @@ CHAPTERS["faq"] = {
     </ul>
     """,
 }
+
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from fariscam_docs_3d import CHAPTERS_3D
+CHAPTERS["threed"] = CHAPTERS_3D['es']

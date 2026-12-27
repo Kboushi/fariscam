@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD y CAM 3D · Manual de FarisCAM</title>
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAD y CAM 2D/3D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Cambiar índice">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manual de usuario</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Inicio rápido</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/threed.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/threed.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/threed.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/threed.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/threed.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="threed.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Para empezar</p>
+      <a href="overview.html">Vista general e inicio rápido</a>
+      <a href="install.html">Instalación, inicio y archivos</a>
+      <p class="group">El flujo principal</p>
+      <a href="dxf.html">Importar DXF y análisis de contornos</a>
+      <a href="toolpath.html">Trayectorias y preajustes</a>
+      <a href="nest.html">Anidado en chapa</a>
+      <a href="export.html">Exportar G-code</a>
+      <p class="group">Verificar y mecanizar</p>
+      <a href="simulate.html">Simulación y verificación</a>
+      <a href="machine.html">Control GRBL / FluidNC</a>
+      <p class="group">CAD y CAM 3D</p>
+      <a class="active" href="threed.html">CAD y CAM 3D</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Aspecto, idioma y atajos</a>
+      <a href="faq.html">Preguntas frecuentes y solución de problemas</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Inicio del manual</a> / CAD y CAM 3D</p>
+    <h1>CAD y CAM 3D</h1>
+    <p class="lead">FarisCAM no es solo una cortadora de chapa 2D: el espacio de trabajo 3D permite construir una pieza a partir de una pila de operaciones sencillas, revisarla en una vista 3D orientable, desbastarla y acabarla con estrategias 3D y verificar el programa con una simulación de arranque de material antes de cortar nada. Este capítulo recorre las operaciones de modelado, los formatos de archivo, los controles de vista, el panel de CAM 3D y las comprobaciones 3D adicionales.</p>
+
+
+    <h2 id="open">1. Abrir el espacio de trabajo 3D</h2>
+    <p>FarisCAM tiene dos espacios de trabajo en la misma ventana: el <strong>espacio 2D</strong> para cortar chapa y el <strong>espacio 3D</strong> para piezas sólidas. Cambia con <strong>View → 3D Workspace</strong> (<kbd>⌘2</kbd>) y vuelve con <strong>View → 2D Workspace</strong> (<kbd>⌘1</kbd>). En 3D el centro de la ventana muestra una vista 3D orientable en lugar del lienzo, y la tercera pestaña del inspector, <strong>3D</strong>, pasa a estar activa. La pieza, el programa y los parámetros 2D se conservan mientras no estás allí.</p>
+    <p>La primera vez que abres el espacio 3D, FarisCAM carga la pieza de ejemplo integrada <code>demo_plate</code>: una placa de 60 × 40 mm, de 4 mm de grosor, con una cajera rectangular, un taladro pasante y una cúpula de revolución (unos 9 mm de alto en total). Vuelve a cargarla cuando quieras con <strong>Demo part</strong> en la pestaña 3D.</p>
+    <figure class="shot">
+      <img src="../../images/3d-model.png" alt="Espacio de trabajo 3D con la pieza de ejemplo">
+      <figcaption><b>Figura 11-1</b>　El espacio de trabajo 3D: vista del modelo a la izquierda y lista de operaciones con el formulario Add feature en la pestaña 3D del inspector a la derecha</figcaption>
+    </figure>
+    <div class="note">
+      <span class="tag">Nota</span>El sólido 3D se basa en un <b>núcleo de campo de alturas</b>: cada celda de una rejilla de 0,5 mm guarda una altura superior e inferior, y de ahí se genera la malla. Placas, resaltes, cajeras, taladros, chaflanes, redondeos, carcasas y formas de revolución funcionan bien, pero no se admiten voladizos, socavados ni cavidades cerradas. Piénsalo como un editor de piezas para fresado de 3 ejes, no como un sustituto de SolidWorks o Fusion.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zona</th><th>Dónde</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td>Vista 3D</td><td>Centro de la ventana</td><td>Muestra el sólido, la trayectoria 3D y el bruto simulado: orbitar, desplazar, zoom, corte, medir.</td></tr>
+          <tr><td>Model</td><td>Inspector → 3D → Model</td><td>Lista de operaciones (casilla marcada = incluida), subir / bajar, eliminar, deshacer / rehacer, <strong>Demo part</strong>, <strong>Import STL / OBJ…</strong> y dimensiones · volumen · número de triángulos.</td></tr>
+          <tr><td>Add feature</td><td>Inspector → 3D → Add feature</td><td>Elige una Operation, rellena los campos aplicables y pulsa <strong>Add</strong>.</td></tr>
+          <tr><td>Export model</td><td>Inspector → 3D → Export model</td><td>Exporta el sólido actual a <strong>STL</strong>, <strong>STEP</strong>, <strong>OBJ</strong> o <strong>Section DXF</strong>.</td></tr>
+          <tr><td>View</td><td>Inspector → 3D → View</td><td>Estilo de visualización, corte, modo medir, <strong>Fit view</strong>.</td></tr>
+          <tr><td>3D CAM</td><td>Inspector → 3D → 3D CAM</td><td>Estrategia, fresa y parámetros; <strong>Generate 3D toolpath</strong>, <strong>Simulate stock removal</strong>, <strong>Export G-code…</strong>; línea de movimientos e indicadores.</td></tr>
+          <tr><td>Panel de simulación</td><td>Parte inferior de la ventana</td><td>Reproducción del programa 3D simulado y resultados de las comprobaciones automáticas, igual que en 2D.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="build">2. Construir una pieza: operaciones</h2>
+    <p>Una pieza es una <strong>pila de operaciones</strong>. En la zona Add feature elige una <strong>Operation</strong> — el formulario solo muestra los campos que necesita —, rellénalos y pulsa <strong>Add</strong>. La operación se añade al final de la lista Model y el sólido se reconstruye al instante. Las operaciones se aplican de arriba abajo, así que el orden importa. Marca o desmarca para incluir o saltar una operación, usa ↑ ↓ para reordenar, ✕ para eliminar y ↶ ↷ para deshacer / rehacer (hasta 50 pasos).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Operación</th><th>Campos</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td>Extrude</td><td>Shape, Size A, Size B, X, Y, Base Z, Height</td><td>Añade material dentro del croquis, desde Base Z hasta Base Z + Height.</td></tr>
+          <tr><td>Pocket</td><td>Shape, Size A, Size B, X, Y, Depth, Through</td><td>Elimina material desde la cara superior del sólido una profundidad Depth. Con Through marcado — o si Depth supera el espesor — la zona se corta por completo.</td></tr>
+          <tr><td>Trim to sketch</td><td>Shape, Size A, Size B, X, Y</td><td>Conserva solo la parte del sólido que cae dentro del croquis.</td></tr>
+          <tr><td>Revolve</td><td>Profile, Size A (radio), Height, X, Y, Base Z</td><td>Gira un perfil (Dome, Cone, Cylinder, Taper) alrededor de un eje vertical en (X, Y), empezando en Base Z.</td></tr>
+          <tr><td>Chamfer / Fillet</td><td>Size</td><td>Achaflana / redondea las aristas superiores de todo el sólido actual.</td></tr>
+          <tr><td>Shell</td><td>Wall</td><td>Vacía el sólido actual desde arriba: las paredes interiores bajan hasta el espesor Wall; las zonas más finas que Wall se abren.</td></tr>
+          <tr><td>Pattern</td><td>Count, Step X, Step Y, Circular, X, Y</td><td>Repite la operación seleccionada en la lista Model. Lineal: Count copias adicionales en (k·Step X, k·Step Y). Circular: Count posiciones repartidas alrededor de (X, Y) cada 360°/Count (la última coincide con la original).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Las <strong>formas de croquis</strong> están centradas en (X, Y): Rectangle (Size A = ancho, Size B = alto), Circle (Size A = diámetro), Slot (Size A = longitud total, Size B = ancho), Polygon (Size A = radio de la circunferencia circunscrita, Size B = número de lados).</p>
+    <div class="tip">
+      <span class="tag">Consejo</span>Las casillas de la lista Model sirven para comparar al vuelo: desmarca un chaflán o una carcasa para ver la pieza sin ella y vuelve a marcarla. Pattern necesita una fila seleccionada: elige primero la operación y luego añade la matriz.
+    </div>
+    <p><strong>Import STL / OBJ…</strong> carga una malla de triángulos y la añade como una única operación Mesh, de modo que un modelo existente se puede mecanizar o combinar con las operaciones anteriores. La barra de estado indica el número de triángulos.</p>
+
+    <h2 id="files">3. Exportar e importar archivos</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Botón Export model</th><th>Formato</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td>STL</td><td>STL binario de la malla mostrada</td><td>Impresión 3D y otras herramientas CAM o de laminado.</td></tr>
+          <tr><td>STEP</td><td>Archivo de texto STEP AP214 (ISO-10303-21, FACETED_BREP + CLOSED_SHELL)</td><td>Programas CAD que esperan STEP en lugar de STL.</td></tr>
+          <tr><td>OBJ</td><td>Malla de triángulos Wavefront OBJ</td><td>Renderizadores y editores de mallas.</td></tr>
+          <tr><td>Section DXF</td><td>Polilíneas cerradas en la capa <code>SECTION</code>: el sólido cortado en <strong>Section Z</strong></td><td>Abre el archivo en el espacio 2D (<strong>Open DXF…</strong>) para anidar o cortar la sección como un contorno 2D normal.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>La sección usa la altura indicada en <strong>View → Section Z (mm)</strong>, esté marcada o no la casilla Section cut. Al guardar, la barra de estado confirma cuántos contornos se escribieron.</p>
+
+    <h2 id="view">4. Controles de la vista 3D</h2>
+    <ul class="checks">
+      <li><strong>Display</strong>: <em>Shaded</em> (sombreado), <em>Wireframe</em> (alambre) o <em>Translucent</em> (translúcido).</li>
+      <li><strong>Section cut</strong> + <strong>Section Z (mm)</strong>: corta el modelo a esa altura y dibuja el contorno del corte, para ver dentro de cajeras y taladros.</li>
+      <li><strong>Measure</strong>: márcalo y haz clic en dos puntos del modelo. La línea bajo la casilla muestra primero «Click the second point» y luego la distancia y ΔX / ΔY / ΔZ en milímetros. Haz clic de nuevo para una nueva medición o desmarca Measure para volver a orbitar.</li>
+      <li><strong>Fit view</strong>: reencuadra la pieza (también doble clic o <kbd>F</kbd>).</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ratón / tecla</th><th>Acción</th></tr></thead>
+        <tbody>
+          <tr><td>Arrastrar con el izquierdo</td><td>Orbitar el modelo</td></tr>
+          <tr><td>Arrastrar con el derecho, o <kbd>Shift</kbd> + arrastrar izquierdo</td><td>Desplazar la vista</td></tr>
+          <tr><td>Rueda del ratón</td><td>Acercar / alejar</td></tr>
+          <tr><td>Teclas de flecha</td><td>Girar en pasos de 4°</td></tr>
+          <tr><td>Doble clic o <kbd>F</kbd></td><td>Ajustar el modelo a la vista</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>El estilo de visualización y el corte se aplican a la vista del modelo solo. Mientras hay un programa simulado cargado, la vista 3D muestra en su lugar la malla del bruto restante y la trayectoria.</p>
+
+    <h2 id="cam">5. Panel de CAM 3D</h2>
+    <p>Desplaza la pestaña 3D hasta la zona <strong>3D CAM</strong>. Elige una <strong>Strategy</strong> y un <strong>Cutter</strong>, ajusta los parámetros y pulsa <strong>Generate 3D toolpath</strong> para ver la trayectoria en la vista 3D (la línea bajo los botones indica los movimientos y la longitud de corte). <strong>Simulate stock removal</strong> y <strong>Export G-code…</strong> generan la misma trayectoria y la usan directamente.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Estrategia</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td>2.5D layers</td><td>Desbaste nivel a nivel desde la cara superior del bruto (fresa plana) — para placas, cajeras y resaltes.</td></tr>
+          <tr><td>Rough waterline</td><td>Desbaste por contornos a Z constante en cada paso de Z, dejando Allowance para el acabado.</td></tr>
+          <tr><td>Rough parallel</td><td>Desbaste en pasadas paralelas en cada paso de Z, dejando Allowance.</td></tr>
+          <tr><td>Finish parallel</td><td>Pasadas paralelas a lo largo de X o Y (Direction) siguiendo la superficie.</td></tr>
+          <tr><td>Finish waterline</td><td>Pasadas de contorno a Z constante cada paso de Z sobre la superficie — bueno para paredes y zonas empinadas.</td></tr>
+          <tr><td>Finish projection</td><td>Lazos concéntricos desplazados y proyectados sobre la superficie con el espaciado Stepover — bueno para contornos 3D y cajeras.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campo</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td>Cutter</td><td><em>Flat end mill</em> (fresa plana), <em>Ball nose</em> (fresa de bola) o <em>Bull nose</em> (fresa de punta redonda).</td></tr>
+          <tr><td>Corner R (mm)</td><td>Radio de esquina de una fresa de punta redonda; 0 toma la mitad del radio de la herramienta. Las fresas planas y de bola lo ignoran.</td></tr>
+          <tr><td>Z step (mm)</td><td>Altura entre niveles de desbaste y pasadas waterline.</td></tr>
+          <tr><td>Stepover (mm, 0 = auto)</td><td>Distancia entre pasadas paralelas; 0 la calcula desde Scallop.</td></tr>
+          <tr><td>Scallop (mm)</td><td>Altura de cresta admitida entre pasadas. Con Stepover = 0, una fresa de bola o de punta redonda aplica la fórmula de cuerda para esa cresta; una fresa plana usa el 60 % de su diámetro.</td></tr>
+          <tr><td>Allowance (mm)</td><td>Material que 2.5D layers / Rough waterline / Rough parallel dejan en la superficie para el acabado.</td></tr>
+          <tr><td>Path step (mm)</td><td>Paso de muestreo a lo largo de la superficie (limitado a la mitad de la celda de rejilla).</td></tr>
+          <tr><td>Direction</td><td>Along X o Along Y: dirección de las pasadas para las estrategias paralelas.</td></tr>
+          <tr><td>Stock top (mm, 0 = auto)</td><td>Cara superior del bruto. 0 usa el punto más alto del modelo; un valor mayor empieza el desbaste más arriba y sube la Z = 0 del G-code a la cara superior del bruto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Nota</span>El CAM 3D escribe el G-code con Z = Z del modelo − altura del bruto, de modo que la cara superior del bruto es Z = 0, igual que la cara superior de la chapa en 2D. Safe Z, avance, penetración, husillo y postprocesador vienen de la pestaña CAM; el diámetro de herramienta de Tool diameter en la pestaña CAM (o de la tabla de herramientas).
+    </div>
+
+    <h2 id="sim">6. Simulación, comprobaciones y exportación</h2>
+    <p><strong>Simulate stock removal</strong> convierte la trayectoria en G-code con el postprocesador actual, lo carga en el simulador y muestra el bruto restante como una malla gris con el marcador de herramienta moviéndose por ella. El panel de simulación funciona como en 2D: reiniciar, reproducir / pausar, siguiente movimiento, deslizador de tiempo, velocidad (1×–300×), tiempo transcurrido / total y Z.</p>
+    <figure class="shot">
+      <img src="../../images/3d-simulation.png" alt="Simulación 3D de arranque de material al 60 % con trayectoria e indicadores">
+      <figcaption><b>Figura 11-2</b>　Programa 3D simulado al 60 %: malla del bruto restante, trayectoria, ajustes de CAM 3D y la línea de indicadores en directo</figcaption>
+    </figure>
+    <p>Mientras reproduces o arrastras el deslizador, la línea bajo los botones de 3D CAM muestra los indicadores en directo, por ejemplo <code>t 5:04 · removed 7546 mm³ · residual 4676.1 mm³ · overcut 5.58 mm³</code>: volumen ya eliminado del bruto, volumen que sigue por encima de la superficie objetivo (el desbaste deja resto a propósito) y volumen cortado dentro del modelo (sobrecorte).</p>
+    <p>Las comprobaciones automáticas del panel añaden estas reglas 3D a las de 2D:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mensaje</th><th>Nivel</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td>movimiento rápido por debajo de la cara superior del bruto que cruza la pieza</td><td>✖ error</td><td>Un movimiento G0 atraviesa el bruto por debajo de su cara superior.</td></tr>
+          <tr><td>cortes por debajo de la base del bruto (Z &lt; −…)</td><td>⚠ aviso</td><td>Un corte baja por debajo de la base del bruto.</td></tr>
+          <tr><td>cortes … mm por debajo de la superficie del modelo</td><td>✖ error</td><td>La fresa muerde la pieza más allá de la tolerancia (máx(0,05 mm, 0,3 × celda de rejilla)).</td></tr>
+          <tr><td>pinza / portaherramientas golpea la pieza — voladizo … mm demasiado corto</td><td>✖ error</td><td>El portaherramientas (radio 10 mm) alcanza la pieza: aumenta Stick-out en la pestaña CAM o usa una herramienta más corta.</td></tr>
+          <tr><td>bridas, límites software, consejos de proceso</td><td>como en 2D</td><td>Las reglas de la fase 9 también se aplican a los programas 3D.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Export G-code…</strong> (en la zona 3D CAM, o en la barra de herramientas / <kbd>⌘S</kbd> mientras el espacio 3D está activo) escribe el programa 3D en un archivo <code>.nc</code> con el formato del postprocesador elegido y ejecuta el lint de exportación, igual que en 2D.</p>
+    <p>El modelo 3D, los ajustes de CAM 3D y el espacio de trabajo activo se guardan en los archivos de proyecto <code>.fariscam</code> (<strong>File → Save project…</strong>). Abrir un proyecto 3D vuelve directamente al espacio 3D con el modelo y los ajustes restaurados; un proyecto 2D también puede llevar consigo un modelo 3D.</p>
+
+    <h2 id="tips">7. Consejos y límites</h2>
+    <ul class="checks">
+      <li>Simula siempre antes de cortar; en una pasada de acabado el sobrecorte debe quedar en 0 mm³ y el resto debe tender a 0.</li>
+      <li>Deja Stepover en 0 y controla la densidad de las pasadas de acabado con Scallop (altura de cresta en mm; 0,05 mm es un buen punto de partida para una fresa de bola).</li>
+      <li>Trabajo en dos etapas: desbasta con 2.5D layers o Rough waterline dejando Allowance de 0,2–0,3 mm y luego acaba con Finish parallel (superficies planas o suaves) o Finish waterline / Finish projection (paredes empinadas y contornos 3D).</li>
+      <li>Mira los indicadores en directo tras cada cambio — el panel de CAM 3D y el modelo 3D se mantienen al cambiar entre 2D y 3D.</li>
+      <li>El núcleo es un campo de alturas sobre una rejilla de 0,5 mm: las paredes verticales aparecen como pequeños escalones que siguen las estrategias de acabado, y no se pueden modelar voladizos, taladros laterales ni cavidades internas.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="machine.html"><span class="lbl">← Anterior</span><span class="ttl">Control GRBL / FluidNC</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">Siguiente →</span><span class="ttl">Aspecto, idioma y atajos</span></a>
+    </nav>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.1.0 · capturas en interfaz inglesa</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

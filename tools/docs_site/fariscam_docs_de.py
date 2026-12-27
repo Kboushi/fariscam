@@ -1,5 +1,5 @@
 UI = {
-    "meta_description": "Benutzerhandbuch für die macOS-Desktop-App FarisCAM (2D-CAM): bebilderte Kapitel nach Funktionen, mit englischen Screenshots und Schritt-für-Schritt-Anleitungen.",
+    "meta_description": "Benutzerhandbuch für die macOS-Desktop-App FarisCAM (2D/3D-CAD & CAM): bebilderte Kapitel nach Funktionen, mit englischen Screenshots und Schritt-für-Schritt-Anleitungen.",
     "brand_sub": "Benutzerhandbuch",
     "nav_aria": "Inhaltsverzeichnis wechseln",
     "quick": "Schnellstart",
@@ -7,6 +7,7 @@ UI = {
         "start": "Erste Schritte",
         "workflow": "Der Kern-Workflow",
         "run": "Prüfen und fräsen",
+        "threed": "3D-CAD & CAM",
         "reference": "Einstellungen & Nachschlagen",
     },
     "footer": "FarisCAM-Handbuch · für FarisCAM v0.1.0 · Screenshots in englischer Oberfläche",
@@ -15,7 +16,7 @@ UI = {
     "home": "Startseite des Handbuchs",
     "hero_eyebrow": "FARISCAM v0.1.0 · BENUTZERHANDBUCH",
     "hero_title": "FarisCAM-Benutzerhandbuch",
-    "hero_p": "FarisCAM ist eine macOS-Desktop-App für 2D-CAM zum CNC-Plattenzuschnitt. Dieses Handbuch besteht aus 10 eigenständigen, bebilderten Kapiteln und führt dich von einer DXF-Zeichnung Schritt für Schritt zu einer geprüften G-Code-Datei — und mit einer GRBL-/FluidNC-Fräse direkt bis auf die Maschine: was zuerst zu tun ist und was als Nächstes kommt.",
+    "hero_p": "FarisCAM ist eine macOS-Desktop-App für 2D/3D-CAD & CAM zum CNC-Plattenzuschnitt und 3D-Fräsen. Dieses Handbuch besteht aus 11 eigenständigen, bebilderten Kapiteln und führt dich von einer DXF-Zeichnung Schritt für Schritt zu einer geprüften G-Code-Datei — und mit einer GRBL-/FluidNC-Fräse direkt bis auf die Maschine: was zuerst zu tun ist und was als Nächstes kommt.",
     "hero_tags": [
         "DXF-Import & Konturerkennung",
         "Werkzeugwege & Prozess-Voreinstellungen",
@@ -23,6 +24,7 @@ UI = {
         "GRBL-kompatibler G-Code-Export",
         "Simulation & Programmprüfung",
         "GRBL-/FluidNC-Maschinensteuerung",
+        "3D-CAD-Modellierung &amp; 3D-CAM",
         "Sechs Oberflächensprachen",
     ],
     "hero_img_alt": "Überblick über das FarisCAM-Hauptfenster mit 7 nummerierten Markierungen",
@@ -861,3 +863,9 @@ CHAPTERS["faq"] = {
     </ul>
     """,
 }
+
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from fariscam_docs_3d import CHAPTERS_3D
+CHAPTERS["threed"] = CHAPTERS_3D['de']

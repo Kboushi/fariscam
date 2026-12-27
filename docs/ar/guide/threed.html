@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD وCAM ثلاثية الأبعاد · دليل FarisCAM</title>
+<meta name="description" content="دليل استخدام تطبيق FarisCAM المكتبي لـ CAD و CAM ثنائي وثلاثي الأبعاد على macOS: دروس مصوّرة مقسّمة حسب الوظائف، مع لقطات شاشة بالإنجليزية وخطوات عملية.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="تبديل الفهرس">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/threed.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/threed.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="threed.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/threed.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/threed.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/threed.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البداية</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="install.html">التثبيت والتشغيل والملفات</a>
+      <p class="group">سير العمل الأساسي</p>
+      <a href="dxf.html">استيراد DXF والتعرّف على الكفافات</a>
+      <a href="toolpath.html">معلمات المسار والإعدادات المسبقة</a>
+      <a href="nest.html">ترتيب القطع على الصفيحة</a>
+      <a href="export.html">تصدير G-code</a>
+      <p class="group">الفحص والتشغيل</p>
+      <a href="simulate.html">المحاكاة والفحص</a>
+      <a href="machine.html">التحكم المباشر بـ GRBL / FluidNC</a>
+      <p class="group">CAD وCAM ثلاثية الأبعاد</p>
+      <a class="active" href="threed.html">CAD وCAM ثلاثية الأبعاد</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+      <a href="faq.html">الأسئلة الشائعة وحل المشكلات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">الصفحة الرئيسية للدليل</a> / CAD وCAM ثلاثية الأبعاد</p>
+    <h1>CAD وCAM ثلاثية الأبعاد</h1>
+    <p class="lead">FarisCAM ليس أداة قطع صفائح ثنائية الأبعاد فقط: فمساحة العمل ثلاثية الأبعاد تتيح لك بناء القطعة من مجموعة سمات بسيطة، وفحصها في عرض ثلاثي الأبعاد قابل للتدوير، وتنفيذ التخشين والتشطيب باستراتيجيات ثلاثية الأبعاد، والتحقق من البرنامج بمحاكاة إزالة المعدن قبل القطع. يستعرض هذا الفصل سمات النمذجة وصيغ الملفات وعناصر التحكم في العرض ولوحة CAM ثلاثي الأبعاد وفحوصاتها الإضافية.</p>
+
+
+    <h2 id="open">1. فتح مساحة العمل ثلاثية الأبعاد</h2>
+    <p>يضم FarisCAM مساحتَي عمل داخل النافذة نفسها: <strong>مساحة العمل ثنائية الأبعاد</strong> لقطع الصفائح و<strong>مساحة العمل ثلاثية الأبعاد</strong> للقطع المجسّمة. بدّل عبر <strong>View → 3D Workspace</strong> (<kbd>⌘2</kbd>) وارجع عبر <strong>View → 2D Workspace</strong> (<kbd>⌘1</kbd>). في الوضع ثلاثي الأبعاد يعرض وسط النافذة عرضاً ثلاثي الأبعاد قابلاً للتدوير بدل اللوحة، وتُفتح علامة التبويب الثالثة <strong>3D</strong> في المفتش تلقائياً، مع الاحتفاظ بالقطعة والبرنامج والإعدادات ثنائية الأبعاد كما هي.</p>
+    <p>عند الدخول إلى مساحة العمل ثلاثية الأبعاد لأول مرة تُحمَّل القطعة التجريبية المدمجة <code>demo_plate</code>: لوحة 60 × 40 مم بسماكة 4 مم فيها جيب مستطيل وثقب نافذ وقبة ناتجة عن الدوران (بارتفاع إجمالي نحو 9 مم). يمكنك إعادة تحميلها في أي وقت بزر <strong>Demo part</strong> في علامة تبويب 3D.</p>
+    <figure class="shot">
+      <img src="../../images/3d-model.png" alt="مساحة العمل ثلاثية الأبعاد مع القطعة التجريبية">
+      <figcaption><b>شكل 11-1</b>　مساحة العمل ثلاثية الأبعاد: العرض ثلاثي الأبعاد على اليسار وقائمة السمات ونموذج إضافة سمة في علامة تبويب 3D على اليمين</figcaption>
+    </figure>
+    <div class="note">
+      <span class="tag">ملاحظة</span>يُبنى المجسّم ثلاثي الأبعاد على <b>نواة حقل ارتفاع</b>: كل خلية شبكة بقياس 0.5 مم تخزّن ارتفاعاً علوياً وسفلياً، وتُولَّد الشبكة منهما. اللوحات والنتوءات والجيوب والثقوب والشطف والتدوير والقشور والأشكال الدورانية كلها تعمل جيداً، لكن لا تُدعم البروزات والتجويفات السفلية والتجاويف المغلقة. اعتبرها محرر قطع للتفريز ثلاثي المحاور، وليست بديلاً عن SolidWorks أو Fusion.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المنطقة</th><th>المكان</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td>العرض ثلاثي الأبعاد</td><td>وسط النافذة</td><td>يعرض المجسّم والمسار ثلاثي الأبعاد والكتلة المحاكاة؛ تدوير وتحريك وتكبير ومقطع وقياس.</td></tr>
+          <tr><td>Model</td><td>المفتش → 3D → Model</td><td>قائمة السمات (فعّل/عطّل بمربع الاختيار)، تحريك لأعلى/لأسفل، حذف، تراجع/إعادة، <strong>Demo part</strong>، <strong>Import STL / OBJ…</strong>، ومعلومات المقاس · الحجم · عدد المثلثات.</td></tr>
+          <tr><td>Add feature</td><td>المفتش → 3D → Add feature</td><td>اختر Operation واملأ الحقول المطلوبة ثم اضغط <strong>Add</strong>.</td></tr>
+          <tr><td>Export model</td><td>المفتش → 3D → Export model</td><td>تصدير المجسّم الحالي بصيغة <strong>STL</strong> أو <strong>STEP</strong> أو <strong>OBJ</strong> أو <strong>Section DXF</strong>.</td></tr>
+          <tr><td>View</td><td>المفتش → 3D → View</td><td>نمط العرض، المقطع، وضع القياس، <strong>Fit view</strong>.</td></tr>
+          <tr><td>3D CAM</td><td>المفتش → 3D → 3D CAM</td><td>الاستراتيجية والأداة والمعلمات؛ <strong>Generate 3D toolpath</strong> و<strong>Simulate stock removal</strong> و<strong>Export G-code…</strong>؛ وسطر الحركات والمؤشرات.</td></tr>
+          <tr><td>لوحة المحاكاة</td><td>أسفل النافذة</td><td>استعراض برنامج المحاكاة ثلاثي الأبعاد ونتائج الفحص التلقائي، تماماً كما في ثنائي الأبعاد.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="build">2. بناء القطعة: السمات</h2>
+    <p>القطعة هي <strong>رزمة من السمات</strong>. اختر <strong>Operation</strong> في قسم Add feature (يعرض النموذج الحقول التي تحتاجها العملية فقط)، واملأها ثم اضغط <strong>Add</strong>؛ تُضاف السمة إلى قائمة Model ويُعاد بناء المجسّم فوراً. تُطبَّق السمات من أعلى إلى أسفل، فالترتيب مهم. فعّل أو عطّل أياً منها بمربع الاختيار، وأعد ترتيبها بـ ↑ ↓، واحذفها بـ ✕، وتراجع أو أعد بـ ↶ ↷ (حتى 50 خطوة).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العملية</th><th>الحقول</th><th>ما تفعله</th></tr></thead>
+        <tbody>
+          <tr><td>Extrude</td><td>Shape, Size A, Size B, X, Y, Base Z, Height</td><td>يضيف مادة داخل الرسم من Base Z حتى Base Z + Height.</td></tr>
+          <tr><td>Pocket</td><td>Shape, Size A, Size B, X, Y, Depth, Through</td><td>يزيل المادة من أعلى المجسّم بعمق Depth. عند تفعيل Through — أو عندما يتجاوز Depth سماكة المادة — يُقطع الجزء بالكامل.</td></tr>
+          <tr><td>Trim to sketch</td><td>Shape, Size A, Size B, X, Y</td><td>يبقي فقط الجزء من المجسّم الواقع داخل الرسم.</td></tr>
+          <tr><td>Revolve</td><td>Profile, Size A (نصف القطر), Height, X, Y, Base Z</td><td>يدير مقطعاً (Dome / Cone / Cylinder / Taper) حول محور رأسي عند (X, Y) بدءاً من Base Z.</td></tr>
+          <tr><td>Chamfer / Fillet</td><td>Size</td><td>يشطف / يقرّب حواف السطح العلوي للمجسّم الحالي بأكمله.</td></tr>
+          <tr><td>Shell</td><td>Wall</td><td>يفرّغ المجسّم الحالي من الأعلى: تُخفض الجدران الداخلية إلى سماكة Wall، والمناطق الأرق من Wall تُفتح.</td></tr>
+          <tr><td>Pattern</td><td>Count, Step X, Step Y, Circular, X, Y</td><td>يكرّر السمة المحددة حالياً في قائمة Model. خطي: Count نسخة إضافية عند (k·Step X, k·Step Y). دائري: Count موقعاً موزعة بالتساوي حول (X, Y) بفاصل 360°/Count (آخرها يقع على الأصل).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>أشكال الرسم</strong> مراكزها عند (X, Y): Rectangle (Size A العرض، Size B الارتفاع)، Circle (Size A القطر)، Slot (Size A الطول الكلي، Size B العرض)، Polygon (Size A نصف قطر الدائرة المحيطة، Size B عدد الأضلاع).</p>
+    <div class="tip">
+      <span class="tag">نصيحة</span>مربعات الاختيار في قائمة Model أداة سريعة للمقارنة: ألغِ تحديد الشطف أو القشرة لترى القطعة بدونها ثم أعد التحديد. تحتاج Pattern إلى صف محدد — اختر السمة أولاً ثم أضف المصفوفة.
+    </div>
+    <p><strong>Import STL / OBJ…</strong> يقرأ شبكة مثلثات ويضيفها كسمة Mesh واحدة، فيمكن تشغيل نموذج جاهز أو دمجه مع السمات أعلاه. يعرض شريط الحالة عدد المثلثات.</p>
+
+    <h2 id="files">3. تصدير واستيراد الملفات</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>زر Export model</th><th>الصيغة</th><th>الاستخدام</th></tr></thead>
+        <tbody>
+          <tr><td>STL</td><td>STL ثنائي لشبكة العرض</td><td>الطباعة ثلاثية الأبعاد وبرامج CAM والتقطيع الأخرى.</td></tr>
+          <tr><td>STEP</td><td>ملف نصي STEP AP214 (ISO-10303-21، FACETED_BREP + CLOSED_SHELL)</td><td>برامج CAD التي تطلب STEP بدل STL.</td></tr>
+          <tr><td>OBJ</td><td>شبكة مثلثات Wavefront OBJ</td><td>برامج العرض ومحررات الشبكات.</td></tr>
+          <tr><td>Section DXF</td><td>خطوط متعددة مغلقة على الطبقة <code>SECTION</code>: مقطع المجسّم عند <strong>Section Z</strong></td><td>افتح الملف في مساحة العمل ثنائية الأبعاد (<strong>Open DXF…</strong>) لترتيب المقطع أو قطعه ككفاف ثنائي عادي.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>يُؤخذ المقطع عند الارتفاع الموضح في <strong>View → Section Z (mm)</strong> سواء كان مربع Section cut محدداً أم لا. بعد الحفظ يذكر شريط الحالة عدد الكفافات المكتوبة.</p>
+
+    <h2 id="view">4. عناصر التحكم في العرض ثلاثي الأبعاد</h2>
+    <ul class="checks">
+      <li><strong>Display</strong>: <em>Shaded</em> أو <em>Wireframe</em> أو <em>Translucent</em>.</li>
+      <li><strong>Section cut</strong> + <strong>Section Z (mm)</strong>: يقطع المجسّم عند هذا الارتفاع ويرسم حدود المقطع، لرؤية داخل الجيوب والثقوب.</li>
+      <li><strong>Measure</strong>: فعّله وانقر نقطتين على المجسّم. يظهر أولاً «Click the second point» ثم المسافة المباشرة و ΔX / ΔY / ΔZ بالمليمتر. انقر مجدداً لبدء قياس جديد، أو ألغِ التحديد للعودة إلى التدوير.</li>
+      <li><strong>Fit view</strong>: يعيد ملاءمة القطعة (وبالنقر المزدوج أو <kbd>F</kbd> أيضاً).</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الفأرة / المفتاح</th><th>الإجراء</th></tr></thead>
+        <tbody>
+          <tr><td>سحب بالزر الأيسر</td><td>تدوير المجسّم</td></tr>
+          <tr><td>سحب بالزر الأيمن، أو <kbd>Shift</kbd> + سحب أيسر</td><td>تحريك العرض</td></tr>
+          <tr><td>عجلة الفأرة</td><td>تكبير / تصغير</td></tr>
+          <tr><td>مفاتيح الأسهم</td><td>تدوير بخطوات 4°</td></tr>
+          <tr><td>نقر مزدوج أو <kbd>F</kbd></td><td>ملاءمة المجسّم مع العرض</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>نمط العرض والمقطع يخصان عرض المجسّم العادي؛ وعند تحميل برنامج محاكاة يعرض العرض ثلاثي الأبعاد شبكة الكتلة المتبقية والمسار بدلاً منه.</p>
+
+    <h2 id="cam">5. لوحة CAM ثلاثي الأبعاد</h2>
+    <p>مرّر علامة تبويب 3D إلى قسم <strong>3D CAM</strong>. اختر <strong>Strategy</strong> و<strong>Cutter</strong> واضبط المعلمات ثم اضغط <strong>Generate 3D toolpath</strong> لمعاينة المسار في العرض ثلاثي الأبعاد (يعرض السطر أسفل الأزرار عدد الحركات وطول القطع). يولّد <strong>Simulate stock removal</strong> و<strong>Export G-code…</strong> المسار نفسه ويستخدمانه مباشرة.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الاستراتيجية</th><th>ما تفعله</th></tr></thead>
+        <tbody>
+          <tr><td>2.5D layers</td><td>إزالة طبقة بطبقة من أعلى الكتلة نزولاً (أداة مسطحة) — للصفائح والجيوب والنتوءات.</td></tr>
+          <tr><td>Rough waterline</td><td>تنظيف كفافي بجوار ثابت Z عند كل خطوة Z، مع ترك Allowance للتشطيب.</td></tr>
+          <tr><td>Rough parallel</td><td>تنظيف متوازٍ ذهاباً وإياباً عند كل خطوة Z، مع ترك Allowance.</td></tr>
+          <tr><td>Finish parallel</td><td>ممرات متوازية على طول X أو Y (Direction) تتبع السطح.</td></tr>
+          <tr><td>Finish waterline</td><td>ممرات كفافية بجوار ثابت Z كل خطوة Z على طول السطح — مناسبة للجدران والمناطق الشديدة الانحدار.</td></tr>
+          <tr><td>Finish projection</td><td>حلقات متحدة المركز ذات إزاحة تُسقط على السطح بتباعد Stepover — مناسبة للكفافات ثلاثية الأبعاد والجيوب.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحقل</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>Cutter</td><td><em>Flat end mill</em> أداة مسطحة، أو <em>Ball nose</em> كروية، أو <em>Bull nose</em> ذات أنف دائري.</td></tr>
+          <tr><td>Corner R (mm)</td><td>نصف قطر زاوية الأداة ذات الأنف الدائري؛ القيمة 0 تعني نصف قطر الأداة. تتجاهله الأداتان المسطحة والكروية.</td></tr>
+          <tr><td>Z step (mm)</td><td>الارتفاع بين طبقات التخشين وممرات الـ waterline.</td></tr>
+          <tr><td>Stepover (mm, 0 = auto)</td><td>المسافة بين الممرات المتوازية؛ القيمة 0 تحسبها من Scallop.</td></tr>
+          <tr><td>Scallop (mm)</td><td>ارتفاع القمة المسموح به بين الممرات. عند Stepover = 0 تستخدم الأداة الكروية أو ذات الأنف الدائري صيغة الوتر لهذا الارتفاع، وتستخدم الأداة المسطحة 60% من قطرها.</td></tr>
+          <tr><td>Allowance (mm)</td><td>المادة التي تتركها 2.5D layers / Rough waterline / Rough parallel على السطح للتشطيب.</td></tr>
+          <tr><td>Path step (mm)</td><td>خطوة أخذ العينات على السطح (بحد أقصى نصف خلية الشبكة).</td></tr>
+          <tr><td>Direction</td><td>Along X أو Along Y: اتجاه المسح للاستراتيجيات المتوازية.</td></tr>
+          <tr><td>Stock top (mm, 0 = auto)</td><td>أعلى الكتلة. القيمة 0 تعني أعلى نقطة في المجسّم؛ والقيمة الأكبر تبدأ التخشين من ارتفاع أعلى وتنقل Z = 0 في G-code إلى أعلى الكتلة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">ملاحظة</span>يكتب CAM ثلاثي الأبعاد الـ G-code وفق Z = ارتفاع النموذج − ارتفاع الكتلة، أي أن أعلى الكتلة هو Z = 0 تماماً كما أعلى الصفيحة في ثنائي الأبعاد. تأتي Safe Z والتغذية والإنزال والدوران والمعالج اللاحق من علامة تبويب CAM، ويؤخذ قطر الأداة من Tool diameter في علامة تبويب CAM (أو من جدول الأدوات).
+    </div>
+
+    <h2 id="sim">6. المحاكاة والفحص والتصدير</h2>
+    <p>يحوّل <strong>Simulate stock removal</strong> المسار إلى G-code بالمعالج اللاحق الحالي ويحمّله في المحاكي، ويعرض الكتلة المتبقية كشبكة رمادية تتحرك عبرها علامة الأداة. تعمل لوحة المحاكاة كما في ثنائي الأبعاد: إعادة، تشغيل / إيقاف، الحركة التالية، شريط الزمن، السرعة (1×–300×)، الزمن المنقضي / الكلي و Z.</p>
+    <figure class="shot">
+      <img src="../../images/3d-simulation.png" alt="محاكاة إزالة الكتلة ثلاثية الأبعاد عند 60% مع المسار والمؤشرات">
+      <figcaption><b>شكل 11-2</b>　برنامج ثلاثي الأبعاد محاكى عند 60%: شبكة الكتلة المتبقية والمسار وإعدادات CAM ثلاثي الأبعاد وسطر المؤشرات الحي</figcaption>
+    </figure>
+    <p>أثناء التشغيل أو سحب الشريط يعرض السطر أسفل أزرار 3D CAM المؤشرات الحية، مثل <code>t 5:04 · removed 7546 mm³ · residual 4676.1 mm³ · overcut 5.58 mm³</code>: الحجم المُزال من الكتلة، والحجم المتبقي فوق السطح المستهدف (التخشين يترك بقايا عن قصد)، والحجم المقطوع من المجسّم (القطع الزائد).</p>
+    <p>تضيف الفحوصات التلقائية في اللوحة قواعد ثلاثية الأبعاد إلى قواعد ثنائي الأبعاد:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الرسالة</th><th>المستوى</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>حركة سريعة أسفل أعلى الكتلة تعبر قطعة العمل</td><td>✖ خطأ</td><td>حركة G0 تمر عبر الكتلة تحت سطحها العلوي.</td></tr>
+          <tr><td>القطع أسفل قاعدة الكتلة (Z &lt; −…)</td><td>⚠ تحذير</td><td>قطع ينزل تحت قاعدة الكتلة.</td></tr>
+          <tr><td>القطع أسفل سطح النموذج بمقدار … مم</td><td>✖ خطأ</td><td>الأداة تجرح القطعة بما يتجاوز التفاوت (max(0.05 مم، 0.3 × خلية الشبكة)).</td></tr>
+          <tr><td>الظرف/الحامل يلامس القطعة — البروز … مم قصير جداً</td><td>✖ خطأ</td><td>الحامل (نصف قطره 10 مم) يصل إلى القطعة: زد Stick-out في علامة تبويب CAM أو قصّر الأداة.</td></tr>
+          <tr><td>التثبيتات والحدود اللينة وتلميحات العملية</td><td>كما في ثنائي الأبعاد</td><td>قواعد المرحلة 9 تنطبق على البرنامج ثلاثي الأبعاد أيضاً.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Export G-code…</strong> (في قسم 3D CAM، أو من شريط الأدوات / <kbd>⌘S</kbd> أثناء مساحة العمل ثلاثية الأبعاد) يكتب البرنامج ثلاثي الأبعاد في ملف <code>.nc</code> بصيغة المعالج اللاحق المختار ويشغّل فحص التصدير تماماً كما في ثنائي الأبعاد.</p>
+    <p>يُحفظ النموذج ثلاثي الأبعاد وإعدادات CAM ثلاثي الأبعاد ومساحة العمل النشطة في ملفات المشروع <code>.fariscam</code> (<strong>File → Save project…</strong>). فتح مشروع ثلاثي الأبعاد يعيدك مباشرة إلى مساحة العمل ثلاثية الأبعاد مع استعادة النموذج والإعدادات؛ ويمكن أن يحمل مشروع ثنائي الأبعاد نموذجاً ثلاثي الأبعاد معه.</p>
+
+    <h2 id="tips">7. نصائح وحدود</h2>
+    <ul class="checks">
+      <li>حاكِ دائماً قبل القطع؛ في ممر التشطيب يجب أن يبقى القطع الزائد عند 0 مم³ وأن يقترب المتبقي من 0.</li>
+      <li>اترك Stepover = 0 وتحكّم في كثافة ممرات التشطيب عبر Scallop (ارتفاع القمة بالمليمتر؛ 0.05 مم نقطة بداية جيدة للأداة الكروية).</li>
+      <li>مرحلتان: خشّن بـ 2.5D layers أو Rough waterline مع Allowance 0.2–0.3 مم، ثم شطّب بـ Finish parallel للأسطح المستوية أو قليلة الانحناء، أو Finish waterline / Finish projection للجدران الشديدة و الكفافات ثلاثية الأبعاد.</li>
+      <li>راقب المؤشرات الحية بعد كل تعديل — تحتفظ لوحة 3D CAM والنموذج ثلاثي الأبعاد بحالتهما عند التبديل بين ثنائي وثلاثي الأبعاد.</li>
+      <li>النواة حقل ارتفاع على شبكة 0.5 مم: تظهر الجدران الرأسية كدرجات صغيرة تتبعها استراتيجيات التشطيب، ولا يمكن نمذجة البروزات أو الثقوب الجانبية أو التجاويف الداخلية.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="machine.html"><span class="lbl">→ السابق</span><span class="ttl">التحكم المباشر بـ GRBL / FluidNC</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">التالي ←</span><span class="ttl">المظهر واللغة والاختصارات</span></a>
+    </nav>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

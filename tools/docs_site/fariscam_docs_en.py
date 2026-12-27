@@ -1,5 +1,5 @@
 UI = {
-    "meta_description": "FarisCAM desktop 2D CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.",
+    "meta_description": "FarisCAM desktop 2D/3D CAD & CAM app for macOS user guide: chapter-by-chapter features with English UI screenshots and step-by-step workflows.",
     "brand_sub": "User Guide",
     "nav_aria": "Toggle navigation",
     "quick": "Quick Start",
@@ -7,6 +7,7 @@ UI = {
         "start": "Getting Started",
         "workflow": "Core Workflow",
         "run": "Check & Run",
+        "threed": "3D CAD & CAM",
         "reference": "Settings & Reference",
     },
     "footer": "FarisCAM User Guide · Applies to FarisCAM v0.1.0 · Screenshots use the English UI",
@@ -15,7 +16,7 @@ UI = {
     "home": "Docs Home",
     "hero_eyebrow": "FARISCAM v0.1.0 · USER GUIDE",
     "hero_title": "FarisCAM User Guide",
-    "hero_p": "FarisCAM is a desktop 2D CAM app for macOS for CNC plate cutting. This manual is split into 10 chapters, each with its own page and detailed sections. Together with interface screenshots, it guides you from a DXF drawing to a verified G-code file — and, if you have one, onto a GRBL / FluidNC machine — step by step: what to do first, and what to do next.",
+    "hero_p": "FarisCAM is a desktop 2D/3D CAD & CAM app for macOS for CNC plate cutting and 3D milling. This manual is split into 11 chapters, each with its own page and detailed sections. Together with interface screenshots, it guides you from a DXF drawing to a verified G-code file — and, if you have one, onto a GRBL / FluidNC machine — step by step: what to do first, and what to do next.",
     "hero_tags": [
         "DXF import &amp; contour analysis",
         "Toolpaths &amp; process presets",
@@ -23,6 +24,7 @@ UI = {
         "GRBL-compatible G-code export",
         "Simulator &amp; program checks",
         "GRBL / FluidNC machine control",
+        "3D CAD modeling &amp; 3D CAM",
         "Six-language interface",
     ],
     "hero_img_alt": "FarisCAM main interface overview with 7 numbered callouts",
@@ -861,3 +863,9 @@ CHAPTERS["faq"] = {
     </ul>
     """,
 }
+
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from fariscam_docs_3d import CHAPTERS_3D
+CHAPTERS["threed"] = CHAPTERS_3D['en']

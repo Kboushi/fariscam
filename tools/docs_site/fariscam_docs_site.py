@@ -6,7 +6,7 @@ ROOT = HERE.parents[1] / "docs"
 GUEST_HOME = "https://github.com/Kboushi/fariscam"
 VERSION = "0.1.0"
 LANGS = [("en", "English"), ("zh", "简体中文"), ("ar", "العربية"), ("de", "Deutsch"), ("fr", "Français"), ("es", "Español")]
-GROUPS = [("start", ["overview", "install"]), ("workflow", ["dxf", "toolpath", "nest", "export"]), ("run", ["simulate", "machine"]), ("reference", ["appearance", "faq"])]
+GROUPS = [("start", ["overview", "install"]), ("workflow", ["dxf", "toolpath", "nest", "export"]), ("run", ["simulate", "machine"]), ("threed", ["threed"]), ("reference", ["appearance", "faq"])]
 ORDER = [s for _, slugs in GROUPS for s in slugs]
 GLOBE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
 

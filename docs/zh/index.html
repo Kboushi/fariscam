@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FarisCAM 操作文档</title>
-<meta name="description" content="FarisCAM macOS 桌面 2D CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<meta name="description" content="FarisCAM macOS 桌面 2D/3D CAD &amp; CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -41,6 +41,8 @@
       <p class="group">检查与加工</p>
       <a href="guide/simulate.html">仿真与检查</a>
       <a href="guide/machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">3D CAD 与 CAM</p>
+      <a href="guide/threed.html">3D CAD 与 CAM</a>
       <p class="group">设置与参考</p>
       <a href="guide/appearance.html">外观、语言与快捷键</a>
       <a href="guide/faq.html">常见问题与排查</a>
@@ -50,7 +52,7 @@
     <section class="hero">
       <p class="eyebrow">FARISCAM v0.1.0 · 操作文档</p>
       <h1>FarisCAM 操作文档</h1>
-      <p>FarisCAM 是一款 macOS 桌面 2D CAM 应用，用于 CNC 板材切割。本手册分为 10 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。</p>
+      <p>FarisCAM 是一款 macOS 桌面 2D/3D CAD & CAM 应用，用于 CNC 板材切割与三维加工。本手册分为 11 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。</p>
       <div class="hero-tags">
         <span>DXF 导入与轮廓识别</span>
         <span>刀路与工艺预设</span>
@@ -58,6 +60,7 @@
         <span>兼容 GRBL 的 G 代码导出</span>
         <span>仿真与程序检查</span>
         <span>GRBL / FluidNC 联机控制</span>
+        <span>3D 建模与 3D CAM</span>
         <span>六种界面语言</span>
       </div>
     </section>
@@ -124,14 +127,21 @@
         <p>通过 USB 串口连接 GRBL / FluidNC 控制器，实时显示状态和进度地发送任务，并使用暂停、回零、清零、急停和解锁。</p>
       </a>
     </div>
+    <p class="group-title">3D CAD 与 CAM</p>
+    <div class="card-grid">
+      <a class="card" href="guide/threed.html">
+        <h3><span class="num">09</span>3D CAD 与 CAM</h3>
+        <p>在 3D 工作区里用草图、拉伸、切除、旋转、阵列、倒角 / 圆角、壳体搭建零件，导出 STL / STEP / OBJ 或 DXF 截面，再用平底刀、球刀、圆鼻刀生成、仿真并检查 3D 刀路。</p>
+      </a>
+    </div>
     <p class="group-title">设置与参考</p>
     <div class="card-grid">
       <a class="card" href="guide/appearance.html">
-        <h3><span class="num">09</span>外观、语言与快捷键</h3>
+        <h3><span class="num">10</span>外观、语言与快捷键</h3>
         <p>跟随 macOS 的浅色 / 深色外观、六种界面语言（阿拉伯语从右到左）、全部键盘鼠标快捷键以及关于窗口。</p>
       </a>
       <a class="card" href="guide/faq.html">
-        <h3><span class="num">10</span>常见问题与排查</h3>
+        <h3><span class="num">11</span>常见问题与排查</h3>
         <p>一页看完完整流程、下刀前检查清单，以及 DXF、刀路、仿真、联机和语言最常见问题的解决办法。</p>
       </a>
       <a class="card" href="guide/overview.html#menus">

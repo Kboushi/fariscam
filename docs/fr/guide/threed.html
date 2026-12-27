@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAO et FAO 3D · Manuel de FarisCAM</title>
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAO et FAO 2D/3D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Changer le sommaire">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">Manuel d&#x27;utilisation</span></a>
+  <nav class="topnav">
+    <a href="overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/threed.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/threed.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/threed.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/threed.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="threed.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/threed.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Pour commencer</p>
+      <a href="overview.html">Vue d&#x27;ensemble et démarrage rapide</a>
+      <a href="install.html">Installation, lancement et fichiers</a>
+      <p class="group">Le cœur du flux de travail</p>
+      <a href="dxf.html">Import DXF et analyse des contours</a>
+      <a href="toolpath.html">Trajectoires et préréglages</a>
+      <a href="nest.html">Imbrication sur tôle</a>
+      <a href="export.html">Exporter le G-code</a>
+      <p class="group">Vérifier et usiner</p>
+      <a href="simulate.html">Simulation et vérification</a>
+      <a href="machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">CAO et FAO 3D</p>
+      <a class="active" href="threed.html">CAO et FAO 3D</a>
+      <p class="group">Réglages et référence</p>
+      <a href="appearance.html">Apparence, langue et raccourcis</a>
+      <a href="faq.html">FAQ et dépannage</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">Accueil du manuel</a> / CAO et FAO 3D</p>
+    <h1>CAO et FAO 3D</h1>
+    <p class="lead">FarisCAM n'est pas qu'une découpeuse de tôles 2D : l'espace de travail 3D permet de construire une pièce à partir d'une pile de fonctions simples, de l'examiner dans une vue 3D orientable, de l'ébaucher et de la finir avec des stratégies 3D, et de vérifier le programme par une simulation d'enlèvement de matière avant toute coupe. Ce chapitre présente les fonctions de modélisation, les formats de fichiers, les commandes de vue, le panneau FAO 3D et les contrôles 3D supplémentaires.</p>
+
+
+    <h2 id="open">1. Ouvrir l'espace de travail 3D</h2>
+    <p>FarisCAM comporte deux espaces de travail dans la même fenêtre : l'<strong>espace 2D</strong> pour la découpe de tôles et l'<strong>espace 3D</strong> pour les pièces volumiques. Basculez avec <strong>View → 3D Workspace</strong> (<kbd>⌘2</kbd>) et revenez avec <strong>View → 2D Workspace</strong> (<kbd>⌘1</kbd>). En 3D, le centre de la fenêtre affiche une vue 3D orientable à la place du canevas, et le troisième onglet de l'inspecteur, <strong>3D</strong>, devient actif. La pièce, le programme et les paramètres 2D sont conservés pendant ce temps.</p>
+    <p>La première fois que vous ouvrez l'espace 3D, FarisCAM charge la pièce de démonstration intégrée <code>demo_plate</code> : une plaque de 60 × 40 mm, épaisse 4 mm, avec une poche rectangulaire, un trou débouchant et un dôme de révolution (environ 9 mm de haut au total). Rechargez-la à tout moment avec <strong>Demo part</strong> dans l'onglet 3D.</p>
+    <figure class="shot">
+      <img src="../../images/3d-model.png" alt="Espace de travail 3D avec la pièce de démonstration">
+      <figcaption><b>Figure 11-1</b>　L'espace 3D : vue du modèle à gauche, liste des fonctions et formulaire Add feature dans l'onglet 3D de l'inspecteur à droite</figcaption>
+    </figure>
+    <div class="note">
+      <span class="tag">Remarque</span>Le solide 3D repose sur un <b>noyau de champ de hauteurs</b> : chaque cellule d'une grille de 0,5 mm mémorise une hauteur supérieure et inférieure, et le maillage en est déduit. Plaques, bossages, poches, trous, chanfreins, congés, coques et formes de révolution fonctionnent bien, mais les surplombs, contre-dépouilles et cavités fermées ne sont pas pris en charge. Voyez-le comme un éditeur de pièces pour fraisage 3 axes, pas comme un remplaçant de SolidWorks ou Fusion.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zone</th><th>Emplacement</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td>Vue 3D</td><td>Centre de la fenêtre</td><td>Affiche le solide, la trajectoire 3D et le brut simulé : orbite, déplacement, zoom, coupe, mesure.</td></tr>
+          <tr><td>Model</td><td>Inspecteur → 3D → Model</td><td>Liste des fonctions (case cochée = incluse), monter / descendre, supprimer, annuler / rétablir, <strong>Demo part</strong>, <strong>Import STL / OBJ…</strong>, et dimensions · volume · nombre de triangles.</td></tr>
+          <tr><td>Add feature</td><td>Inspecteur → 3D → Add feature</td><td>Choisissez une Operation, remplissez les champs utiles, puis cliquez sur <strong>Add</strong>.</td></tr>
+          <tr><td>Export model</td><td>Inspecteur → 3D → Export model</td><td>Export du solide courant en <strong>STL</strong>, <strong>STEP</strong>, <strong>OBJ</strong> ou <strong>Section DXF</strong>.</td></tr>
+          <tr><td>View</td><td>Inspecteur → 3D → View</td><td>Style d'affichage, coupe, mode mesure, <strong>Fit view</strong>.</td></tr>
+          <tr><td>3D CAM</td><td>Inspecteur → 3D → 3D CAM</td><td>Stratégie, fraise et paramètres ; <strong>Generate 3D toolpath</strong>, <strong>Simulate stock removal</strong>, <strong>Export G-code…</strong> ; ligne des mouvements et indicateurs.</td></tr>
+          <tr><td>Panneau de simulation</td><td>Bas de la fenêtre</td><td>Lecture du programme 3D simulé et résultats des contrôles automatiques, exactement comme en 2D.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="build">2. Construire une pièce : les fonctions</h2>
+    <p>Une pièce est une <strong>pile de fonctions</strong>. Dans la zone Add feature, choisissez une <strong>Operation</strong> — le formulaire n'affiche que les champs nécessaires —, renseignez-les et cliquez sur <strong>Add</strong>. La fonction s'ajoute à la liste Model et le solide est reconstruit immédiatement. Les fonctions s'appliquent de haut en bas : l'ordre compte. Cochez ou décochez pour inclure ou ignorer une fonction, utilisez ↑ ↓ pour réordonner, ✕ pour supprimer, ↶ ↷ pour annuler / rétablir (jusqu'à 50 étapes).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Opération</th><th>Champs</th><th>Effet</th></tr></thead>
+        <tbody>
+          <tr><td>Extrude</td><td>Shape, Size A, Size B, X, Y, Base Z, Height</td><td>Ajoute de la matière dans l'esquisse, de Base Z à Base Z + Height.</td></tr>
+          <tr><td>Pocket</td><td>Shape, Size A, Size B, X, Y, Depth, Through</td><td>Enlève de la matière depuis le dessus du solide sur Depth. Avec Through coché — ou si Depth dépasse l'épaisseur — la zone est traversée entièrement.</td></tr>
+          <tr><td>Trim to sketch</td><td>Shape, Size A, Size B, X, Y</td><td>Ne conserve que la partie du solide située dans l'esquisse.</td></tr>
+          <tr><td>Revolve</td><td>Profile, Size A (rayon), Height, X, Y, Base Z</td><td>Fait tourner un profil (Dome, Cone, Cylinder, Taper) autour d'un axe vertical en (X, Y), à partir de Base Z.</td></tr>
+          <tr><td>Chamfer / Fillet</td><td>Size</td><td>Chanfreine / arrondit les arêtes supérieures de tout le solide courant.</td></tr>
+          <tr><td>Shell</td><td>Wall</td><td>Évide le solide courant par le dessus : les parois intérieures descendent à l'épaisseur Wall ; les zones plus fines que Wall s'ouvrent.</td></tr>
+          <tr><td>Pattern</td><td>Count, Step X, Step Y, Circular, X, Y</td><td>Répète la fonction sélectionnée dans la liste Model. Linéaire : Count copies supplémentaires en (k·Step X, k·Step Y). Circulaire : Count positions réparties autour de (X, Y) à 360°/Count (la dernière retombe sur l'original).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les <strong>formes d'esquisse</strong> sont centrées sur (X, Y) : Rectangle (Size A = largeur, Size B = hauteur), Circle (Size A = diamètre), Slot (Size A = longueur totale, Size B = largeur), Polygon (Size A = rayon du cercle circonscrit, Size B = nombre de côtés).</p>
+    <div class="tip">
+      <span class="tag">Astuce</span>Les cases à cocher de la liste Model servent au comparatif rapide : décochez un chanfrein ou une coque pour voir la pièce sans, puis recochez. Pattern exige une ligne sélectionnée — sélectionnez d'abord la fonction, puis ajoutez le motif.
+    </div>
+    <p><strong>Import STL / OBJ…</strong> lit un maillage de triangles et l'ajoute comme une seule fonction Mesh : un modèle existant peut ainsi être usiné ou combiné avec les fonctions ci-dessus. La barre d'état indique le nombre de triangles.</p>
+
+    <h2 id="files">3. Exporter et importer des fichiers</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bouton Export model</th><th>Format</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td>STL</td><td>STL binaire du maillage affiché</td><td>Impression 3D et autres outils FAO ou de tranchage.</td></tr>
+          <tr><td>STEP</td><td>Fichier texte STEP AP214 (ISO-10303-21, FACETED_BREP + CLOSED_SHELL)</td><td>Les logiciels de CAO qui attendent du STEP plutôt que du STL.</td></tr>
+          <tr><td>OBJ</td><td>Maillage de triangles Wavefront OBJ</td><td>Moteurs de rendu et éditeurs de maillage.</td></tr>
+          <tr><td>Section DXF</td><td>Polylignes fermées sur le calque <code>SECTION</code> : le solide coupé à <strong>Section Z</strong></td><td>Ouvrez le fichier dans l'espace 2D (<strong>Open DXF…</strong>) pour imbriquer ou découper la section comme un contour 2D ordinaire.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>La section utilise la hauteur indiquée dans <strong>View → Section Z (mm)</strong>, que la case Section cut soit cochée ou non. Après l'enregistrement, la barre d'état confirme le nombre de contours écrits.</p>
+
+    <h2 id="view">4. Commandes de la vue 3D</h2>
+    <ul class="checks">
+      <li><strong>Display</strong> : <em>Shaded</em> (ombré), <em>Wireframe</em> (fil de fer) ou <em>Translucent</em> (translucide).</li>
+      <li><strong>Section cut</strong> + <strong>Section Z (mm)</strong> : coupe le modèle à cette hauteur et dessine le contour de coupe, pour voir à l'intérieur des poches et des trous.</li>
+      <li><strong>Measure</strong> : cochez et cliquez deux points sur le modèle. La ligne sous la case affiche d'abord « Click the second point », puis la distance et ΔX / ΔY / ΔZ en millimètres. Cliquez de nouveau pour une nouvelle mesure, ou décochez Measure pour revenir à l'orbite.</li>
+      <li><strong>Fit view</strong> : recadre la pièce (aussi double-clic ou <kbd>F</kbd>).</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Souris / touche</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Glisser gauche</td><td>Orbiter autour du modèle</td></tr>
+          <tr><td>Glisser droit, ou <kbd>Shift</kbd> + glisser gauche</td><td>Déplacer la vue</td></tr>
+          <tr><td>Molette</td><td>Zoom avant / arrière</td></tr>
+          <tr><td>Flèches du clavier</td><td>Rotation par pas de 4°</td></tr>
+          <tr><td>Double-clic ou <kbd>F</kbd></td><td>Ajuster le modèle à la vue</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Le style d'affichage et la coupe s'appliquent à la vue du modèle seule. Lorsqu'un programme simulé est chargé, la vue 3D montre à la place le maillage du brut restant et la trajectoire.</p>
+
+    <h2 id="cam">5. Le panneau FAO 3D</h2>
+    <p>Faites défiler l'onglet 3D jusqu'à la zone <strong>3D CAM</strong>. Choisissez une <strong>Strategy</strong> et un <strong>Cutter</strong>, réglez les paramètres, puis cliquez sur <strong>Generate 3D toolpath</strong> pour prévisualiser la trajectoire dans la vue 3D (la ligne sous les boutons indique le nombre de mouvements et la longueur de coupe). <strong>Simulate stock removal</strong> et <strong>Export G-code…</strong> construisent la même trajectoire et l'utilisent directement.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Stratégie</th><th>Effet</th></tr></thead>
+        <tbody>
+          <tr><td>2.5D layers</td><td>Dégagement niveau par niveau depuis le dessus du brut (fraise plate) — pour plaques, poches et bossages.</td></tr>
+          <tr><td>Rough waterline</td><td>Dégagement par contours à Z constant à chaque pas de Z, en laissant l'Allowance pour la finition.</td></tr>
+          <tr><td>Rough parallel</td><td>Dégagement en passes parallèles à chaque pas de Z, en laissant l'Allowance.</td></tr>
+          <tr><td>Finish parallel</td><td>Passes parallèles le long de X ou Y (Direction), épousant la surface.</td></tr>
+          <tr><td>Finish waterline</td><td>Passes par contours à Z constant tous les pas de Z le long de la surface — adapté aux parois et zones raides.</td></tr>
+          <tr><td>Finish projection</td><td>Boucles concentriques décalées, projetées sur la surface à l'espacement Stepover — adapté aux contours 3D et aux poches.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Champ</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td>Cutter</td><td><em>Flat end mill</em> (fraise plate), <em>Ball nose</em> (fraise boule) ou <em>Bull nose</em> (fraise torique).</td></tr>
+          <tr><td>Corner R (mm)</td><td>Rayon de coin d'une fraise torique ; 0 prend la moitié du rayon de l'outil. Ignoré par les fraises plates et boule.</td></tr>
+          <tr><td>Z step (mm)</td><td>Hauteur entre les niveaux d'ébauche et les passes waterline.</td></tr>
+          <tr><td>Stepover (mm, 0 = auto)</td><td>Distance entre passes parallèles ; 0 la calcule depuis Scallop.</td></tr>
+          <tr><td>Scallop (mm)</td><td>Hauteur de crête tolérée entre deux passes. Avec Stepover = 0, une fraise boule ou torique applique la formule de corde pour cette crête, une fraise plate prend 60 % de son diamètre.</td></tr>
+          <tr><td>Allowance (mm)</td><td>Matière laissée sur la surface par 2.5D layers / Rough waterline / Rough parallel pour la finition.</td></tr>
+          <tr><td>Path step (mm)</td><td>Pas d'échantillonnage le long de la surface (plafonné à la moitié de la cellule de grille).</td></tr>
+          <tr><td>Direction</td><td>Along X ou Along Y : direction des passes pour les stratégies parallèles.</td></tr>
+          <tr><td>Stock top (mm, 0 = auto)</td><td>Dessus du brut. 0 prend le point le plus haut du modèle ; une valeur plus grande commence l'ébauche plus haut et place Z = 0 du G-code au dessus du brut.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Remarque</span>La FAO 3D écrit le G-code avec Z = Z modèle − hauteur du brut : le dessus du brut est donc Z = 0, comme le dessus de la tôle en 2D. Safe Z, avance, plongée, broche et post-processeur viennent de l'onglet CAM ; le diamètre d'outil vient de Tool diameter dans l'onglet CAM (ou de la table d'outils).
+    </div>
+
+    <h2 id="sim">6. Simulation, contrôles et export</h2>
+    <p><strong>Simulate stock removal</strong> convertit la trajectoire en G-code avec le post-processeur courant, la charge dans le simulateur et affiche le brut restant sous forme de maillage gris traversé par le repère d'outil. Le panneau de simulation se comporte comme en 2D : redémarrer, lecture / pause, mouvement suivant, curseur de temps, vitesse (1×–300×), temps écoulé / total et Z.</p>
+    <figure class="shot">
+      <img src="../../images/3d-simulation.png" alt="Simulation d'enlèvement de matière 3D à 60 % avec trajectoire et indicateurs">
+      <figcaption><b>Figure 11-2</b>　Programme 3D simulé à 60 % : maillage du brut restant, trajectoire, réglages FAO 3D et indicateurs en direct</figcaption>
+    </figure>
+    <p>Pendant la lecture ou le déplacement du curseur, la ligne sous les boutons 3D CAM affiche les indicateurs en direct, par exemple <code>t 5:04 · removed 7546 mm³ · residual 4676.1 mm³ · overcut 5.58 mm³</code> : volume déjà enlevé au brut, volume restant au-dessus de la surface cible (l'ébauche laisse volontairement du reste) et volume entamé dans le modèle (sur-coupe).</p>
+    <p>Les contrôles automatiques du panneau ajoutent ces règles 3D à celles du 2D :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Message</th><th>Niveau</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td>déplacement rapide sous le dessus du brut traversant la pièce</td><td>✖ erreur</td><td>Un mouvement G0 passe dans le brut sous sa face supérieure.</td></tr>
+          <tr><td>coupe sous le fond du brut (Z &lt; −…)</td><td>⚠ avertissement</td><td>Une coupe descend sous le fond du brut.</td></tr>
+          <tr><td>coupe … mm sous la surface du modèle</td><td>✖ erreur</td><td>La fraise entame la pièce au-delà de la tolérance (max(0,05 mm, 0,3 × cellule de grille)).</td></tr>
+          <tr><td>pince / porte-outil heurte la pièce — porte-à-faux … mm trop court</td><td>✖ erreur</td><td>Le porte-outil (rayon 10 mm) atteint la pièce : augmentez Stick-out dans l'onglet CAM ou raccourcissez l'outil.</td></tr>
+          <tr><td>brides, limites logicielles, conseils de procédé</td><td>comme en 2D</td><td>Les règles de la phase 9 s'appliquent aussi aux programmes 3D.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Export G-code…</strong> (dans la zone 3D CAM, ou la barre d'outils / <kbd>⌘S</kbd> lorsque l'espace 3D est actif) écrit le programme 3D dans un fichier <code>.nc</code> au format du post-processeur choisi et lance le lint d'export, exactement comme en 2D.</p>
+    <p>Le modèle 3D, les réglages FAO 3D et l'espace de travail actif sont enregistrés dans les fichiers de projet <code>.fariscam</code> (<strong>File → Save project…</strong>). Ouvrir un projet 3D ramène directement dans l'espace 3D avec le modèle et les réglages restaurés ; un projet 2D peut aussi transporter un modèle 3D.</p>
+
+    <h2 id="tips">7. Astuces et limites</h2>
+    <ul class="checks">
+      <li>Simulez toujours avant de couper ; en finition, la sur-coupe doit rester à 0 mm³ et le restant doit tendre vers 0.</li>
+      <li>Laissez Stepover à 0 et réglez la densité des passes de finition avec Scallop (hauteur de crête en mm ; 0,05 mm est un bon point de départ pour une fraise boule).</li>
+      <li>En deux étapes : ébauchez avec 2.5D layers ou Rough waterline en laissant Allowance 0,2–0,3 mm, puis finissez avec Finish parallel (surfaces planes ou peu courbes) ou Finish waterline / Finish projection (parois raides et contours 3D).</li>
+      <li>Surveillez les indicateurs en direct après chaque modification — le panneau FAO 3D et le modèle 3D restent en place quand vous passez de 2D à 3D.</li>
+      <li>Le noyau est un champ de hauteurs sur une grille de 0,5 mm : les parois verticales apparaissent comme de petites marches que les stratégies de finition suivent ; surplombs, trous latéraux et cavités internes ne peuvent pas être modélisés.</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="machine.html"><span class="lbl">← Précédent</span><span class="ttl">Contrôle GRBL / FluidNC</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">Suivant →</span><span class="ttl">Apparence, langue et raccourcis</span></a>
+    </nav>
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.1.0 · captures en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

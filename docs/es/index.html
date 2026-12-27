@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manual de usuario de FarisCAM</title>
-<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAM 2D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
+<meta name="description" content="Manual de usuario de FarisCAM, aplicación de escritorio macOS de CAD y CAM 2D/3D: capítulos ilustrados por función, con capturas en interfaz inglesa y guías paso a paso.">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -41,6 +41,8 @@
       <p class="group">Verificar y mecanizar</p>
       <a href="guide/simulate.html">Simulación y verificación</a>
       <a href="guide/machine.html">Control GRBL / FluidNC</a>
+      <p class="group">CAD y CAM 3D</p>
+      <a href="guide/threed.html">CAD y CAM 3D</a>
       <p class="group">Ajustes y referencia</p>
       <a href="guide/appearance.html">Aspecto, idioma y atajos</a>
       <a href="guide/faq.html">Preguntas frecuentes y solución de problemas</a>
@@ -50,7 +52,7 @@
     <section class="hero">
       <p class="eyebrow">FARISCAM v0.1.0 · MANUAL DE USUARIO</p>
       <h1>Manual de usuario de FarisCAM</h1>
-      <p>FarisCAM es una aplicación de escritorio macOS de CAM 2D para cortar chapa en CNC. Este manual tiene 10 capítulos independientes e ilustrados que te llevan paso a paso de un dibujo DXF a una máquina: qué hacer primero y qué hacer después, incluido el envío directo a tu fresadora GRBL / FluidNC.</p>
+      <p>FarisCAM es una aplicación de escritorio macOS de CAD y CAM 2D/3D para cortar chapa y fresar en 3D con CNC. Este manual tiene 11 capítulos independientes e ilustrados que te llevan paso a paso de un dibujo DXF a una máquina: qué hacer primero y qué hacer después, incluido el envío directo a tu fresadora GRBL / FluidNC.</p>
       <div class="hero-tags">
         <span>Importación DXF y análisis de contornos</span>
         <span>Trayectorias y preajustes de proceso</span>
@@ -58,6 +60,7 @@
         <span>Exportación de G-code compatible con GRBL</span>
         <span>Simulación y comprobación del programa</span>
         <span>Control de máquina GRBL / FluidNC</span>
+        <span>Modelado CAD 3D y CAM 3D</span>
         <span>Seis idiomas de interfaz</span>
       </div>
     </section>
@@ -124,14 +127,21 @@
         <p>Conectar un controlador GRBL / FluidNC por puerto serie USB, enviar trabajos con estado y progreso en vivo y usar pausa, origen, puesta a cero, parada de emergencia y desbloqueo.</p>
       </a>
     </div>
+    <p class="group-title">CAD y CAM 3D</p>
+    <div class="card-grid">
+      <a class="card" href="guide/threed.html">
+        <h3><span class="num">09</span>CAD y CAM 3D</h3>
+        <p>Modela piezas en el espacio de trabajo 3D con croquis, extrusión, cajera, revolución, matrices, chaflán / redondeo y carcasa, exporta STL / STEP / OBJ o una sección DXF y genera, simula y comprueba trayectorias 3D con fresas planas, de bola y de punta redonda.</p>
+      </a>
+    </div>
     <p class="group-title">Ajustes y referencia</p>
     <div class="card-grid">
       <a class="card" href="guide/appearance.html">
-        <h3><span class="num">09</span>Aspecto, idioma y atajos</h3>
+        <h3><span class="num">10</span>Aspecto, idioma y atajos</h3>
         <p>Aspecto claro / oscuro según macOS, seis idiomas de interfaz (árabe de derecha a izquierda), todos los atajos de teclado y ratón y la ventana Acerca de.</p>
       </a>
       <a class="card" href="guide/faq.html">
-        <h3><span class="num">10</span>Preguntas frecuentes y solución de problemas</h3>
+        <h3><span class="num">11</span>Preguntas frecuentes y solución de problemas</h3>
         <p>El flujo completo en una página, la lista de comprobación antes de cortar y las soluciones a los problemas más comunes de DXF, trayectoria, simulación, máquina e idioma.</p>
       </a>
       <a class="card" href="guide/overview.html#menus">

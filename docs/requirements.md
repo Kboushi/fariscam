@@ -118,24 +118,28 @@ macOS 桌面 app（PySide6），核心目标：
 - 验收：两把刀（通切 + 钻孔 / 挖槽）程序能被 sim 回放，换刀段有 M0 提示且无越界；三种后处理头尾符合各自语法
 - 实现说明：`tools.py`（`Tool`、`normalize_tools`、`primary_tool`、`resolve_tools`；主面板刀具隐式 T1，刀具表编号从 T2 起）；`cam.ToolSection` 与 `generate_toolpath` 按刀具分组输出（组内顺序 钻孔 → 挖槽 → 通切，分段间共享 Z 状态，非主刀自动替换直径 / 刃数）；`post.py` 提供 GRBL / LinuxCNC / Fanuc 三种后处理与 `lint_export`（GRBL lint + 各后处理语法不变量：%、O 程序号、G40 G49 G80、G28、T n M6、M2/M30），单刀 GRBL 输出与原格式逐字一致；`project.py` 读写 `.fariscam` JSON 并维护最近工程列表（最多 8 个）；CAM 面板新增 Cut / Pocket / Drill 刀具选择、`Tools…`（`ToolDialog`）、`Fixtures…`、后处理下拉、Fanuc 程序号、GRBL `Tn M6` 选项；菜单栏新增 Open Project / Save Project / Recent
 
-### Phase 11 3D CAD 建模基础（规划）
+### Phase 11 3D CAD 建模基础（已完成）
 
 定位：在 FarisCAM 内做“能直接出 2.5D / 3D 刀路的中等复杂度零件建模”，而不是替代 SolidWorks / Fusion
 
-- P11-1 草图：DXF 轮廓 / 内置图元作为草图；矩形、圆、槽、多边形、偏移、约束（可选）
-- P11-2 特征：拉伸 extrude、切除 pocket（盲孔 / 通孔）、旋转 revolve、阵列（线性 / 环形）、倒角 / 圆角
-- P11-3 布尔：并 / 交 / 差；薄壁与壳体
-- P11-4 文件：导出 STL / STEP (AP214) / DXF 截面；导入 STL / OBJ 网格
-- P11-5 三维视图：面 / 边 / 半透明、剖切、尺寸测量、撤销 / 重做栈
+- P11-1 草图：矩形、圆、槽、多边形内置图元，偏移（`Sketch.offset`）；DXF 轮廓直接作为草图未做（DXF 截面导出可作反向参考）；约束（可选）未做
+- P11-2 特征：拉伸 extrude、切除 pocket（盲孔 / 通孔 / 超深自动贯通）、旋转 revolve（dome / cone / cylinder / taper 轮廓或自定义 (r, z) 母线）、阵列（线性 / 环形）、倒角 chamfer、圆角 fillet
+- P11-3 布尔：并（拉伸 / 旋转叠加）、交（Trim to sketch，只保留草图范围内的实体）、差（pocket / 超深切除）；壳体 shell 薄壁
+- P11-4 文件：导出 STL / OBJ / STEP (AP214，FACETED_BREP + CLOSED_SHELL) / DXF 截面（SECTION 图层闭合 LWPOLYLINE）；导入 STL / OBJ 网格作为 mesh 特征
+- P11-5 三维视图：面 / 边 / 半透明三种显示、任意高度剖切并显示截面线、点击两点测距（ΔX / ΔY / ΔZ / 直线距离）、特征列表增删改排序启用 / 停用、撤销 / 重做栈
+- 实现说明：`solid.py` 为内核——参数化特征栈（`Model3D(features, cell)`）求值为高度场 `ZMap(top, bot)` + 三角网格 `Mesh`（贪婪合并网格，`mesh_from_zmap`）；特征按类型作用于高度场：矩形 / 圆 / 槽 / 多边形草图遮罩，extrude 并集取高，pocket 盲孔下压、深度超过材料或 through 则置空（nan），intersect 只保留草图遮罩内单元，revolve 以 (r, z) 母线绕中心轴求最高点，chamfer / fillet 用边界距离场 `_boundary_distance` 修形，shell 把内部列顶降到 `bot + thickness`、薄于壁厚处穿透，pattern 用 `_transform_feature` 复制 child（嵌套 pattern 取其子级），mesh 用 `_raster_mesh` 由三角网格栅格化；`ModelHistory` 维护撤销 / 重做栈；`demo_model(cell=0.5)` 内置示例件 demo_plate（60×40 底板、挖槽、通孔、旋转圆顶，高约 9 mm）；`section_loops` 提取截面闭环，`write_stl` / `write_obj` / `write_step_ap214` / `read_stl` / `read_obj` / `read_mesh` 负责文件；`view3d.py` 为软件渲染三维视图（`View3D`：轨道旋转 / 平移 / 缩放、Z 缓冲面渲染 + 边线、半透明、剖切、拖拽测距、刀路 / 仿真毛坯叠加绘制）；`panel3d.py` 为 Inspector 的 3D 面板（模型特征列表、添加特征表单随操作类型切换可见行、导出按钮、视图控制、3D CAM 参数）；`app.py` 用 `QStackedWidget` 切换 2D / 3D 工作区（View → 2D Workspace ⌘1 / 3D Workspace ⌘2），3D 视图作为新的中心控件；`project.py` 支持 `.fariscam` 保存模型 / 3D CAM 参数 / 当前工作区（mesh 特征按 `mesh_path` 原路径恢复）；`theme.py` 增加列表控件样式；`pyproject.toml` 增加 numpy 依赖
+- 验收：`/tmp/fariscam_phase11_test.py` 全绿——草图面积 / 偏移、拉伸 12000 mm³、盲孔 11600、通孔镂空、四种旋转轮廓（圆柱体积与 πr²h 偏差 < 6%）、交集 6000 且 X 不超过草图范围、倒角 / 圆角 / 壳体（壳体 3184 = 12000 − 58×38×4 且底面壁厚 1）、线性阵列 160 / 环形阵列 191；撤销重做；STL / OBJ 往返三角数一致、STEP 含 ISO-10303-21 / FACETED_BREP / CLOSED_SHELL、截面 DXF 图层 SECTION 且闭合；mesh 特征与 dict 往返；View3D 三种显示模式渲染结果互不相同、剖切环、点选命中、测距文本格式；MainWindow 3D 面板逐项添加 8 种特征、无选择时提示、排序 / 删除 / 切换启用、撤销重做、显示 / 测距 / 剖切控件、六语言切换；3D 工程、2D+3D 混合工程、mesh 特征工程保存打开往返
 
-### Phase 12 3D CAM（规划）
+### Phase 12 3D CAM（已完成）
 
-- P12-1 2.5D 策略：按高度图 / 平面分层复用 Phase 7 的挖槽与轮廓算法，支持多个深度层
-- P12-2 3D 粗加工：分层等高（waterline）或平行粗切，预留精加工余量
-- P12-3 3D 精加工：平行 / 等高 / 投影精加工，球刀 / 圆鼻刀，步距按残高（scallop）控制
-- P12-4 三维碰撞：刀杆 / 夹头 / 夹具 / 毛坯（把 Phase 9 规则扩展到三维）
-- P12-5 3D 仿真：毛坯去除体积显示、过切 / 残料检查
-- P12-6 输出：STL / OBJ，3D 打印切片（可选）
+- P12-1 2.5D 策略：`layers` 按高度场分层，逐层生成 2D 挖槽 / 轮廓式路径（平底刀）；支持 `stock_top` 高于模型顶面时的分层起点
+- P12-2 3D 粗加工：`rough_waterline` 分层等高粗切、`rough_parallel` 平行粗切，按 `allowance` 预留精加工余量
+- P12-3 3D 精加工：`finish_parallel` 平行精加工、`finish_waterline` 等高精加工、`finish_project` 投影精加工；刀具 `flat` 平底 / `ball` 球刀 / `bull` 圆鼻刀（`corner_radius`，0 = 半半径自动）；`stepover > 0` 直接指定，`stepover = 0` 时由残高 `scallop` 自动计算步距（球刀 / 圆鼻刀按弦长公式 `2·√(2·rc·s − s²)`，平底刀取 0.6 倍直径）
+- P12-4 三维碰撞：`check_3d` 在 `check_program`（越界、夹具、工艺提示）基础上扩展——快速移动低于毛坯顶面且穿过工件（rapid_stock）、切削低于模型底面（below_bottom 告警）、刀尖切入零件表面（overcut，容差 max(0.05, 0.3·cell)）、夹头 / 刀杆（`stickout` + `holder_radius`）碰撞（holder）、夹具（按刀半径外扩）碰撞（fixture），均带 G-code 行号
+- P12-5 3D 仿真：`StockSim` 按程序时间增量去除毛坯（离散采样 + 刀具轮廓高度 `cutter_height`，可前进 / 回退 / 随机拖动且结果确定一致），`View3D` 叠加显示剩余毛坯网格与当前刀位，实时输出已去除体积 / 残料体积 / 过切体积指标
+- P12-6 输出：STL / OBJ（Phase 11 导出）已具备；3D 打印切片（可选）未做
+- 实现说明：`cam3d.py` 为核心——`Cam3DParams(mode, tool_kind, corner_radius, z_step, stepover, scallop, allowance, path_step, direction, stock_top)`、`Cutter`（`from_params` 兼容 2D 参数里的刀具直径）、`cutter_height(d, radius, corner_radius)` 刀具轮廓高度、`auto_stepover`、`offset_surface`（按刀具轮廓对高度场做避让偏置）、`generate_toolpath_3d(zmap, params, p3, cutter)` 输出 `Toolpath`（G-code Z = 模型 Z − 毛坯高度 H，H 默认取模型最高点，`stock_top` 更大时取 `stock_top`）；粗加工与 `layers` 复用 Phase 7 的 `_emit_clearing` / `_emit_raster`，精加工用 `_densify_run` 自适应加密；`check_3d(prog, zmap, cutter, stock_top, fixtures, stickout, holder_radius, travel, overcut_tol)`；`StockSim(prog, zmap, cutter, stock_top)` 提供 `total_time` / `set_time` / `reset` / `current_zmap` / `metrics`；面板 3D CAM 区含模式、刀具、圆角半径、Z 步距、步距、残高、余量、路径步长、走刀方向、毛坯顶面、生成 / 仿真 / 导出按钮与信息行；`app.py` 中 `generate_3d` / `simulate_3d` / `_export_gcode_3d` 走 3D 程序链路：`_height3d` 记录当前刀路使用的毛坯高度并统一传给生成器、检查、仿真与视图，模型一改即清空 3D 程序并在面板提示；3D 仿真指标显示在面板信息行（用时 / 已去除 / 残留 / 过切）
+- 验收：`/tmp/fariscam_phase12_test.py` 全绿——刀具轮廓高度与自动步距公式；6 种策略 × 3 种刀具（18 组合）均生成非空刀路、Z 在 [−H, safe_z] 内、X/Y 不超出毛坯范围、转 G-code 后 `check_3d` 无 error；球刀 / 圆鼻刀 / 平底刀走刀长度不同；`stock_top` 抬高起始层且检查 / 仿真一致；负向用例覆盖过切、快速穿件、夹头碰撞（短伸出报、长伸出不报）、夹具碰撞（近报、远不报）、软限位、切到底面以下；`StockSim` 回退重放一致、最终毛坯与重新仿真一致、去除量单调增、残料递减、过切体积 ≤ 体积 2%、reset 复原；UI 全流程（逐模式生成、仿真无 error 且指标随拖动刷新、改模型清程序、STL / STEP / OBJ / 截面 DXF / G-code 导出、工作区切换保持状态、工程保存打开往返重新生成仿真、六语言）；`/tmp/fc_cam3d_t.py`、`/tmp/fc_cam3d_m.py`、`/tmp/fc_cam3d_neg.py`、`/tmp/fc_view3d.py` 及 Phase 5–11 全部回归通过
 
 ## 3. 全局非功能需求
 
@@ -150,7 +154,8 @@ macOS 桌面 app（PySide6），核心目标：
 - 五轴 / 车铣复合
 - 自动工艺参数推荐（材料学问题，靠预设库解决）
 - Windows / Linux 首发（代码不锁死即可）
-- 3D CAD/CAM（Phase 11/12）暂不承诺时间表，先做规划；2.5D 及以下优先做扎实
+- NURBS / 自由曲面的 B-rep 实体内核（3D 建模与 CAM 基于高度场 + 特征栈：不支持悬垂、倒扣和内部空腔，适合凸台 / 型腔 / 孔 / 旋转体类零件）
+- 3D 打印切片（可选）
 
 ## 5. 里程碑总览
 
@@ -166,5 +171,5 @@ macOS 桌面 app（PySide6），核心目标：
 | Phase 8 | DXF 导入健壮性 | 已完成 |
 | Phase 9 | 碰撞与工艺校验 | 已完成 |
 | Phase 10 | 多刀与后处理 | 已完成 |
-| Phase 11 | 3D CAD 建模基础 | 规划 |
-| Phase 12 | 3D CAM | 规划 |
+| Phase 11 | 3D CAD 建模基础 | 已完成 |
+| Phase 12 | 3D CAM | 已完成 |

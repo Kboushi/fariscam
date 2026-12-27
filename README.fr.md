@@ -4,7 +4,7 @@
 
 <img src="https://kboushi.github.io/fariscam/images/icon.png" width="120" alt="Icône FarisCAM">
 
-FarisCAM est une application de bureau CAO/FAO 2D (CAM) pour macOS dédiée à la découpe de tôles sur CNC, développée avec Python, PySide6, ezdxf, shapely et pyserial. Elle transforme un dessin DXF — par exemple une platine de châssis de drone en fibre de carbone — en G-code propre et compatible GRBL : import et aperçu du dessin, classification des contours, génération des trajectoires d'outil, imbrication des pièces sur une tôle, simulation du programme, puis envoi vers un contrôleur GRBL / FluidNC via un port série USB. L'interface est disponible en six langues.
+FarisCAM est une application de bureau CAO/FAO 2D/3D pour macOS dédiée à la découpe de tôles et au fraisage 3D sur CNC, développée avec Python, PySide6, ezdxf, shapely et pyserial. Elle transforme un dessin DXF — par exemple une platine de châssis de drone en fibre de carbone — en G-code propre et compatible GRBL : import et aperçu du dessin, classification des contours, génération des trajectoires d'outil, imbrication des pièces sur une tôle, simulation du programme, puis envoi vers un contrôleur GRBL / FluidNC via un port série USB. L'interface est disponible en six langues.
 
 ![Fenêtre principale de FarisCAM](https://kboushi.github.io/fariscam/screenshot.png)
 
@@ -19,6 +19,8 @@ FarisCAM est une application de bureau CAO/FAO 2D (CAM) pour macOS dédiée à l
 - **Imbrication sur tôle :** imbrication par étagères sur toute taille de tôle avec marge, espacement, rotation à 90°, copies et taux d'utilisation ; les pièces qui ne tiennent pas sont signalées.
 - **Préréglages de procédé :** préréglages intégrés pour la fibre de carbone 3 mm et 2 mm, l'aluminium 3 mm et l'acrylique 5 mm ; vous pouvez enregistrer vos propres préréglages.
 - **Simulateur et vérifications :** lecture avec lecture, pause, pas à pas, déplacement du curseur, vitesse de 1× à 300× et marqueur d'outil en direct. Les vérifications signalent les dépassements de limites logicielles, les déplacements rapides traversant la pièce, les coupes sous la tôle, les coupes dans le vide, la découpe avant mise en marche de la broche et les collisions avec des fixations / brides rectangulaires. Les conseils de procédé contrôlent la saillie de l'outil et la charge par dent selon la matière choisie, et le lint GRBL signale les instructions non prises en charge avec le numéro de ligne.
+- **Modélisation CAO 3D :** un espace de travail 3D dédié (View → 3D Workspace, ⌘2) avec un modeleur à pile de fonctions sur un noyau de champ de hauteurs à 0,5 mm : extrusion, poche (borgne ou traversante), découpe suivant esquisse, révolution (dôme, cône, cylindre, tronc de cône), motifs linéaires et circulaires, chanfrein, congé et coque, à partir d'esquisses rectangle, cercle, lumière et polygone, avec activation, réordonnancement, annuler / rétablir, pièce de démonstration intégrée et import de maillages STL / OBJ. Export STL, STEP AP214, OBJ ou section DXF ; la vue 3D orbite, se déplace, zoome, coupe à tout Z, mesure point à point et bascule entre ombré, fil de fer et translucide.
+- **FAO 3D :** six stratégies (2.5D layers, ébauche waterline, ébauche parallèle, finition parallèle, finition waterline, finition par projection) avec fraises plates, boule et toriques, pas transversal automatique piloté par la hauteur de crête (scallop), surépaisseur de finition et dessus de brut optionnel. La simulation d'enlèvement de matière affiche en direct les volumes enlevé, restant et sur-coupé ; les contrôles 3D ajoutent aux contrôles 2D le rapide traversant le brut, la coupe sous le fond, le sur-coup dans la surface du modèle et les collisions porte-outil / porte-à-faux. Les modèles 3D et les réglages FAO 3D sont enregistrés dans les projets `.fariscam`.
 - **Contrôle machine GRBL / FluidNC :** connexion via USB série, envoi des programmes avec le contrôle de flux par comptage de caractères GRBL 1.1, suivi en direct de l'état, de la position, de l'avance et de la progression, puis pause / reprise, prise d'origine ($H), remise à zéro XY et Z, arrêt d'urgence E-STOP (réinitialisation logicielle) et déverrouillage ($X). À la connexion, elle interroge le contrôleur ($I, $$) pour afficher la version du firmware et la course réelle ($130/$131/$132) dans le panneau Machine, et le contrôle des limites logicielles du simulateur utilise cette course tant que la connexion est active.
 - **Apparence macOS :** les thèmes clair et sombre suivent le système, avec une palette raffinée crème, bordeaux et or, et une barre de menus native.
 - **Interface en six langues :** 简体中文, English, العربية (de droite à gauche), Deutsch, Français et Español. Par défaut, FarisCAM suit la langue de macOS et utilise l'anglais si elle ne fait pas partie des six langues prises en charge ; vous pouvez changer de langue à tout moment dans Affichage → Langue, et votre choix manuel est mémorisé.
@@ -83,6 +85,10 @@ src/fariscam/nest.py       Imbrication sur tôle
 src/fariscam/presets.py    Préréglages intégrés et personnalisés
 src/fariscam/sim.py        Analyseur G-code, données de lecture, vérifications du programme
 src/fariscam/machine.py    Contrôleur série GRBL
+src/fariscam/solid.py     noyau de fonctions 3D, champ de hauteurs, export STL / OBJ / STEP / section
+src/fariscam/cam3d.py     stratégies de trajectoires 3D, contrôles 3D, simulation d'enlèvement
+src/fariscam/view3d.py    vue 3D (orbite, déplacement, zoom, coupe, mesure)
+src/fariscam/panel3d.py   panneau CAO 3D et FAO 3D de l'inspecteur
 src/fariscam/canvas.py     Canevas de style CAO
 src/fariscam/theme.py      Thème clair / sombre style macOS
 src/fariscam/i18n.py       Traductions en six langues

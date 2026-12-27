@@ -4,7 +4,7 @@
 
 <img src="https://kboushi.github.io/fariscam/images/icon.png" width="120" alt="FarisCAM icon">
 
-FarisCAM is a macOS desktop 2D CAM application for CNC plate cutting, built with Python, PySide6, ezdxf, shapely, and pyserial. It turns a DXF drawing — for example a carbon-fibre drone frame plate — into clean GRBL-compatible G-code: import and preview the drawing, classify contours, generate toolpaths, nest parts on a sheet, simulate the program, and stream it to a GRBL / FluidNC controller over USB serial. The interface is available in six languages.
+FarisCAM is a macOS desktop 2D/3D CAD & CAM application for CNC plate cutting and 3D milling, built with Python, PySide6, ezdxf, shapely, and pyserial. It turns a DXF drawing — for example a carbon-fibre drone frame plate — into clean GRBL-compatible G-code: import and preview the drawing, classify contours, generate toolpaths, nest parts on a sheet, simulate the program, and stream it to a GRBL / FluidNC controller over USB serial. The interface is available in six languages.
 
 ![FarisCAM main window](https://kboushi.github.io/fariscam/screenshot.png)
 
@@ -19,6 +19,8 @@ FarisCAM is a macOS desktop 2D CAM application for CNC plate cutting, built with
 - **Sheet nesting:** shelf-based nesting on any sheet size with margin, gap, 90° rotation, copies, and a utilization readout; parts that do not fit are reported.
 - **Process presets:** built-in presets for 3 mm and 2 mm carbon fibre, 3 mm aluminium, and 5 mm acrylic; save your own custom presets.
 - **Simulator and checks:** playback with play, pause, step, scrub, 1×–300× speed, and a live tool marker. Checks flag soft-limit violations, rapid moves crossing the workpiece, cuts below the plate, cuts in the air, cutting before the spindle is on, and collisions with rectangular fixture / clamp keep-out boxes. Process hints check tool stick-out and chip load against the selected material, and GRBL lint reports unsupported instructions with line numbers.
+- **3D CAD modeling:** a dedicated 3D workspace (View → 3D Workspace, ⌘2) with a feature-stack modeler on a 0.5 mm height-field kernel: extrude, pocket (blind or through), trim to sketch, revolve (dome, cone, cylinder, taper), linear and circular patterns, chamfer, fillet, and shell, from rectangle, circle, slot, and polygon sketches, with enable / reorder / undo / redo, a built-in demo plate, and STL / OBJ mesh import. Export STL, STEP AP214, OBJ, or a section DXF; the 3D view orbits, pans, zooms, cuts at any Z, measures point to point, and switches between shaded, wireframe, and translucent.
+- **3D CAM:** six strategies (2.5D layers, rough waterline, rough parallel, finish parallel, finish waterline, finish projection) with flat, ball-nose, and bull-nose cutters, scallop-driven automatic stepover, finish allowance, and an optional stock top. Stock-removal simulation reports removed, residual, and overcut volume live; 3D checks add rapid-through-stock, below-bottom, surface overcut, and holder / stick-out gouge detection on top of the 2D checks. 3D models and CAM settings are saved in `.fariscam` projects.
 - **GRBL / FluidNC machine control:** connect over USB serial, stream jobs with GRBL 1.1 character-count flow control, follow live machine state, position, feed, and progress, and use pause / resume, homing ($H), XY and Z zeroing, E-STOP soft reset, and unlock ($X). On connect it reads the controller ($I, $$) to show the firmware version and real travel limits ($130/$131/$132) in the Machine panel, and while connected the simulator's soft-limit check uses that travel.
 - **macOS look and feel:** light and dark appearance follow the system, with a refined cream, burgundy, and gold palette and a native menu bar.
 - **Six-language interface:** 简体中文, English, العربية (right-to-left), Deutsch, Français, and Español. FarisCAM follows your macOS system language by default, falling back to English when it is not one of the six; you can switch anytime in View → Language and your manual choice is remembered.
@@ -83,6 +85,10 @@ src/fariscam/nest.py       Sheet nesting
 src/fariscam/presets.py    Built-in and custom process presets
 src/fariscam/sim.py        G-code parser, playback data, program checks
 src/fariscam/machine.py    GRBL serial controller
+src/fariscam/solid.py     3D feature kernel, height field, STL / OBJ / STEP / section export
+src/fariscam/cam3d.py     3D toolpath strategies, 3D checks, stock-removal simulation
+src/fariscam/view3d.py    3D viewport (orbit, pan, zoom, section, measure)
+src/fariscam/panel3d.py   3D model and 3D CAM inspector panel
 src/fariscam/canvas.py     CAD-style canvas
 src/fariscam/theme.py      macOS-style light / dark theme
 src/fariscam/i18n.py       Translations for six languages

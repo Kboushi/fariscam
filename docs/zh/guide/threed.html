@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D CAD 与 CAM · FarisCAM 操作文档</title>
+<meta name="description" content="FarisCAM macOS 桌面 2D/3D CAD &amp; CAM 应用操作文档：按功能分章的图文教程，使用英文界面截图和分步操作说明。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../../index.html"><span class="brand-mark">F</span> FarisCAM <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/threed.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="threed.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/threed.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/threed.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/threed.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/threed.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/fariscam" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="install.html">安装、启动与文件</a>
+      <p class="group">核心流程</p>
+      <a href="dxf.html">导入 DXF 与轮廓识别</a>
+      <a href="toolpath.html">刀路参数与工艺预设</a>
+      <a href="nest.html">板材排版</a>
+      <a href="export.html">导出 G 代码</a>
+      <p class="group">检查与加工</p>
+      <a href="simulate.html">仿真与检查</a>
+      <a href="machine.html">GRBL / FluidNC 联机控制</a>
+      <p class="group">3D CAD 与 CAM</p>
+      <a class="active" href="threed.html">3D CAD 与 CAM</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a href="faq.html">常见问题与排查</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../../index.html">文档首页</a> / 3D CAD 与 CAM</p>
+    <h1>3D CAD 与 CAM</h1>
+    <p class="lead">FarisCAM 不只是 2D 板材切割工具：3D 工作区可以用一叠简单特征拼出零件，在可旋转的三维视图里检查，用 3D 策略做粗加工与精加工，并在动刀之前通过毛坯去除仿真验证程序。本章介绍建模特征、文件格式、视图控制、3D CAM 面板以及新增的 3D 检查。</p>
+
+
+    <h2 id="open">1. 打开 3D 工作区</h2>
+    <p>FarisCAM 在同一个窗口里有两个工作区：用于板材切割的 <strong>2D 工作区</strong> 和用于实体零件的 <strong>3D 工作区</strong>。通过 <strong>View → 3D Workspace</strong>（<kbd>⌘2</kbd>）切换过去，<strong>View → 2D Workspace</strong>（<kbd>⌘1</kbd>）切换回来。进入 3D 后，窗口中央变成可旋转的三维视图（取代 2D 画布），右侧检查器的第三个标签页 <strong>3D</strong> 自动选中；原有的 2D 零件、程序和参数都会保留。</p>
+    <p>第一次进入 3D 工作区时会自动载入内置示例件 <code>demo_plate</code>：一块 60 × 40 mm、厚 4 mm 的底板，带有矩形挖槽、通孔和一个旋转圆顶（总高约 9 mm）。随时可以点击 3D 标签页里的 <strong>Demo part</strong> 重新载入。</p>
+    <figure class="shot">
+      <img src="../../images/3d-model.png" alt="3D 工作区，已载入示例件">
+      <figcaption><b>图 11-1</b>　3D 工作区：左侧是三维视图，右侧 3D 标签页里是特征列表和添加特征表单</figcaption>
+    </figure>
+    <div class="note">
+      <span class="tag">说明</span>3D 实体基于<b>高度场内核</b>：0.5 mm 网格的每个单元记录上、下两个高度，再由高度场生成网格。平板、凸台、型腔、孔、倒角、圆角、壳体和旋转体都能很好地表达，但不支持悬垂、倒扣和内部封闭空腔。请把它看作三轴铣削零件的建模工具，而不是 SolidWorks / Fusion 的替代品。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>区域</th><th>位置</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>三维视图</td><td>窗口中央</td><td>显示实体、3D 刀路和仿真毛坯；旋转、平移、缩放、剖切、测距。</td></tr>
+          <tr><td>Model</td><td>检查器 → 3D → Model</td><td>特征列表（勾选启用）、上移 / 下移、删除、撤销 / 重做、<strong>Demo part</strong>、<strong>Import STL / OBJ…</strong>，以及尺寸 · 体积 · 三角面数信息。</td></tr>
+          <tr><td>Add feature</td><td>检查器 → 3D → Add feature</td><td>选择 Operation 并填写相关字段，然后点击 <strong>Add</strong>。</td></tr>
+          <tr><td>Export model</td><td>检查器 → 3D → Export model</td><td>把当前实体导出为 <strong>STL</strong>、<strong>STEP</strong>、<strong>OBJ</strong> 或 <strong>Section DXF</strong>。</td></tr>
+          <tr><td>View</td><td>检查器 → 3D → View</td><td>显示方式、剖切、测距模式、<strong>Fit view</strong>。</td></tr>
+          <tr><td>3D CAM</td><td>检查器 → 3D → 3D CAM</td><td>策略、刀具和参数；<strong>Generate 3D toolpath</strong>、<strong>Simulate stock removal</strong>、<strong>Export G-code…</strong>；移动段数与指标行。</td></tr>
+          <tr><td>仿真面板</td><td>窗口底部</td><td>回放 3D 仿真程序并显示自动检查结果，用法与 2D 相同。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="build">2. 建模：特征</h2>
+    <p>零件就是<b>一叠特征</b>。在 Add feature 区选择 <strong>Operation</strong>（表单只显示该操作需要的字段），填好数值后点击 <strong>Add</strong>，特征会追加到 Model 列表末尾并立刻重新生成实体。特征从上到下依次作用，因此顺序很重要。勾选或取消勾选可以启用 / 跳过某个特征，用 ↑ ↓ 调整顺序，✕ 删除，↶ ↷ 撤销 / 重做（最多 50 步）。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>字段</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>Extrude 拉伸</td><td>Shape、Size A、Size B、X、Y、Base Z、Height</td><td>在草图范围内添加材料，从 Base Z 到 Base Z + Height。</td></tr>
+          <tr><td>Pocket 切除</td><td>Shape、Size A、Size B、X、Y、Depth、Through</td><td>从实体顶面向下切除 Depth 深度。勾选 Through，或 Depth 超过材料厚度时，该区域会被完全切穿。</td></tr>
+          <tr><td>Trim to sketch 交集</td><td>Shape、Size A、Size B、X、Y</td><td>只保留位于草图范围内的实体部分。</td></tr>
+          <tr><td>Revolve 旋转</td><td>Profile、Size A（半径）、Height、X、Y、Base Z</td><td>把轮廓（Dome 圆顶 / Cone 圆锥 / Cylinder 圆柱 / Taper 锥台）绕 (X, Y) 处的竖直轴旋转，从 Base Z 开始。</td></tr>
+          <tr><td>Chamfer / Fillet 倒角 / 圆角</td><td>Size</td><td>对整个当前实体的顶面边缘做倒角 / 圆角。</td></tr>
+          <tr><td>Shell 壳体</td><td>Wall</td><td>从顶面抽空当前实体：内部列顶面降到 Wall 厚度，薄于 Wall 的区域被穿透。</td></tr>
+          <tr><td>Pattern 阵列</td><td>Count、Step X、Step Y、Circular、X、Y</td><td>重复 Model 列表中当前选中的特征。线性：再复制 Count 份，位置为 (k·Step X, k·Step Y)。环形：绕 (X, Y) 均布 Count 个工位（间隔 360°/Count，最后一个回到原特征上）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>草图形状</strong>都以 (X, Y) 为中心：Rectangle 矩形（Size A 宽、Size B 高）、Circle 圆（Size A 为直径）、Slot 槽（Size A 总长、Size B 宽）、Polygon 多边形（Size A 外接圆半径、Size B 边数）。</p>
+    <div class="tip">
+      <span class="tag">提示</span>Model 列表的勾选框可以快速做“假设对比”：取消勾选倒角或壳体看看没有它时的零件，再勾回来即可。Pattern 需要先选中一行——先点选要重复的特征，再添加阵列。
+    </div>
+    <p><strong>Import STL / OBJ…</strong> 会读入三角网格并作为一个 Mesh 特征加入模型，因此已有的模型也可以拿来加工，或与上面的特征组合。状态栏会显示三角面数量。</p>
+
+    <h2 id="files">3. 导出与导入文件</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Export model 按钮</th><th>格式</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>STL</td><td>显示网格的二进制 STL</td><td>3D 打印，以及其他 CAM 或切片软件。</td></tr>
+          <tr><td>STEP</td><td>STEP AP214 文本文件（ISO-10303-21，FACETED_BREP + CLOSED_SHELL）</td><td>需要 STEP（而不是 STL）的 CAD 软件。</td></tr>
+          <tr><td>OBJ</td><td>Wavefront OBJ 三角网格</td><td>渲染器和网格编辑器。</td></tr>
+          <tr><td>Section DXF</td><td>图层 <code>SECTION</code> 上的闭合多段线：实体在 <strong>Section Z</strong> 处的截面</td><td>在 2D 工作区用 <strong>Open DXF…</strong> 打开，像普通 2D 轮廓一样排版或切割。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>截面取的是 <strong>View → Section Z (mm)</strong> 中设定的高度，无论 Section cut 是否勾选。保存后状态栏会提示写入了多少个轮廓。</p>
+
+    <h2 id="view">4. 三维视图控制</h2>
+    <ul class="checks">
+      <li><strong>Display</strong>：<em>Shaded 着色</em>、<em>Wireframe 线框</em>、<em>Translucent 半透明</em>。</li>
+      <li><strong>Section cut</strong> + <strong>Section Z (mm)</strong>：按高度剖切模型并画出截面轮廓，方便查看型腔和孔的内部。</li>
+      <li><strong>Measure</strong>：勾选后在模型上点两个点。下方文字先提示 “Click the second point”，接着显示直线距离与 ΔX / ΔY / ΔZ（毫米）。再点一次开始新的测量，取消勾选即可恢复旋转。</li>
+      <li><strong>Fit view</strong>：重新适配视图（也可以双击或按 <kbd>F</kbd>）。</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>鼠标 / 按键</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>左键拖动</td><td>旋转模型</td></tr>
+          <tr><td>右键拖动，或 <kbd>Shift</kbd> + 左键拖动</td><td>平移视图</td></tr>
+          <tr><td>滚轮</td><td>缩放</td></tr>
+          <tr><td>方向键</td><td>按 4° 步进旋转</td></tr>
+          <tr><td>双击或 <kbd>F</kbd></td><td>适应视图</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>显示方式和剖切作用于普通模型视图；载入仿真程序后，三维视图显示的是剩余毛坯网格和刀路。</p>
+
+    <h2 id="cam">5. 3D CAM 面板</h2>
+    <p>把 3D 标签页向下滚动到 <strong>3D CAM</strong> 区。先选 <strong>Strategy</strong>（策略）和 <strong>Cutter</strong>（刀具），设置参数，再点击 <strong>Generate 3D toolpath</strong> 在三维视图里预览刀路（按钮下方显示移动段数和切削长度）。<strong>Simulate stock removal</strong> 和 <strong>Export G-code…</strong> 会重新生成同一条刀路并直接使用。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>策略</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>2.5D layers</td><td>平底刀从毛坯顶面向下逐层水平开粗——适合板材、型腔和凸台。</td></tr>
+          <tr><td>Rough waterline 等高粗加工</td><td>每个 Z 步距做等高轮廓开粗，并按 Allowance 预留精加工余量。</td></tr>
+          <tr><td>Rough parallel 平行粗加工</td><td>每个 Z 步距做平行往复开粗，同样预留 Allowance。</td></tr>
+          <tr><td>Finish parallel 平行精加工</td><td>沿 X 或 Y（Direction）在表面上往复走刀的精加工。</td></tr>
+          <tr><td>Finish waterline 等高精加工</td><td>每隔一个 Z 步距沿表面做等高轮廓精加工——适合陡壁和侧面。</td></tr>
+          <tr><td>Finish projection 投影精加工</td><td>从轮廓向内按 Stepover 间距生成同心偏置环并投影到表面——适合 3D 轮廓和型腔。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>Cutter</td><td><em>Flat end mill 平底刀</em>、<em>Ball nose 球刀</em>、<em>Bull nose 圆鼻刀</em>。</td></tr>
+          <tr><td>Corner R (mm)</td><td>圆鼻刀的圆角半径；填 0 时取刀具半径的一半。平底刀和球刀忽略此项。</td></tr>
+          <tr><td>Z step (mm)</td><td>粗加工分层和等高精加工的层间高度。</td></tr>
+          <tr><td>Stepover (mm, 0 = auto)</td><td>平行走刀的行距；填 0 时由 Scallop 自动计算。</td></tr>
+          <tr><td>Scallop (mm)</td><td>允许的残高（刀痕高度）。Stepover = 0 时，球刀 / 圆鼻刀按残高弦长公式计算行距，平底刀取直径的 60%。</td></tr>
+          <tr><td>Allowance (mm)</td><td>2.5D layers / Rough waterline / Rough parallel 在表面留下的精加工余量。</td></tr>
+          <tr><td>Path step (mm)</td><td>沿表面的采样步长（最大不超过网格单元的一半）。</td></tr>
+          <tr><td>Direction</td><td>Along X / Along Y：平行类策略的走刀方向。</td></tr>
+          <tr><td>Stock top (mm, 0 = auto)</td><td>毛坯顶面高度。填 0 取模型最高点；填更大的值时从更高处开始开粗，并把 G 代码的 Z = 0 基准移到毛坯顶面。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">说明</span>3D CAM 输出的 G 代码 Z = 模型 Z − 毛坯高度，因此毛坯顶面是 Z = 0，和 2D 里板材顶面为 Z = 0 一致。Safe Z、进给、下刀、主轴转速和后处理来自 CAM 标签页；刀具直径取自 CAM 标签页的 Tool diameter（或刀具表）。
+    </div>
+
+    <h2 id="sim">6. 仿真、检查与导出</h2>
+    <p><strong>Simulate stock removal</strong> 用当前后处理把刀路转成 G 代码并载入仿真器，在三维视图中把剩余毛坯显示为灰色网格，刀具标记在毛坯中移动。底部仿真面板的用法与 2D 相同：重新开始、播放 / 暂停、下一步、时间轴滑块、速度（1×–300×）、已用 / 总时间和 Z。</p>
+    <figure class="shot">
+      <img src="../../images/3d-simulation.png" alt="3D 毛坯去除仿真进行到 60%，带刀路和指标">
+      <figcaption><b>图 11-2</b>　仿真到 60% 的 3D 程序：剩余毛坯网格、刀路、3D CAM 参数和实时指标行</figcaption>
+    </figure>
+    <p>播放或拖动滑块时，3D CAM 按钮下方的信息行会实时显示指标，例如 <code>t 5:04 · removed 7546 mm³ · residual 4676.1 mm³ · overcut 5.58 mm³</code>：已从毛坯上去除的体积、仍高于目标表面的体积（粗加工本来就会留下残料）以及切入模型的体积（过切）。</p>
+    <p>仿真面板的自动检查在 2D 规则之外增加了以下 3D 规则：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>提示</th><th>级别</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>毛坯顶面以下的快速移动会穿过工件</td><td>✖ 错误</td><td>G0 快速移动在毛坯顶面以下穿过毛坯。</td></tr>
+          <tr><td>切削低于毛坯底面 (Z &lt; −…)</td><td>⚠ 告警</td><td>切削进入毛坯底面以下。</td></tr>
+          <tr><td>切削切入模型表面 … mm</td><td>✖ 错误</td><td>刀具切入零件并超过容差（max(0.05 mm, 0.3 × 网格单元)）。</td></tr>
+          <tr><td>夹头 / 刀杆碰到零件——伸出 … mm 太短</td><td>✖ 错误</td><td>夹头（半径 10 mm）碰到零件：请在 CAM 标签页加大 Stick-out 或换更长的刀。</td></tr>
+          <tr><td>夹具、软限位、工艺提示</td><td>同 2D</td><td>Phase 9 的规则同样作用于 3D 程序。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Export G-code…</strong>（3D CAM 区里的按钮，或 3D 工作区下的工具栏 / <kbd>⌘S</kbd>）会把 3D 程序按所选后处理格式写成 <code>.nc</code> 文件并运行导出 lint，和 2D 完全一样。</p>
+    <p>3D 模型、3D CAM 参数和当前工作区会保存进 <code>.fariscam</code> 工程文件（<strong>File → Save project…</strong>）。打开 3D 工程会直接回到 3D 工作区并恢复模型与参数；2D 工程也可以附带一个 3D 模型。</p>
+
+    <h2 id="tips">7. 技巧与限制</h2>
+    <ul class="checks">
+      <li>动刀前一定先仿真；精加工后过切应保持 0 mm³，残留应趋近于 0。</li>
+      <li>Stepover 保持 0，用 Scallop（残高，单位 mm）控制精加工刀路的疏密；球刀从 0.05 mm 开始就很好。</li>
+      <li>两步走：先用 2.5D layers 或 Rough waterline 开粗、Allowance 留 0.2–0.3 mm，再精加工——平面或缓曲面用 Finish parallel，陡壁和 3D 轮廓用 Finish waterline / Finish projection。</li>
+      <li>每次改完参数看一眼实时指标；在 2D 和 3D 之间切换时，3D CAM 面板和 3D 模型都会保持原样。</li>
+      <li>内核是 0.5 mm 网格的高度场：竖直侧壁表现为细小台阶，精加工刀路会贴着这些台阶走；悬垂、侧孔和内部封闭空腔无法建模。</li>
+    </ul>
+    
+
+<nav class="pager">
+      <a class="prev" href="machine.html"><span class="lbl">← 返回</span><span class="ttl">GRBL / FluidNC 联机控制</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">下一章 →</span><span class="ttl">外观、语言与快捷键</span></a>
+    </nav>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

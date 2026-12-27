@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manuel d&#x27;utilisation de FarisCAM</title>
-<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAM 2D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
+<meta name="description" content="Manuel d&#x27;utilisation de FarisCAM, application macOS de CAO et FAO 2D/3D : chapitres illustrés par fonction, captures en interface anglaise et pas-à-pas.">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -41,6 +41,8 @@
       <p class="group">Vérifier et usiner</p>
       <a href="guide/simulate.html">Simulation et vérification</a>
       <a href="guide/machine.html">Contrôle GRBL / FluidNC</a>
+      <p class="group">CAO et FAO 3D</p>
+      <a href="guide/threed.html">CAO et FAO 3D</a>
       <p class="group">Réglages et référence</p>
       <a href="guide/appearance.html">Apparence, langue et raccourcis</a>
       <a href="guide/faq.html">FAQ et dépannage</a>
@@ -50,7 +52,7 @@
     <section class="hero">
       <p class="eyebrow">FARISCAM v0.1.0 · MANUEL D&#x27;UTILISATION</p>
       <h1>Manuel d&#x27;utilisation de FarisCAM</h1>
-      <p>FarisCAM est une application de bureau macOS de CAM 2D pour la découpe de tôles sur CNC. Ce manuel est composé de 10 chapitres indépendants et illustrés qui vous mènent, étape par étape, d'un dessin DXF à une machine : quoi faire d'abord, quoi faire ensuite — jusqu'à l'envoi direct vers votre fraiseuse GRBL / FluidNC.</p>
+      <p>FarisCAM est une application de bureau macOS de CAO et FAO 2D/3D pour la découpe de tôles et le fraisage 3D sur CNC. Ce manuel est composé de 11 chapitres indépendants et illustrés qui vous mènent, étape par étape, d'un dessin DXF à une machine : quoi faire d'abord, quoi faire ensuite — jusqu'à l'envoi direct vers votre fraiseuse GRBL / FluidNC.</p>
       <div class="hero-tags">
         <span>Import DXF et analyse des contours</span>
         <span>Trajectoires et préréglages</span>
@@ -58,6 +60,7 @@
         <span>Export G-code compatible GRBL</span>
         <span>Simulation et contrôle du programme</span>
         <span>Contrôle machine GRBL / FluidNC</span>
+        <span>Modélisation CAO 3D et FAO 3D</span>
         <span>Six langues d'interface</span>
       </div>
     </section>
@@ -124,14 +127,21 @@
         <p>Se connecter à un contrôleur GRBL / FluidNC par port série USB, envoyer un travail avec état et progression en direct, et utiliser pause, prise d&#x27;origine, remises à zéro, arrêt d&#x27;urgence et déverrouillage.</p>
       </a>
     </div>
+    <p class="group-title">CAO et FAO 3D</p>
+    <div class="card-grid">
+      <a class="card" href="guide/threed.html">
+        <h3><span class="num">09</span>CAO et FAO 3D</h3>
+        <p>Modélisez des pièces dans l&#x27;espace de travail 3D avec esquisses, extrusion, poche, révolution, motifs, chanfrein / congé et coque, exportez STL / STEP / OBJ ou une section DXF, puis générez, simulez et contrôlez des trajectoires 3D avec fraises plates, boule et toriques.</p>
+      </a>
+    </div>
     <p class="group-title">Réglages et référence</p>
     <div class="card-grid">
       <a class="card" href="guide/appearance.html">
-        <h3><span class="num">09</span>Apparence, langue et raccourcis</h3>
+        <h3><span class="num">10</span>Apparence, langue et raccourcis</h3>
         <p>Apparence claire / sombre selon macOS, six langues d&#x27;interface (l&#x27;arabe de droite à gauche), tous les raccourcis clavier et souris, et la fenêtre À propos.</p>
       </a>
       <a class="card" href="guide/faq.html">
-        <h3><span class="num">10</span>FAQ et dépannage</h3>
+        <h3><span class="num">11</span>FAQ et dépannage</h3>
         <p>Le flux complet en une page, la liste de contrôle avant la coupe et les solutions des problèmes les plus fréquents en DXF, trajectoire, simulation, machine et langue.</p>
       </a>
       <a class="card" href="guide/overview.html#menus">

@@ -4,7 +4,7 @@
 
 <img src="https://kboushi.github.io/fariscam/images/icon.png" width="120" alt="Icono de FarisCAM">
 
-FarisCAM es una aplicación de escritorio CAM 2D para macOS dedicada al corte de chapa en CNC, desarrollada con Python, PySide6, ezdxf, shapely y pyserial. Convierte un dibujo DXF —por ejemplo, una placa de chasis de dron de fibra de carbono— en G-code limpio y compatible con GRBL: importa y previsualiza el dibujo, clasifica los contornos, genera las trayectorias de herramienta, anida las piezas en una chapa, simula el programa y lo envía a un controlador GRBL / FluidNC por puerto serie USB. La interfaz está disponible en seis idiomas.
+FarisCAM es una aplicación de escritorio CAD y CAM 2D/3D para macOS dedicada al corte de chapa y al fresado 3D en CNC, desarrollada con Python, PySide6, ezdxf, shapely y pyserial. Convierte un dibujo DXF —por ejemplo, una placa de chasis de dron de fibra de carbono— en G-code limpio y compatible con GRBL: importa y previsualiza el dibujo, clasifica los contornos, genera las trayectorias de herramienta, anida las piezas en una chapa, simula el programa y lo envía a un controlador GRBL / FluidNC por puerto serie USB. La interfaz está disponible en seis idiomas.
 
 ![Ventana principal de FarisCAM](https://kboushi.github.io/fariscam/screenshot.png)
 
@@ -19,6 +19,8 @@ FarisCAM es una aplicación de escritorio CAM 2D para macOS dedicada al corte de
 - **Anidado en chapa:** anidado por estanterías en chapas de cualquier tamaño con margen, separación, rotación de 90°, copias y porcentaje de aprovechamiento; las piezas que no caben se notifican.
 - **Preajustes de proceso:** preajustes integrados para fibra de carbono de 3 mm y 2 mm, aluminio de 3 mm y acrílico de 5 mm; también puedes guardar tus propios preajustes.
 - **Simulador y comprobaciones:** reproducción con play, pausa, paso a paso, desplazamiento del deslizador, velocidad de 1× a 300× y marcador de herramienta en vivo. Las comprobaciones detectan excesos de límites suaves, movimientos rápidos que cruzan la pieza, cortes por debajo de la chapa, cortes al aire, corte antes de encender el husillo y colisiones con zonas prohibidas de fijaciones / bridas rectangulares. Las sugerencias de proceso comprueban el voladizo de la herramienta y la carga por filo según el material elegido, y el lint de GRBL avisa con número de línea de las instrucciones no admitidas.
+- **Modelado CAD 3D:** un espacio de trabajo 3D propio (View → 3D Workspace, ⌘2) con modelador de pila de operaciones sobre un núcleo de campo de alturas de 0,5 mm: extrusión, cajera (ciega o pasante), recorte según croquis, revolución (cúpula, cono, cilindro, tronco de cono), matrices lineales y circulares, chaflán, redondeo y carcasa, a partir de croquis de rectángulo, círculo, ranura y polígono, con activar, reordenar, deshacer / rehacer, pieza de demostración integrada e importación de mallas STL / OBJ. Exporta STL, STEP AP214, OBJ o sección DXF; la vista 3D orbita, desplaza, hace zoom, corta en cualquier Z, mide punto a punto y alterna entre sombreado, alambre y translúcido.
+- **CAM 3D:** seis estrategias (capas 2.5D, desbaste waterline, desbaste paralelo, acabado paralelo, acabado waterline, acabado por proyección) con fresas planas, de bola y de punta redonda, paso lateral automático según la altura de cresta (scallop), sobreespesor de acabado y cara superior de bruto opcional. La simulación de arranque de material muestra en directo los volúmenes eliminado, restante y sobrecortado; las comprobaciones 3D añaden a las 2D el rápido a través del bruto, el corte bajo la base, el sobrecorte en la superficie del modelo y las colisiones de portaherramientas / voladizo. Los modelos 3D y los ajustes de CAM 3D se guardan en los proyectos `.fariscam`.
 - **Control de máquina GRBL / FluidNC:** conexión por USB serie, envío de trabajos con control de flujo por conteo de caracteres de GRBL 1.1, estado, posición, avance y progreso en vivo, pausa / reanudar, origen ($H), puesta a cero de XY y Z, parada de emergencia E-STOP (reinicio por software) y desbloqueo ($X). Al conectar consulta el controlador ($I, $$) para mostrar la versión del firmware y el recorrido real ($130/$131/$132) en el panel Máquina, y mientras está conectado la comprobación de límites lógicos del simulador usa ese recorrido.
 - **Aspecto macOS:** los modos claro y oscuro siguen al sistema, con una paleta refinada de crema, burdeos y dorado y una barra de menús nativa.
 - **Interfaz en seis idiomas:** 简体中文, English, العربية (de derecha a izquierda), Deutsch, Français y Español. FarisCAM sigue de forma predeterminada el idioma de macOS y usa inglés si no es uno de los seis admitidos; puedes cambiar de idioma en cualquier momento en Ver → Idioma y tu elección manual se recuerda.
@@ -83,6 +85,10 @@ src/fariscam/nest.py       Anidado en chapa
 src/fariscam/presets.py    Preajustes integrados y personalizados
 src/fariscam/sim.py        Analizador de G-code, datos de reproducción, comprobaciones
 src/fariscam/machine.py    Controlador serie GRBL
+src/fariscam/solid.py     núcleo de operaciones 3D, campo de alturas, exportación STL / OBJ / STEP / sección
+src/fariscam/cam3d.py     estrategias de trayectoria 3D, comprobaciones 3D, simulación de arranque
+src/fariscam/view3d.py    vista 3D (órbita, desplazamiento, zoom, corte, medición)
+src/fariscam/panel3d.py   panel de CAD 3D y CAM 3D del inspector
 src/fariscam/canvas.py     Lienzo de estilo CAD
 src/fariscam/theme.py      Tema claro / oscuro estilo macOS
 src/fariscam/i18n.py       Traducciones en seis idiomas
