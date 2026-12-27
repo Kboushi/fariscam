@@ -1,0 +1,89 @@
+# FarisCAM
+
+[English](README.md) | [简体中文](README.zh.md) | [العربية](README.ar.md) | [Deutsch](README.de.md) | **Français** | [Español](README.es.md)
+
+<img src="src/fariscam/assets/icon.png" width="120" alt="Icône FarisCAM">
+
+FarisCAM est une application de bureau CAO/FAO 2D (CAM) pour macOS dédiée à la découpe de tôles sur CNC, développée avec Python, PySide6, ezdxf, shapely et pyserial. Elle transforme un dessin DXF — par exemple une platine de châssis de drone en fibre de carbone — en G-code propre et compatible GRBL : import et aperçu du dessin, classification des contours, génération des trajectoires d'outil, imbrication des pièces sur une tôle, simulation du programme, puis envoi vers un contrôleur GRBL / FluidNC via un port série USB. L'interface est disponible en six langues.
+
+![Fenêtre principale de FarisCAM](docs/screenshot.png)
+
+## Fonctionnalités
+
+- **Import DXF et analyse des contours :** les entités LINE, CIRCLE, ARC, SPLINE et LWPOLYLINE sont converties en polylignes (les unités passent automatiquement en millimètres) puis classées en contours extérieurs, trous, îlots et lignes ouvertes. Une platine quadrirotor de 90 × 70 mm est fournie en démo.
+- **Moteur de trajectoires :** compensation du rayon d'outil par décalage shapely, fraisage en avalant, passes en profondeur avec descente progressive, languettes de maintien sur les contours extérieurs, usinage des trous en premier et déplacements au plus proche voisin entre usinages. Les trous plus petits que l'outil sont ignorés avec un avertissement.
+- **Export G-code :** sortie compatible GRBL (G21, G90, G17, G94, M3/M5/M30) avec avances modales et uniquement les mots modifiés sur chaque ligne.
+- **Imbrication sur tôle :** imbrication par étagères sur toute taille de tôle avec marge, espacement, rotation à 90°, copies et taux d'utilisation ; les pièces qui ne tiennent pas sont signalées.
+- **Préréglages de procédé :** préréglages intégrés pour la fibre de carbone 3 mm et 2 mm, l'aluminium 3 mm et l'acrylique 5 mm ; vous pouvez enregistrer vos propres préréglages.
+- **Simulateur et vérifications :** lecture avec lecture, pause, pas à pas, déplacement du curseur, vitesse de 1× à 300× et marqueur d'outil en direct. Les vérifications signalent les dépassements de limites logicielles, les déplacements rapides traversant la pièce, les coupes sous la tôle, les coupes dans le vide et la découpe avant mise en marche de la broche.
+- **Contrôle machine GRBL / FluidNC :** connexion via USB série, envoi des programmes avec le contrôle de flux par comptage de caractères GRBL 1.1, suivi en direct de l'état, de la position, de l'avance et de la progression, puis pause / reprise, prise d'origine ($H), remise à zéro XY et Z, arrêt d'urgence E-STOP (réinitialisation logicielle) et déverrouillage ($X).
+- **Apparence macOS :** les thèmes clair et sombre suivent le système, avec une palette raffinée crème, bordeaux et or, et une barre de menus native.
+- **Interface en six langues :** 简体中文, English, العربية (de droite à gauche), Deutsch, Français et Español. Au premier lancement, FarisCAM utilise la langue de macOS si elle est prise en charge, sinon l'anglais ; la langue choisie manuellement est mémorisée.
+
+## Téléchargement et installation
+
+Téléchargez la dernière version : [FarisCAM 0.1.0 pour Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
+
+Il n'y a qu'un seul DMG d'installation, avec un texte d'aide en anglais dans la fenêtre d'installation. L'interface de l'application suit automatiquement la langue de macOS ; vous pouvez aussi changer de langue dans Affichage → Langue.
+
+1. Ouvrez `FarisCAM-0.1.0-arm64.dmg`.
+2. Glissez **FarisCAM** dans le dossier **Applications**, puis éjectez l'image disque.
+3. Lancez FarisCAM depuis Launchpad ou Applications. Au premier lancement, choisissez la langue puis cliquez sur **Continue**.
+
+Si macOS affiche un avertissement du type **« Apple could not verify ‘FarisCAM’ is free of malware… »**, cliquez sur **Done** (sans cliquer sur **Move to Trash**). Cela vient du fait que l'application est signée de façon ad hoc et non notariée par Apple, et non d'une détection de logiciel malveillant. Une fois FarisCAM placé dans Applications, exécutez la commande suivante dans le Terminal pour retirer l'attribut de quarantaine, puis rouvrez l'application :
+
+```bash
+xattr -dr com.apple.quarantine /Applications/FarisCAM.app
+```
+
+Nécessite un Mac à puce Apple Silicon (M1/M2/M3/M4, arm64).
+
+## Compiler depuis les sources
+
+```bash
+uv sync
+uv run fariscam
+./packaging/build_dmg.sh
+```
+
+`uv` utilise automatiquement Python 3.15 comme indiqué dans `.python-version`. Le script de build génère `dist/FarisCAM-<version>-arm64.dmg`. Pour régénérer l'icône de l'application :
+
+```bash
+QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
+```
+
+## Exemples
+
+- `examples/quad_plate.dxf` — platine de châssis quadrirotor de 90 × 70 mm (un contour extérieur, sept trous).
+- `examples/quad_plate_cf3.nc` — G-code généré à partir de ce DXF avec le préréglage *Carbon fibre 3 mm · ⌀3*.
+
+Affichez toujours l'aperçu des trajectoires et lancez la simulation avant d'envoyer un programme à une machine réelle.
+
+## Organisation du projet
+
+```text
+src/fariscam/app.py        Fenêtre principale, boîtes de dialogue, menus, changement de langue
+src/fariscam/geometry.py   Lecture DXF, classification des contours, pièce de démo
+src/fariscam/cam.py        Moteur de trajectoires et écriture du G-code
+src/fariscam/nest.py       Imbrication sur tôle
+src/fariscam/presets.py    Préréglages intégrés et personnalisés
+src/fariscam/sim.py        Analyseur G-code, données de lecture, vérifications du programme
+src/fariscam/machine.py    Contrôleur série GRBL
+src/fariscam/canvas.py     Canevas de style CAO
+src/fariscam/theme.py      Thème clair / sombre style macOS
+src/fariscam/i18n.py       Traductions en six langues
+src/fariscam/assets/       Icône de l'application
+packaging/                 Scripts de build DMG et notes d'installation
+examples/                  Exemples DXF et G-code
+docs/requirements.md       Cahier des charges par phases (chinois)
+```
+
+## Confidentialité
+
+FarisCAM fonctionne entièrement en local. Un port série n'est ouvert que lorsque vous cliquez sur « Connecter », et rien n'est envoyé sur Internet. Vos préréglages personnalisés sont enregistrés dans `~/Library/Application Support/FarisCAM/presets.json` et les préférences d'interface dans `~/Library/Preferences/com.fariscam.FarisCAM.plist`.
+
+## Licence
+
+Copyright © 2026 Kboushi.
+
+Distribué sous [Apache License, Version 2.0](LICENSE).

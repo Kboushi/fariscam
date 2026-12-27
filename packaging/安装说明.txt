@@ -1,0 +1,59 @@
+FarisCAM 安装说明
+=================
+
+FarisCAM 是标准的 macOS 应用：安装就是把 FarisCAM.app 放进「应用程序」文件夹。
+它的全部依赖（Python 运行时、PySide6 界面库、ezdxf、shapely、pyserial 等）都已经
+打包在 FarisCAM.app 内部，所以不需要另外安装 Python 或任何其他软件。
+
+1. 安装（和安装 VS Code 一样）
+   双击打开 FarisCAM-*.dmg（安装窗口中的提示文字为英文，软件界面会自动跟随系统语言），
+   按住 FarisCAM 拖到右边的 Applications 文件夹上松开。
+   系统会自动把应用复制到 /Applications/FarisCAM.app，安装完成。
+   之后点 DMG 窗口右上角的「推出」按钮（或按 ⌘E）即可。
+
+2. 启动
+   打开「启动台」或「访达 → 应用程序」，双击 FarisCAM。
+   首次打开会弹出语言选择窗口，选好界面语言后点「继续」即可。
+
+   如果出现「“FarisCAM” Not Opened / Apple could not verify “FarisCAM” is free of
+   malware…」提示，请点「Done」，不要点「Move to Trash」。
+   这是因为应用使用临时签名，未经过 Apple 公证，并不是检测到病毒。
+   把 FarisCAM 放进「应用程序」后，打开「终端」执行：
+       xattr -dr com.apple.quarantine /Applications/FarisCAM.app
+   然后再从「启动台」或「应用程序」打开即可。
+   要彻底消除该提示，需要 Apple Developer Program 的 Developer ID 签名与公证。
+
+3. 在桌面创建快捷方式（可选）
+   打开「访达 → 应用程序」，按住 ⌥⌘（Option + Command）把 FarisCAM 拖到桌面，
+   桌面就会生成一个指向 /Applications/FarisCAM.app 的快捷方式。
+
+4. 安装后文件都在哪里
+   - 应用本体：/Applications/FarisCAM.app（可随时移入废纸篓卸载）
+   - 界面设置：~/Library/Preferences/com.fariscam.FarisCAM.plist
+   - 自定义工艺预设：~/Library/Application Support/FarisCAM/presets.json
+
+5. 卸载
+   退出 FarisCAM，把 /Applications/FarisCAM.app 拖进废纸篓即可。
+   想彻底清除，再删除第 4 步中的设置和预设文件。
+
+6. 切换界面语言
+   首次打开时会弹出语言选择窗口（支持简体中文、English（英语）、العربية（阿拉伯语）、
+   Deutsch（德语）、Français（法语）、Español（西班牙语））；如果系统语言在支持列表中，
+   会默认选中系统语言，否则默认英语。
+   顶部菜单「视图 → 语言」中也可以手动选择：简体中文、English、العربية、Deutsch、
+   Français、Español。选择后界面会立刻切换，并自动记住你的选择，下次打开保持该语言。
+   阿拉伯语会自动切换为从右到左的排版。
+
+7. 基本用法
+   - 打开 DXF…（⌘O）导入零件图纸，或点「示例零件」查看内置的四轴机架板。
+   - 右侧「检查器 → CAM」里调整刀具、切深、进给等工艺参数，或选择/保存工艺预设；
+     刀路会实时显示在画布上。快捷键 F 适应视图。
+   - 「排版…」把零件按板材尺寸自动排到一张板上（支持旋转、间距、份数）。
+   - 导出 G 代码…（⌘S）保存 .nc 文件；「仿真 G 代码…」可以回放并检查刀路问题。
+   - 「检查器 → 机床」通过 USB 串口连接 GRBL / FluidNC 控制器，一键发送 G 代码，
+     支持暂停/继续、回零、清零坐标和急停（软复位）。
+
+说明
+----
+- 仅支持 Apple 芯片（M1/M2/M3/M4，arm64）的 Mac。
+- 安装完成后即可删除 .dmg 文件。

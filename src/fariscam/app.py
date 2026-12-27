@@ -1,0 +1,1074 @@
+from __future__ import annotations
+
+import re
+import sys
+from bisect import bisect_right
+from pathlib import Path
+
+from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence
+from PySide6.QtWidgets import (
+    QApplication,
+    QButtonGroup,
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDockWidget,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QGridLayout,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QRadioButton,
+    QSlider,
+    QSpinBox,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from . import __version__
+from .cam import CamParams, Toolpath, generate_toolpath, to_gcode
+from .canvas import Canvas
+from .geometry import Part, demo_part, load_dxf
+from .i18n import (
+    DEFAULT_LANGUAGE,
+    LANGUAGE_ORDER,
+    LANGUAGES,
+    get_language,
+    is_rtl,
+    set_language,
+    system_language,
+    t,
+)
+from .machine import GrblController, MachineStatus, list_serial_ports
+from .nest import NestParams, nest, split_part
+from .presets import all_presets, save_custom_presets
+from .sim import GProgram, Issue, check_program, parse_gcode
+from .theme import apply_theme
+
+
+def _fmt_time(t_: float) -> str:
+    t_ = max(0.0, t_)
+    return f"{int(t_ // 60)}:{int(t_ % 60):02d}"
+
+
+def _direction(language: str | None) -> Qt.LayoutDirection:
+    return Qt.LayoutDirection.RightToLeft if is_rtl(language) else Qt.LayoutDirection.LeftToRight
+
+
+class LanguageDialog(QDialog):
+    def __init__(self, current: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._selected = current if current in LANGUAGES else DEFAULT_LANGUAGE
+        self._buttons: dict[str, QRadioButton] = {}
+        self._group = QButtonGroup(self)
+        self._group.setExclusive(True)
+        self._title = QLabel()
+        self._title.setStyleSheet("font-size: 18px; font-weight: 700;")
+        self._hint = QLabel()
+        self._hint.setWordWrap(True)
+        self._continue = QPushButton()
+        self._continue.setDefault(True)
+        self._continue.clicked.connect(self.accept)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(22)
+        grid.setVerticalSpacing(10)
+        for i, code in enumerate(LANGUAGE_ORDER):
+            rb = QRadioButton(LANGUAGES[code])
+            rb.setChecked(code == self._selected)
+            rb.toggled.connect(lambda checked, c=code: self._on_pick(checked, c))
+            self._group.addButton(rb)
+            self._buttons[code] = rb
+            grid.addWidget(rb, i // 2, i % 2)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(26, 22, 26, 20)
+        layout.setSpacing(10)
+        layout.addWidget(self._title)
+        layout.addWidget(self._hint)
+        layout.addSpacing(6)
+        layout.addLayout(grid)
+        layout.addSpacing(10)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(self._continue)
+        layout.addLayout(row)
+        self.setFixedWidth(460)
+        self._retranslate()
+
+    def _retranslate(self) -> None:
+        self.setWindowTitle(f"FarisCAM — {t('lang.title')}")
+        self._title.setText(t("lang.title"))
+        self._hint.setText(t("lang.hint"))
+        self._continue.setText(t("lang.continue"))
+        self.setLayoutDirection(_direction(self._selected))
+
+    def _on_pick(self, checked: bool, code: str) -> None:
+        if not checked:
+            return
+        self._selected = set_language(code)
+        self._retranslate()
+
+    def selected_language(self) -> str:
+        return self._selected
+
+
+class NestDialog(QDialog):
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("nest.title"))
+        form = QFormLayout(self)
+        d = NestParams()
+        self.sw = QDoubleSpinBox()
+        self.sw.setRange(10.0, 3000.0)
+        self.sw.setDecimals(1)
+        self.sw.setValue(d.sheet_w)
+        self.sw.setSuffix(" mm")
+        self.sh = QDoubleSpinBox()
+        self.sh.setRange(10.0, 3000.0)
+        self.sh.setDecimals(1)
+        self.sh.setValue(d.sheet_h)
+        self.sh.setSuffix(" mm")
+        self.margin = QDoubleSpinBox()
+        self.margin.setRange(0.0, 100.0)
+        self.margin.setDecimals(1)
+        self.margin.setValue(d.margin)
+        self.margin.setSuffix(" mm")
+        self.gap = QDoubleSpinBox()
+        self.gap.setRange(0.0, 100.0)
+        self.gap.setDecimals(1)
+        self.gap.setValue(d.gap)
+        self.gap.setSuffix(" mm")
+        self.copies = QSpinBox()
+        self.copies.setRange(1, 100)
+        self.copies.setValue(d.copies)
+        self.rotate = QCheckBox(t("nest.rotate"))
+        self.rotate.setChecked(d.allow_rotate)
+        form.addRow(t("nest.sheet_w"), self.sw)
+        form.addRow(t("nest.sheet_h"), self.sh)
+        form.addRow(t("nest.margin"), self.margin)
+        form.addRow(t("nest.gap"), self.gap)
+        form.addRow(t("nest.copies"), self.copies)
+        form.addRow("", self.rotate)
+        btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        btns.button(QDialogButtonBox.Ok).setText(t("common.ok"))
+        btns.button(QDialogButtonBox.Cancel).setText(t("common.cancel"))
+        btns.accepted.connect(self.accept)
+        btns.rejected.connect(self.reject)
+        form.addRow(btns)
+
+    def params(self) -> NestParams:
+        return NestParams(
+            sheet_w=self.sw.value(),
+            sheet_h=self.sh.value(),
+            margin=self.margin.value(),
+            gap=self.gap.value(),
+            copies=self.copies.value(),
+            allow_rotate=self.rotate.isChecked(),
+        )
+
+
+class MainWindow(QMainWindow):
+    def __init__(self) -> None:
+        apply_theme()
+        super().__init__()
+        self._settings = QSettings("FarisCAM", "FarisCAM")
+        self.setWindowTitle("FarisCAM")
+        self.resize(1280, 800)
+        self.part: Part | None = None
+        self.toolpath: Toolpath | None = None
+        self.prog: GProgram | None = None
+        self._last_issues: list[Issue] | None = None
+        self._job_status: tuple[str, dict] = ("machine.no_program", {})
+        self._sim_t = 0.0
+        self._job_sent = 0
+        self._job_total = 0
+        self._timer = QTimer(self)
+        self._timer.setInterval(33)
+        self._timer.timeout.connect(self._on_tick)
+        self.controller = GrblController(self)
+        self.canvas = Canvas(self)
+        self.setCentralWidget(self.canvas)
+
+        self.coord_label = QLabel("X: —   Y: —")
+        self.info_label = QLabel("")
+        self.statusBar().addWidget(self.info_label)
+        self.statusBar().addPermanentWidget(self.coord_label)
+        self.statusBar().messageChanged.connect(lambda msg: self.info_label.setVisible(not msg))
+        self.canvas.cursorMoved.connect(self._on_cursor)
+
+        self._build_actions()
+        self._build_toolbar()
+        self._build_menus()
+        self._build_panel()
+        self._build_sim_bar()
+        self._build_machine_dock()
+        self._wire_controller()
+        self.set_part(demo_part())
+        self._apply_direction()
+        self._retranslate()
+
+    # ------------------------------------------------------------------ i18n
+
+    def _apply_direction(self) -> None:
+        app = QApplication.instance()
+        direction = _direction(None)
+        if app is not None:
+            app.setLayoutDirection(direction)
+        self.setLayoutDirection(direction)
+        self._sync_language_actions()
+
+    def _sync_language_actions(self) -> None:
+        current = get_language()
+        for code, action in self._lang_actions.items():
+            action.setChecked(code == current)
+
+    def change_language(self, code: str) -> None:
+        set_language(code)
+        self._settings.setValue("ui/language", code)
+        self._apply_direction()
+        self._retranslate()
+
+    def _retranslate(self) -> None:
+        self.act_open.setText(t("toolbar.open"))
+        self.act_demo.setText(t("toolbar.demo"))
+        self.act_fit.setText(t("toolbar.fit"))
+        self.act_nest.setText(t("toolbar.nest"))
+        self.act_export.setText(t("toolbar.export"))
+        self.act_simulate.setText(t("toolbar.simulate"))
+        self.act_run.setText(t("machine.run"))
+        self.act_quit.setText(t("menu.quit"))
+        self.act_about.setText(t("menu.about"))
+        self._file_menu.setTitle(t("menu.file"))
+        self._view_menu.setTitle(t("menu.view"))
+        self._lang_menu.setTitle(t("menu.language"))
+        self._help_menu.setTitle(t("menu.help"))
+
+        self._inspector_dock.setWindowTitle(t("inspector.title"))
+        self.inspector_tabs.setTabText(0, t("inspector.cam"))
+        self.inspector_tabs.setTabText(1, t("inspector.machine"))
+        self._sim_dock.setWindowTitle(t("sim.title"))
+
+        self.save_btn.setText(t("cam.save"))
+        self.save_btn.setToolTip(t("cam.save_tip"))
+        self.del_preset_btn.setToolTip(t("cam.delete_tip"))
+        for key, label in self._spin_labels:
+            label.setText(t(key))
+        self.show_path_cb.setText(t("cam.show_preview"))
+        self.export_btn.setText(t("toolbar.export"))
+
+        self.btn_restart.setToolTip(t("sim.restart"))
+        self.btn_play.setToolTip(t("sim.play"))
+        self.btn_step.setToolTip(t("sim.step"))
+        if self.prog is not None:
+            self._apply_sim(self._sim_t)
+            if self._last_issues is not None:
+                self._show_issues(self._last_issues)
+        else:
+            self.time_label.setText("0:00 / 0:00")
+            self.z_label.setText("Z: —")
+
+        self.refresh_btn.setToolTip(t("machine.refresh_tip"))
+        self.connect_btn.setText(
+            t("machine.disconnect") if self.controller.is_connected else t("machine.connect")
+        )
+        for key, label in self._machine_labels:
+            label.setText(t(key))
+        if self.port_combo.count() == 1 and self.port_combo.itemData(0) == "":
+            self.port_combo.setItemText(0, t("machine.no_ports"))
+        self.run_btn.setText(t("machine.run"))
+        self.pause_btn.setText(t("machine.pause"))
+        self.resume_btn.setText(t("machine.resume"))
+        self.home_btn.setText(t("machine.home"))
+        self.zero_xy_btn.setText(t("machine.zero_xy"))
+        self.zero_z_btn.setText(t("machine.zero_z"))
+        self.unlock_btn.setText(t("machine.unlock"))
+        self._render_job_label()
+        self._update_status()
+
+    def _render_job_label(self) -> None:
+        key, kwargs = self._job_status
+        self.job_label.setText(t(key, **kwargs))
+
+    def _set_job_status(self, key: str, **kwargs) -> None:
+        self._job_status = (key, kwargs)
+        self._render_job_label()
+
+    # --------------------------------------------------------------- building
+
+    def _build_actions(self) -> None:
+        self.act_open = QAction(self)
+        self.act_open.setShortcut(QKeySequence.Open)
+        self.act_open.triggered.connect(self.open_dxf)
+
+        self.act_demo = QAction(self)
+        self.act_demo.triggered.connect(lambda: self.set_part(demo_part()))
+
+        self.act_fit = QAction(self)
+        self.act_fit.setShortcut("F")
+        self.act_fit.triggered.connect(self.canvas.fit)
+
+        self.act_nest = QAction(self)
+        self.act_nest.triggered.connect(self._nest)
+
+        self.act_export = QAction(self)
+        self.act_export.setShortcut(QKeySequence.Save)
+        self.act_export.triggered.connect(self.export_gcode)
+
+        self.act_simulate = QAction(self)
+        self.act_simulate.triggered.connect(self._open_gcode)
+
+        self.act_run = QAction(self)
+        self.act_run.triggered.connect(self._run_on_machine)
+
+        self.act_quit = QAction(self)
+        self.act_quit.setShortcut(QKeySequence.Quit)
+        self.act_quit.setMenuRole(QAction.MenuRole.QuitRole)
+        self.act_quit.triggered.connect(self.close)
+
+        self.act_about = QAction(self)
+        self.act_about.setMenuRole(QAction.MenuRole.AboutRole)
+        self.act_about.triggered.connect(self._about)
+
+    def _build_toolbar(self) -> None:
+        tb = self.addToolBar("Main")
+        tb.setMovable(False)
+        for action in (self.act_open, self.act_demo, self.act_fit):
+            tb.addAction(action)
+        tb.addSeparator()
+        tb.addAction(self.act_nest)
+        tb.addSeparator()
+        tb.addAction(self.act_export)
+        tb.addAction(self.act_simulate)
+        self._toolbar = tb
+
+    def _build_menus(self) -> None:
+        bar = self.menuBar()
+        self._file_menu = bar.addMenu("")
+        for action in (self.act_open, self.act_export, self.act_simulate, self.act_run):
+            self._file_menu.addAction(action)
+        self._file_menu.addSeparator()
+        self._file_menu.addAction(self.act_quit)
+
+        self._view_menu = bar.addMenu("")
+        self._view_menu.addAction(self.act_fit)
+        self._view_menu.addSeparator()
+        self._lang_menu = self._view_menu.addMenu("")
+        self._lang_group = QActionGroup(self)
+        self._lang_group.setExclusive(True)
+        self._lang_actions: dict[str, QAction] = {}
+        for code in LANGUAGE_ORDER:
+            action = QAction(LANGUAGES[code], self)
+            action.setCheckable(True)
+            action.setData(code)
+            action.triggered.connect(lambda checked=False, c=code: self.change_language(c))
+            self._lang_group.addAction(action)
+            self._lang_menu.addAction(action)
+            self._lang_actions[code] = action
+
+        self._help_menu = bar.addMenu("")
+        self._help_menu.addAction(self.act_about)
+
+    def _about(self) -> None:
+        QMessageBox.about(self, t("menu.about"), t("about.text", version=__version__))
+
+    def _build_panel(self) -> None:
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(14, 4, 14, 12)
+        layout.setSpacing(8)
+        preset_row = QHBoxLayout()
+        preset_row.setSpacing(6)
+        self.preset_combo = QComboBox()
+        self.preset_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.preset_combo.setMinimumContentsLength(18)
+        self.preset_combo.activated.connect(self._apply_preset)
+        self.preset_combo.currentIndexChanged.connect(self._sync_preset_buttons)
+        self.save_btn = QPushButton()
+        self.save_btn.clicked.connect(self._save_preset)
+        self.del_preset_btn = QPushButton("✕")
+        self.del_preset_btn.setObjectName("iconBtn")
+        self.del_preset_btn.setFixedWidth(32)
+        self.del_preset_btn.clicked.connect(self._delete_preset)
+        preset_row.addWidget(self.preset_combo, 1)
+        preset_row.addWidget(self.save_btn)
+        preset_row.addWidget(self.del_preset_btn)
+        layout.addLayout(preset_row)
+        form = QFormLayout()
+        form.setContentsMargins(0, 4, 0, 2)
+        form.setHorizontalSpacing(10)
+        form.setVerticalSpacing(7)
+        self._spins: dict[str, QDoubleSpinBox | QSpinBox] = {}
+        self._spin_labels: list[tuple[str, QLabel]] = []
+        specs = [
+            ("tool_diameter", "cam.tool_diameter", 3.0, 0.5, 12.0, 0.5, 2),
+            ("cut_depth", "cam.cut_depth", 3.0, 0.5, 50.0, 0.5, 2),
+            ("step_down", "cam.step_down", 1.0, 0.1, 20.0, 0.1, 2),
+            ("feed_rate", "cam.feed_rate", 800.0, 50.0, 5000.0, 50.0, 0),
+            ("plunge_rate", "cam.plunge_rate", 300.0, 20.0, 2000.0, 20.0, 0),
+            ("spindle_rpm", "cam.spindle_rpm", 12000, 1000, 30000, 500, 0),
+            ("safe_z", "cam.safe_z", 5.0, 1.0, 50.0, 1.0, 1),
+            ("tab_count", "cam.tabs", 4, 0, 12, 1, 0),
+            ("tab_width", "cam.tab_width", 6.0, 1.0, 30.0, 0.5, 1),
+            ("tab_thickness", "cam.tab_thickness", 0.8, 0.0, 5.0, 0.1, 2),
+        ]
+        for key, label_key, val, lo, hi, step, dec in specs:
+            if isinstance(val, int):
+                sb: QDoubleSpinBox | QSpinBox = QSpinBox()
+                sb.setRange(int(lo), int(hi))
+                sb.setSingleStep(int(step))
+                sb.setValue(val)
+            else:
+                sb = QDoubleSpinBox()
+                sb.setDecimals(dec)
+                sb.setRange(lo, hi)
+                sb.setSingleStep(step)
+                sb.setValue(val)
+            sb.setFixedWidth(96)
+            sb.valueChanged.connect(self._refresh_toolpath)
+            label = QLabel()
+            self._spins[key] = sb
+            self._spin_labels.append((label_key, label))
+            form.addRow(label, sb)
+        layout.addLayout(form)
+        self._reload_presets()
+
+        self.show_path_cb = QCheckBox()
+        self.show_path_cb.setChecked(True)
+        self.show_path_cb.toggled.connect(self._refresh_toolpath)
+        layout.addWidget(self.show_path_cb)
+
+        self.export_btn = QPushButton()
+        self.export_btn.setProperty("primary", True)
+        self.export_btn.clicked.connect(self.export_gcode)
+        layout.addWidget(self.export_btn)
+        layout.addStretch(1)
+
+        self._cam_panel = panel
+
+    def _build_sim_bar(self) -> None:
+        bar = QWidget()
+        v = QVBoxLayout(bar)
+        v.setContentsMargins(14, 8, 14, 8)
+        v.setSpacing(6)
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        self.btn_restart = QPushButton("⏮")
+        self.btn_play = QPushButton("▶")
+        self.btn_step = QPushButton("⏭")
+        self.btn_restart.setFixedWidth(36)
+        self.btn_play.setFixedWidth(40)
+        self.btn_step.setFixedWidth(36)
+        self.btn_restart.clicked.connect(self._sim_restart)
+        self.btn_play.clicked.connect(self._sim_toggle)
+        self.btn_step.clicked.connect(self._sim_step)
+        self.slider = QSlider(Qt.Horizontal)
+        self.slider.setRange(0, 0)
+        self.slider.valueChanged.connect(self._sim_scrub)
+        self.time_label = QLabel("0:00 / 0:00")
+        self.z_label = QLabel("Z: —")
+        self.speed_combo = QComboBox()
+        for label, mult in (("1×", 1), ("5×", 5), ("10×", 10), ("25×", 25), ("100×", 100), ("300×", 300)):
+            self.speed_combo.addItem(label, mult)
+        self.speed_combo.setCurrentIndex(3)
+        row.addWidget(self.btn_restart)
+        row.addWidget(self.btn_play)
+        row.addWidget(self.btn_step)
+        row.addWidget(self.slider, 1)
+        row.addWidget(self.time_label)
+        row.addWidget(self.z_label)
+        row.addWidget(self.speed_combo)
+        v.addLayout(row)
+        self.issue_label = QLabel("")
+        self.issue_label.setObjectName("issueLabel")
+        self.issue_label.setWordWrap(True)
+        self.issue_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        v.addWidget(self.issue_label)
+
+        dock = QDockWidget("Simulation", self)
+        dock.setObjectName("simDock")
+        dock.setFeatures(QDockWidget.DockWidgetMovable)
+        dock.setWidget(bar)
+        self.addDockWidget(Qt.BottomDockWidgetArea, dock)
+        self._sim_dock = dock
+        self._set_sim_enabled(False)
+
+    def _set_sim_enabled(self, flag: bool) -> None:
+        for w in (self.btn_restart, self.btn_play, self.btn_step, self.slider, self.speed_combo):
+            w.setEnabled(flag)
+
+    def _open_gcode(self) -> None:
+        filename, _ = QFileDialog.getOpenFileName(
+            self, t("dialog.simulate"), "", t("filter.gcode")
+        )
+        if not filename:
+            return
+        try:
+            text = Path(filename).read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.could_not_read", filename=filename, exc=exc))
+            return
+        prog = parse_gcode(text, source=filename)
+        if not prog.steps:
+            QMessageBox.information(self, "FarisCAM", t("msg.no_motion"))
+            return
+        self._load_program(prog)
+
+    def _load_program(self, prog: GProgram) -> None:
+        self._timer.stop()
+        self.btn_play.setText("▶")
+        self.prog = prog
+        self._sim_t = 0.0
+        self.show_path_cb.blockSignals(True)
+        self.show_path_cb.setChecked(False)
+        self.show_path_cb.blockSignals(False)
+        self.canvas.set_program(prog)
+        self.slider.blockSignals(True)
+        self.slider.setRange(0, max(1, int(prog.total_time * 1000)))
+        self.slider.setValue(0)
+        self.slider.blockSignals(False)
+        self._set_sim_enabled(True)
+        self._apply_sim(0.0)
+        issues = check_program(prog, self.part, self.params().cut_depth)
+        self._show_issues(issues)
+        self.statusBar().showMessage(
+            t(
+                "status.loaded",
+                name=Path(prog.source).name,
+                moves=len(prog.steps),
+                issues=len(issues),
+            ),
+            5000,
+        )
+
+    def _show_issues(self, issues: list[Issue]) -> None:
+        if self.prog is None:
+            return
+        self._last_issues = list(issues)
+        if not issues:
+            self.issue_label.setText(
+                t(
+                    "sim.no_issues",
+                    moves=len(self.prog.steps),
+                    cut=f"{self.prog.cut_length:.0f}",
+                    rapid=f"{self.prog.rapid_length:.0f}",
+                )
+            )
+            return
+        icons = {"error": "✖", "warning": "⚠", "hint": "ℹ"}
+        lines = []
+        for i in issues:
+            msg = t(i.key, **i.kwargs) if i.key else i.message
+            lines.append(t("sim.line", icon=icons[i.severity], line=i.line_no, msg=msg))
+        shown = lines[:4]
+        if len(lines) > 4:
+            shown.append(t("sim.more", n=len(lines) - 4))
+        self.issue_label.setText("\n".join(shown))
+
+    def _clear_program(self) -> None:
+        self._timer.stop()
+        self.btn_play.setText("▶")
+        self.prog = None
+        self._last_issues = None
+        self._sim_t = 0.0
+        self.canvas.set_program(None)
+        self._set_sim_enabled(False)
+        self.slider.blockSignals(True)
+        self.slider.setRange(0, 0)
+        self.slider.blockSignals(False)
+        self.time_label.setText("0:00 / 0:00")
+        self.z_label.setText("Z: —")
+        self.issue_label.setText("")
+
+    def _sim_toggle(self) -> None:
+        if self.prog is None:
+            return
+        if self._timer.isActive():
+            self._timer.stop()
+            self.btn_play.setText("▶")
+            return
+        if self._sim_t >= self.prog.total_time - 1e-9:
+            self._apply_sim(0.0)
+        self._timer.start()
+        self.btn_play.setText("⏸")
+
+    def _sim_restart(self) -> None:
+        if self.prog is None:
+            return
+        self._timer.stop()
+        self.btn_play.setText("▶")
+        self._apply_sim(0.0)
+
+    def _sim_step(self) -> None:
+        if self.prog is None:
+            return
+        self._timer.stop()
+        self.btn_play.setText("▶")
+        idx = bisect_right(self.prog.cumulative, self._sim_t + 1e-9)
+        if idx < len(self.prog.cumulative):
+            t_ = self.prog.cumulative[idx]
+        else:
+            t_ = self.prog.total_time
+        self._apply_sim(t_)
+
+    def _sim_scrub(self, value: int) -> None:
+        if self.prog is None:
+            return
+        self._apply_sim(value / 1000.0)
+
+    def _on_tick(self) -> None:
+        if self.prog is None:
+            return
+        speed = self.speed_combo.currentData() or 1
+        t_ = self._sim_t + self._timer.interval() / 1000.0 * speed
+        if t_ >= self.prog.total_time:
+            self._apply_sim(self.prog.total_time)
+            self._timer.stop()
+            self.btn_play.setText("▶")
+        else:
+            self._apply_sim(t_)
+
+    def _apply_sim(self, t_: float) -> None:
+        if self.prog is None:
+            return
+        self._sim_t = t_
+        self.canvas.set_sim_time(t_)
+        self.slider.blockSignals(True)
+        self.slider.setValue(int(t_ * 1000))
+        self.slider.blockSignals(False)
+        self.time_label.setText(f"{_fmt_time(t_)} / {_fmt_time(self.prog.total_time)}")
+        tool = self.canvas.tool_pos()
+        self.z_label.setText(f"Z: {tool[2]:.2f}" if tool is not None else "Z: —")
+
+    def _build_machine_dock(self) -> None:
+        panel = QWidget()
+        v = QVBoxLayout(panel)
+        v.setContentsMargins(14, 4, 14, 12)
+        v.setSpacing(8)
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        self.port_combo = QComboBox()
+        self.port_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.port_combo.setMinimumContentsLength(14)
+        self._refresh_ports()
+        self.refresh_btn = QPushButton("⟳")
+        self.refresh_btn.setObjectName("iconBtn")
+        self.refresh_btn.setFixedWidth(32)
+        self.refresh_btn.clicked.connect(self._refresh_ports)
+        row.addWidget(self.port_combo, 1)
+        row.addWidget(self.refresh_btn)
+        v.addLayout(row)
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        self.baud_combo = QComboBox()
+        self.baud_combo.setFixedWidth(100)
+        for b in ("115200", "250000", "230400", "57600"):
+            self.baud_combo.addItem(b)
+        self.connect_btn = QPushButton()
+        self.connect_btn.setCheckable(True)
+        self.connect_btn.toggled.connect(self._toggle_connect)
+        row.addWidget(self.baud_combo)
+        row.addWidget(self.connect_btn, 1)
+        v.addLayout(row)
+
+        form = QFormLayout()
+        form.setContentsMargins(0, 2, 0, 2)
+        form.setHorizontalSpacing(10)
+        form.setVerticalSpacing(6)
+        self.m_state = QLabel("—")
+        self.m_pos = QLabel("—")
+        self.m_feed = QLabel("—")
+        self._machine_labels: list[tuple[str, QLabel]] = []
+        for key, widget in (
+            ("machine.state", self.m_state),
+            ("machine.position", self.m_pos),
+            ("machine.feed_s", self.m_feed),
+        ):
+            label = QLabel()
+            self._machine_labels.append((key, label))
+            form.addRow(label, widget)
+        v.addLayout(form)
+
+        self.job_bar = QProgressBar()
+        self.job_bar.setRange(0, 1000)
+        self.job_bar.setValue(0)
+        self.job_bar.setTextVisible(False)
+        self.job_bar.setFixedHeight(8)
+        v.addWidget(self.job_bar)
+        self.job_label = QLabel()
+        v.addWidget(self.job_label)
+
+        self.run_btn = QPushButton()
+        self.run_btn.setProperty("primary", True)
+        self.run_btn.clicked.connect(self._run_on_machine)
+        v.addWidget(self.run_btn)
+        row = QHBoxLayout()
+        self.pause_btn = QPushButton()
+        self.resume_btn = QPushButton()
+        self.pause_btn.clicked.connect(self.controller.feed_hold)
+        self.resume_btn.clicked.connect(self.controller.cycle_start)
+        row.addWidget(self.pause_btn)
+        row.addWidget(self.resume_btn)
+        v.addLayout(row)
+        row = QHBoxLayout()
+        self.home_btn = QPushButton()
+        self.zero_xy_btn = QPushButton()
+        self.zero_z_btn = QPushButton()
+        self.home_btn.clicked.connect(lambda: self.controller.send_command("$H"))
+        self.zero_xy_btn.clicked.connect(lambda: self.controller.send_command("G10 L20 P1 X0 Y0"))
+        self.zero_z_btn.clicked.connect(lambda: self.controller.send_command("G10 L20 P1 Z0"))
+        row.addWidget(self.home_btn)
+        row.addWidget(self.zero_xy_btn)
+        row.addWidget(self.zero_z_btn)
+        v.addLayout(row)
+        row = QHBoxLayout()
+        self.estop_btn = QPushButton("E-STOP")
+        self.estop_btn.setObjectName("estopBtn")
+        self.estop_btn.clicked.connect(self._estop)
+        self.unlock_btn = QPushButton()
+        self.unlock_btn.clicked.connect(lambda: self.controller.send_command("$X"))
+        row.addWidget(self.estop_btn)
+        row.addWidget(self.unlock_btn)
+        v.addLayout(row)
+        v.addStretch(1)
+
+        self._machine_panel = panel
+        self._idle_buttons = [self.run_btn, self.home_btn, self.zero_xy_btn, self.zero_z_btn, self.unlock_btn]
+        self._run_buttons = [self.pause_btn, self.resume_btn, self.estop_btn]
+        self._update_machine_ui()
+        self._build_inspector_dock()
+
+    def _build_inspector_dock(self) -> None:
+        self.inspector_tabs = QTabWidget()
+        self.inspector_tabs.setDocumentMode(True)
+        self.inspector_tabs.tabBar().setExpanding(False)
+        self.inspector_tabs.addTab(self._cam_panel, "")
+        self.inspector_tabs.addTab(self._machine_panel, "")
+        dock = QDockWidget("", self)
+        dock.setObjectName("inspectorDock")
+        dock.setFeatures(QDockWidget.DockWidgetMovable)
+        dock.setWidget(self.inspector_tabs)
+        self.addDockWidget(Qt.RightDockWidgetArea, dock)
+        self._inspector_dock = dock
+
+    def _wire_controller(self) -> None:
+        self.controller.connectedChanged.connect(self._on_connected_changed)
+        self.controller.statusChanged.connect(self._on_machine_status)
+        self.controller.progress.connect(self._on_progress)
+        self.controller.jobState.connect(self._on_job_state)
+        self.controller.logLine.connect(lambda msg: self.statusBar().showMessage(msg, 4000))
+        self.controller.errorOccurred.connect(
+            lambda msg: self.statusBar().showMessage(f"⚠ {msg}", 8000)
+        )
+
+    def _refresh_ports(self) -> None:
+        self.port_combo.clear()
+        ports = list_serial_ports()
+        if ports:
+            for p in ports:
+                self.port_combo.addItem(p, p)
+        else:
+            self.port_combo.addItem(t("machine.no_ports"), "")
+
+    def _toggle_connect(self, checked: bool) -> None:
+        if checked:
+            port = self.port_combo.currentData() or ""
+            if not port:
+                self.connect_btn.blockSignals(True)
+                self.connect_btn.setChecked(False)
+                self.connect_btn.blockSignals(False)
+                QMessageBox.information(self, "FarisCAM", t("msg.no_port"))
+                return
+            try:
+                self.controller.connect_port(str(port), int(self.baud_combo.currentText()))
+            except Exception as exc:
+                self.connect_btn.blockSignals(True)
+                self.connect_btn.setChecked(False)
+                self.connect_btn.blockSignals(False)
+                QMessageBox.warning(self, "FarisCAM", t("msg.could_not_open", port=port, exc=exc))
+        else:
+            self.controller.disconnect()
+
+    def _on_connected_changed(self, connected: bool) -> None:
+        self.connect_btn.blockSignals(True)
+        self.connect_btn.setChecked(connected)
+        self.connect_btn.blockSignals(False)
+        self.connect_btn.setText(t("machine.disconnect") if connected else t("machine.connect"))
+        self.port_combo.setEnabled(not connected)
+        self.baud_combo.setEnabled(not connected)
+        if not connected:
+            self._on_machine_status(MachineStatus())
+            self.job_bar.setValue(0)
+            self._set_job_status("machine.no_program")
+        self._update_machine_ui()
+
+    def _on_machine_status(self, st: MachineStatus) -> None:
+        self.m_state.setText(st.state)
+        pos = st.pos()
+        self.m_pos.setText(
+            f"X {pos[0]:.2f}  Y {pos[1]:.2f}  Z {pos[2]:.2f}" if pos is not None else "—"
+        )
+        self.m_feed.setText(f"F {st.feed:g}  S {st.spindle:g}")
+
+    def _on_progress(self, sent: int, total: int) -> None:
+        self._job_sent, self._job_total = sent, total
+        self.job_bar.setValue(int(1000 * sent / max(total, 1)))
+        self._set_job_status("machine.lines", sent=sent, total=total)
+
+    def _on_job_state(self, state: str) -> None:
+        if state == "running":
+            self._set_job_status("machine.sending")
+        elif state == "done":
+            self._set_job_status("machine.done", n=self._job_total)
+        elif state == "error":
+            self._set_job_status("machine.error")
+        elif state == "reset":
+            self._set_job_status("machine.stopped", sent=self._job_sent, total=self._job_total)
+        self._update_machine_ui()
+
+    def _update_machine_ui(self) -> None:
+        connected = self.controller.is_connected
+        in_job = self.controller.in_job
+        for w in self._run_buttons:
+            w.setEnabled(connected)
+        for w in self._idle_buttons:
+            w.setEnabled(connected and not in_job)
+
+    def _run_on_machine(self) -> None:
+        if not self.controller.is_connected:
+            return
+        filename, _ = QFileDialog.getOpenFileName(
+            self, t("dialog.run_machine"), "", t("filter.gcode")
+        )
+        if not filename:
+            return
+        try:
+            text = Path(filename).read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.could_not_read", filename=filename, exc=exc))
+            return
+        if not self.controller.start_job(text.splitlines()):
+            QMessageBox.information(self, "FarisCAM", t("msg.could_not_start"))
+
+    def _estop(self) -> None:
+        self.controller.soft_reset()
+        self.statusBar().showMessage(t("status.soft_reset"), 4000)
+
+    def closeEvent(self, event) -> None:
+        self.controller.disconnect()
+        super().closeEvent(event)
+
+    def params(self) -> CamParams:
+        s = self._spins
+        return CamParams(
+            tool_diameter=s["tool_diameter"].value(),
+            cut_depth=s["cut_depth"].value(),
+            step_down=s["step_down"].value(),
+            feed_rate=s["feed_rate"].value(),
+            plunge_rate=s["plunge_rate"].value(),
+            spindle_rpm=int(s["spindle_rpm"].value()),
+            safe_z=s["safe_z"].value(),
+            tab_count=int(s["tab_count"].value()),
+            tab_width=s["tab_width"].value(),
+            tab_thickness=s["tab_thickness"].value(),
+        )
+
+    def _reload_presets(self, select: str | None = None) -> None:
+        builtin, custom = all_presets()
+        self._presets: dict[str, CamParams] = {}
+        self.preset_combo.blockSignals(True)
+        self.preset_combo.clear()
+        for name, params in builtin.items():
+            self.preset_combo.addItem(name, False)
+            self._presets[name] = params
+        for name, params in custom.items():
+            self.preset_combo.addItem(name, True)
+            self._presets[name] = params
+        if select and select in self._presets:
+            self.preset_combo.setCurrentText(select)
+        elif self.preset_combo.currentIndex() < 0 and self._presets:
+            self.preset_combo.setCurrentIndex(0)
+        self.preset_combo.blockSignals(False)
+        self._sync_preset_buttons()
+
+    def _sync_preset_buttons(self, *_args) -> None:
+        idx = self.preset_combo.currentIndex()
+        data = self.preset_combo.itemData(idx) if idx >= 0 else None
+        self.del_preset_btn.setEnabled(bool(data))
+
+    def _apply_preset(self, index: int) -> None:
+        params = self._presets.get(self.preset_combo.itemText(index))
+        if params is None:
+            return
+        for key, sb in self._spins.items():
+            val = getattr(params, key)
+            sb.blockSignals(True)
+            sb.setValue(val)
+            sb.blockSignals(False)
+        self._refresh_toolpath()
+
+    def _save_preset(self) -> None:
+        name, ok = QInputDialog.getText(self, t("preset.title"), t("preset.name"))
+        name = (name or "").strip()
+        if not ok or not name:
+            return
+        builtin, custom = all_presets()
+        if name in builtin:
+            QMessageBox.information(self, "FarisCAM", t("msg.builtin_name"))
+            return
+        custom[name] = self.params()
+        save_custom_presets(custom)
+        self._reload_presets(select=name)
+
+    def _delete_preset(self) -> None:
+        idx = self.preset_combo.currentIndex()
+        if idx < 0 or not self.preset_combo.itemData(idx):
+            return
+        name = self.preset_combo.itemText(idx)
+        builtin, custom = all_presets()
+        if name in custom:
+            del custom[name]
+            save_custom_presets(custom)
+        self._reload_presets()
+        if self.preset_combo.currentIndex() >= 0:
+            self._apply_preset(self.preset_combo.currentIndex())
+
+    def _nest(self) -> None:
+        if self.part is None:
+            return
+        dlg = NestDialog(self)
+        if not dlg.exec():
+            return
+        params = dlg.params()
+        units = split_part(self.part) * params.copies
+        res = nest(units, params)
+        if not res.placements:
+            QMessageBox.information(self, "FarisCAM", t("msg.no_fit"))
+            return
+        self.set_part(res.part())
+        if res.unplaced:
+            QMessageBox.information(self, "FarisCAM", t("msg.unplaced", n=res.unplaced))
+
+    def open_dxf(self) -> None:
+        filename, _ = QFileDialog.getOpenFileName(
+            self, t("dialog.open_dxf"), "", t("filter.dxf")
+        )
+        if not filename:
+            return
+        try:
+            part = load_dxf(filename)
+        except Exception as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.could_not_load", filename=filename, exc=exc))
+            return
+        if not part.loops:
+            QMessageBox.information(self, "FarisCAM", t("msg.no_geometry"))
+            return
+        self.set_part(part)
+
+    def set_part(self, part: Part) -> None:
+        self._clear_program()
+        if not self.show_path_cb.isChecked():
+            self.show_path_cb.blockSignals(True)
+            self.show_path_cb.setChecked(True)
+            self.show_path_cb.blockSignals(False)
+        self.part = part
+        self.canvas.set_part(part)
+        self._refresh_toolpath()
+
+    def _refresh_toolpath(self, *_args) -> None:
+        if self.part is None:
+            return
+        if self.show_path_cb.isChecked():
+            if self.prog is not None:
+                self._clear_program()
+            self.toolpath = generate_toolpath(self.part, self.params())
+            self.canvas.set_toolpath(self.toolpath.moves)
+        else:
+            self.toolpath = None
+            if self.prog is None:
+                self.canvas.set_toolpath(None)
+        self._update_status()
+
+    def _source_label(self, source: str) -> str:
+        if source.startswith("Demo:"):
+            return t("source.demo")
+        m = re.match(r"^Nested: (\d+) parts? on (.+?) mm · utilization ([\d.]+)%$", source)
+        if m:
+            return t("source.nested", n=m.group(1), sheet=m.group(2), util=m.group(3))
+        return source
+
+    def _update_status(self) -> None:
+        if self.part is None:
+            self.info_label.setText("")
+            return
+        x0, y0, x1, y1 = self.part.bbox()
+        c = self.part.counts()
+        text = t(
+            "status.part",
+            source=self._source_label(self.part.source),
+            w=f"{x1 - x0:.1f}",
+            h=f"{y1 - y0:.1f}",
+            outer=c["outer"],
+            hole=c["hole"],
+            island=c["island"],
+            open=c["open"],
+        )
+        if self.toolpath is not None:
+            text += t("status.cut", cut=f"{self.toolpath.cut_length():.0f}")
+            if self.toolpath.warnings:
+                text += "  ·  ⚠ " + self.toolpath.warnings[0]
+        self.info_label.setText(text)
+
+    def export_gcode(self) -> None:
+        if self.part is None:
+            return
+        params = self.params()
+        tp = generate_toolpath(self.part, params)
+        self.toolpath = tp
+        stem = Path(self.part.source).stem
+        if not self.part.source.lower().endswith(".dxf"):
+            stem = "nested" if self.part.source.startswith("Nested") else "demo_plate"
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_") or "part"
+        filename, _ = QFileDialog.getSaveFileName(
+            self, t("dialog.export_gcode"), stem + ".nc", t("filter.gcode_save")
+        )
+        if not filename:
+            return
+        Path(filename).write_text(
+            to_gcode(tp, params, title=Path(filename).name), encoding="utf-8"
+        )
+        self.statusBar().showMessage(t("status.saved", filename=filename), 5000)
+
+    def _on_cursor(self, x, y) -> None:
+        if x is None:
+            self.coord_label.setText("X: —   Y: —")
+        else:
+            self.coord_label.setText(f"X: {x:.2f}   Y: {y:.2f} mm")
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setApplicationName("FarisCAM")
+    app.setOrganizationName("FarisCAM")
+    apply_theme(app)
+    settings = QSettings("FarisCAM", "FarisCAM")
+    saved = settings.value("ui/language", "")
+    if saved in LANGUAGES:
+        set_language(str(saved))
+    else:
+        current = system_language()
+        set_language(current)
+        dlg = LanguageDialog(current)
+        code = dlg.selected_language() if dlg.exec() else current
+        set_language(code)
+        settings.setValue("ui/language", code)
+    win = MainWindow()
+    win.show()
+    return app.exec()

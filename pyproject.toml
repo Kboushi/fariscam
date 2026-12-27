@@ -1,0 +1,19 @@
+[project]
+name = "fariscam"
+version = "0.1.0"
+description = "FarisCAM — a desktop 2D CAM app for CNC plate cutting: DXF in, G-code out"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "ezdxf>=1.1.0",
+    "pyserial>=3.5",
+    "pyside6>=6.12.1",
+    "shapely>=2.0.0",
+]
+
+[project.scripts]
+fariscam = "fariscam:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
