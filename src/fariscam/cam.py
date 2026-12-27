@@ -619,7 +619,19 @@ def _fit_arcs(moves: list[Move], tol: float) -> list[Move]:
                                 for q in pts[a : b + 1]
                             ):
                                 cx, cy = refit[0], refit[1]
-                                best = (b, cx, cy, not ccw)
+                                sweep = 0.0
+                                prev_a = atan2(pts[a][1] - cy, pts[a][0] - cx)
+                                for q in pts[a + 1 : b + 1]:
+                                    ang = atan2(q[1] - cy, q[0] - cx)
+                                    dlt = ang - prev_a
+                                    while dlt > pi:
+                                        dlt -= 2 * pi
+                                    while dlt < -pi:
+                                        dlt += 2 * pi
+                                    sweep += dlt
+                                    prev_a = ang
+                                if 1e-6 < abs(sweep) < 2 * pi - 0.05:
+                                    best = (b, cx, cy, sweep < 0)
             if best is None:
                 out.append(Move(False, pts[a + 1][0], pts[a + 1][1], z0, f0))
                 a += 1

@@ -89,6 +89,30 @@ QLabel#issueLabel {{
     color: {secondary};
     font-size: 12px;
 }}
+QLabel#sectionLabel {{
+    color: {secondary};
+    font-size: 11px;
+    font-weight: 600;
+    padding-top: 8px;
+}}
+QListWidget {{
+    background: {field};
+    border: 1px solid {border};
+    border-radius: 6px;
+    padding: 2px;
+    outline: 0;
+}}
+QListWidget::item {{
+    padding: 3px 4px;
+    border-radius: 4px;
+}}
+QListWidget::item:hover {{
+    background: {hover};
+}}
+QListWidget::item:selected {{
+    background: {accent};
+    color: #ffffff;
+}}
 QToolBar {{
     background: {window};
     border: none;

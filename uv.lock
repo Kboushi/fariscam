@@ -31,6 +31,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "ezdxf" },
+    { name = "numpy" },
     { name = "pyserial" },
     { name = "pyside6" },
     { name = "shapely" },
@@ -39,6 +40,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "ezdxf", specifier = ">=1.1.0" },
+    { name = "numpy", specifier = ">=1.26" },
     { name = "pyserial", specifier = ">=3.5" },
     { name = "pyside6", specifier = ">=6.12.1" },
     { name = "shapely", specifier = ">=2.0.0" },

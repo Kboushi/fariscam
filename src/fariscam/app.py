@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSlider,
     QSpinBox,
+    QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
@@ -39,6 +40,7 @@ from PySide6.QtWidgets import (
 
 from . import __version__
 from .cam import CamParams, Toolpath, generate_toolpath, to_gcode
+from .cam3d import Cutter, StockSim, check_3d, generate_toolpath_3d
 from .canvas import Canvas
 from .examples import EXAMPLE_IDS, example_id, example_part
 from .geometry import ImportReport, Part, demo_part, load_dxf
@@ -53,19 +55,25 @@ from .i18n import (
 )
 from .machine import ControllerInfo, GrblController, MachineStatus, list_serial_ports
 from .nest import NestParams, nest, split_part
+from .panel3d import Panel3D
 from .post import POSTS, PostOptions, lint_export
 from .presets import all_presets, save_custom_presets
 from .project import (
     load_project,
+    project_cam3d,
     project_fixtures,
+    project_model,
     project_params,
     project_post,
+    project_workspace,
     push_recent,
     save_project as write_project,
 )
 from .sim import Fixture, GProgram, Issue, check_process, check_program, parse_gcode
+from .solid import write_obj, write_section_dxf, write_stl, write_step_ap214
 from .theme import apply_theme
 from .tools import KINDS, Tool, normalize_tools
+from .view3d import View3D
 
 
 def _asset_path(name: str) -> Path:
@@ -445,7 +453,18 @@ class MainWindow(QMainWindow):
         self._timer.timeout.connect(self._on_tick)
         self.controller = GrblController(self)
         self.canvas = Canvas(self)
-        self.setCentralWidget(self.canvas)
+        self.view3d = View3D(self)
+        self.stack = QStackedWidget(self)
+        self.stack.addWidget(self.canvas)
+        self.stack.addWidget(self.view3d)
+        self.setCentralWidget(self.stack)
+        self.workspace = "2d"
+        self._prog_is3d = False
+        self._tp3d = None
+        self._cutter3d = None
+        self._sim_zmap = None
+        self._height3d = 0.0
+        self._stock_sim = None
 
         self.coord_label = QLabel("X: —   Y: —")
         self.info_label = QLabel("")
@@ -458,6 +477,7 @@ class MainWindow(QMainWindow):
         self._build_toolbar()
         self._build_menus()
         self._build_panel()
+        self._build_3d_panel()
         self._build_sim_bar()
         self._build_machine_dock()
         self._wire_controller()
@@ -493,6 +513,8 @@ class MainWindow(QMainWindow):
         for eid, action in self._example_actions.items():
             action.setText(t(f"example.{eid}"))
         self.act_fit.setText(t("toolbar.fit"))
+        self.act_ws2d.setText(t("menu.workspace2d"))
+        self.act_ws3d.setText(t("menu.workspace3d"))
         self.act_nest.setText(t("toolbar.nest"))
         self.act_export.setText(t("toolbar.export"))
         self.act_simulate.setText(t("toolbar.simulate"))
@@ -511,6 +533,8 @@ class MainWindow(QMainWindow):
         self._inspector_dock.setWindowTitle(t("inspector.title"))
         self.inspector_tabs.setTabText(0, t("inspector.cam"))
         self.inspector_tabs.setTabText(1, t("inspector.machine"))
+        self.inspector_tabs.setTabText(2, t("inspector.3d"))
+        self.panel3d.retranslate()
         self._sim_dock.setWindowTitle(t("sim.title"))
 
         self.save_btn.setText(t("cam.save"))
@@ -608,7 +632,21 @@ class MainWindow(QMainWindow):
 
         self.act_fit = QAction(self)
         self.act_fit.setShortcut("F")
-        self.act_fit.triggered.connect(self.canvas.fit)
+        self.act_fit.triggered.connect(self.fit_view)
+
+        self._ws_group = QActionGroup(self)
+        self._ws_group.setExclusive(True)
+        self.act_ws2d = QAction(self)
+        self.act_ws2d.setCheckable(True)
+        self.act_ws2d.setChecked(True)
+        self.act_ws2d.setShortcut("Ctrl+1")
+        self.act_ws2d.triggered.connect(lambda: self.switch_workspace("2d"))
+        self.act_ws3d = QAction(self)
+        self.act_ws3d.setCheckable(True)
+        self.act_ws3d.setShortcut("Ctrl+2")
+        self.act_ws3d.triggered.connect(lambda: self.switch_workspace("3d"))
+        self._ws_group.addAction(self.act_ws2d)
+        self._ws_group.addAction(self.act_ws3d)
 
         self.act_nest = QAction(self)
         self.act_nest.triggered.connect(self._nest)
@@ -666,6 +704,9 @@ class MainWindow(QMainWindow):
         self._file_menu.addAction(self.act_quit)
 
         self._view_menu = bar.addMenu("")
+        self._view_menu.addAction(self.act_ws2d)
+        self._view_menu.addAction(self.act_ws3d)
+        self._view_menu.addSeparator()
         self._view_menu.addAction(self.act_fit)
         self._view_menu.addSeparator()
         self._lang_menu = self._view_menu.addMenu("")
@@ -836,6 +877,20 @@ class MainWindow(QMainWindow):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._cam_panel = scroll
 
+    def _build_3d_panel(self) -> None:
+        self.panel3d = Panel3D(self.view3d)
+        self.panel3d.modelChanged.connect(self._on_model3d_changed)
+        self.panel3d.generateRequested.connect(self.generate_3d)
+        self.panel3d.simulateRequested.connect(self.simulate_3d)
+        self.panel3d.exportRequested.connect(self._on_export3d_requested)
+        self.panel3d.statusMessage.connect(lambda msg: self.statusBar().showMessage(msg, 5000))
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(self.panel3d)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._panel3d_scroll = scroll
+
     def _build_sim_bar(self) -> None:
         bar = QWidget()
         v = QVBoxLayout(bar)
@@ -904,15 +959,24 @@ class MainWindow(QMainWindow):
             return
         self._load_program(prog)
 
-    def _load_program(self, prog: GProgram) -> None:
+    def _load_program(self, prog: GProgram, is3d: bool = False) -> None:
         self._timer.stop()
         self.btn_play.setText("▶")
+        target = "3d" if is3d else "2d"
+        if self.workspace != target:
+            self.switch_workspace(target)
         self.prog = prog
+        self._prog_is3d = bool(is3d)
         self._sim_t = 0.0
         self.show_path_cb.blockSignals(True)
         self.show_path_cb.setChecked(False)
         self.show_path_cb.blockSignals(False)
-        self.canvas.set_program(prog)
+        if is3d:
+            self.canvas.set_program(None)
+            self.view3d.set_program(prog, self._stock_sim, height=self._height3d)
+        else:
+            self.view3d.clear_program()
+            self.canvas.set_program(prog)
         self.slider.blockSignals(True)
         self.slider.setRange(0, max(1, int(prog.total_time * 1000)))
         self.slider.setValue(0)
@@ -962,9 +1026,12 @@ class MainWindow(QMainWindow):
         self._timer.stop()
         self.btn_play.setText("▶")
         self.prog = None
+        self._prog_is3d = False
+        self._stock_sim = None
         self._last_issues = None
         self._sim_t = 0.0
         self.canvas.set_program(None)
+        self.view3d.clear_program()
         self._set_sim_enabled(False)
         self.slider.blockSignals(True)
         self.slider.setRange(0, 0)
@@ -1025,12 +1092,28 @@ class MainWindow(QMainWindow):
         if self.prog is None:
             return
         self._sim_t = t_
-        self.canvas.set_sim_time(t_)
+        if self._prog_is3d:
+            self.view3d.set_sim_time(t_)
+            tool = self.view3d.tool_pos()
+            sim = self._stock_sim
+            if sim is not None:
+                m = sim.metrics()
+                self.panel3d.set_cam_info(
+                    t(
+                        "3d.metrics",
+                        time=_fmt_time(sim.total_time),
+                        removed=f"{m['removed']:.0f}",
+                        residual=f"{m['residual']:.1f}",
+                        overcut=f"{m['overcut']:.2f}",
+                    )
+                )
+        else:
+            self.canvas.set_sim_time(t_)
+            tool = self.canvas.tool_pos()
         self.slider.blockSignals(True)
         self.slider.setValue(int(t_ * 1000))
         self.slider.blockSignals(False)
         self.time_label.setText(f"{_fmt_time(t_)} / {_fmt_time(self.prog.total_time)}")
-        tool = self.canvas.tool_pos()
         self.z_label.setText(f"Z: {tool[2]:.2f}" if tool is not None else "Z: —")
 
     def _build_machine_dock(self) -> None:
@@ -1143,6 +1226,7 @@ class MainWindow(QMainWindow):
         self.inspector_tabs.tabBar().setExpanding(False)
         self.inspector_tabs.addTab(self._cam_panel, "")
         self.inspector_tabs.addTab(self._machine_panel, "")
+        self.inspector_tabs.addTab(self._panel3d_scroll, "")
         dock = QDockWidget("", self)
         dock.setObjectName("inspectorDock")
         dock.setFeatures(QDockWidget.DockWidgetMovable)
@@ -1481,6 +1565,7 @@ class MainWindow(QMainWindow):
         self.set_part(example_part(example_id_))
 
     def set_part(self, part: Part) -> None:
+        self.switch_workspace("2d")
         self._clear_program()
         if not self.show_path_cb.isChecked():
             self.show_path_cb.blockSignals(True)
@@ -1514,11 +1599,26 @@ class MainWindow(QMainWindow):
         if self.prog is None:
             return []
         params = self.params()
+        travel = self.controller.info.travel()
+        if self._prog_is3d:
+            if self._sim_zmap is None or self._cutter3d is None:
+                return check_process(params)
+            issues = check_3d(
+                self.prog,
+                self._sim_zmap,
+                self._cutter3d,
+                stock_top=self._height3d,
+                fixtures=self.fixtures,
+                stickout=params.stickout,
+                holder_radius=10.0,
+                travel=travel,
+            )
+            return issues + check_process(params)
         issues = check_program(
             self.prog,
             self.part,
             params.cut_depth,
-            travel=self.controller.info.travel(),
+            travel=travel,
             fixtures=self.fixtures,
             tool_radius=params.tool_diameter / 2.0,
         )
@@ -1550,6 +1650,25 @@ class MainWindow(QMainWindow):
         return source
 
     def _update_status(self) -> None:
+        if self.workspace == "3d":
+            model = self.panel3d.model()
+            solid = self.panel3d.solid
+            if solid is None:
+                self.info_label.setText(model.name if model is not None else "")
+                return
+            b = solid.zmap.bounds()
+            text = t(
+                "status.model3d",
+                name=model.name,
+                w=f"{b[2] - b[0]:.1f}",
+                d=f"{b[3] - b[1]:.1f}",
+                h=f"{solid.zmap.height():.2f}",
+                vol=f"{solid.volume():.0f}",
+            )
+            if self._tp3d is not None:
+                text += t("status.cut", cut=f"{self._tp3d.cut_length():.0f}")
+            self.info_label.setText(text)
+            return
         if self.part is None:
             self.info_label.setText("")
             return
@@ -1571,7 +1690,198 @@ class MainWindow(QMainWindow):
                 text += "  ·  ⚠ " + self.toolpath.warnings[0]
         self.info_label.setText(text)
 
+    # ------------------------------------------------------------ 3D workspace
+
+    def switch_workspace(self, name: str) -> None:
+        name = "3d" if name == "3d" else "2d"
+        changed = name != self.workspace
+        self.workspace = name
+        self.act_ws2d.setChecked(name == "2d")
+        self.act_ws3d.setChecked(name == "3d")
+        self.stack.setCurrentIndex(1 if name == "3d" else 0)
+        if changed:
+            self.inspector_tabs.setCurrentIndex(2 if name == "3d" else 0)
+        if name == "3d":
+            if not self.panel3d.model().features:
+                self.panel3d.load_demo()
+            self.view3d.fit()
+        else:
+            self.canvas.fit()
+        self._update_status()
+
+    def fit_view(self) -> None:
+        if self.workspace == "3d":
+            self.view3d.fit()
+        else:
+            self.canvas.fit()
+
+    def _on_model3d_changed(self, solid) -> None:
+        if self._prog_is3d:
+            self._clear_program()
+        self._tp3d = None
+        self._cutter3d = None
+        self._sim_zmap = None
+        self._height3d = 0.0
+        self.panel3d.set_cam_info("")
+        self.view3d.set_toolpath(None)
+        self.view3d.set_solid(solid)
+        if self.workspace == "3d":
+            self._update_status()
+
+    def _toolpath_3d(self):
+        solid = self.panel3d.solid
+        if solid is None:
+            return None
+        params = self.params()
+        p3 = self.panel3d.cam3d_params()
+        cutter = Cutter.from_params(params, p3, diameter=params.tool_diameter)
+        h = solid.zmap.height()
+        if p3.stock_top and p3.stock_top >= h:
+            h = float(p3.stock_top)
+        self._height3d = h
+        return solid, generate_toolpath_3d(solid.zmap, params, p3, cutter), cutter
+
+    def generate_3d(self) -> bool:
+        res = self._toolpath_3d()
+        if res is None:
+            self.panel3d.set_cam_info(t("3d.err", msg=self.panel3d.error or t("3d.none")))
+            return False
+        solid, tp, cutter = res
+        self._tp3d = tp
+        self._cutter3d = cutter
+        self._sim_zmap = solid.zmap
+        if self._prog_is3d:
+            self._clear_program()
+        self.view3d.set_toolpath(tp.moves, height=self._height3d)
+        info = t("3d.info_moves", moves=len(tp.moves), cut=f"{tp.cut_length():.0f}")
+        if tp.warnings:
+            info += "\n⚠ " + tp.warnings[0]
+        self.panel3d.set_cam_info(info)
+        self._update_status()
+        return True
+
+    def simulate_3d(self) -> None:
+        res = self._toolpath_3d()
+        if res is None:
+            self.panel3d.set_cam_info(t("3d.err", msg=self.panel3d.error or t("3d.none")))
+            return
+        solid, tp, cutter = res
+        self._tp3d = tp
+        self._cutter3d = cutter
+        self._sim_zmap = solid.zmap
+        self.view3d.set_toolpath(tp.moves, height=self._height3d)
+        params = self.params()
+        post = self.post_options()
+        name = re.sub(r"[^A-Za-z0-9_-]+", "_", self.panel3d.model().name or "model3d").strip("_") or "model3d"
+        text = to_gcode(
+            tp,
+            params,
+            title=name + ".nc",
+            post=post.name,
+            program_number=post.program_number,
+            use_m6=post.use_m6,
+        )
+        prog = parse_gcode(text, source=name + ".nc")
+        if not prog.steps:
+            self.panel3d.set_cam_info(t("3d.err", msg=t("msg.no_motion")))
+            return
+        self._stock_sim = StockSim(prog, solid.zmap, cutter, stock_top=self._height3d)
+        self._load_program(prog, is3d=True)
+
+    def _on_export3d_requested(self, kind: str) -> None:
+        if kind == "gcode":
+            self._export_gcode_3d()
+        else:
+            self.export_model(kind)
+
+    def export_model(self, kind: str) -> None:
+        solid = self.panel3d.solid
+        if solid is None or not len(solid.mesh.tris):
+            return
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", self.panel3d.model().name or "model").strip("_") or "model"
+        if kind == "section":
+            z = self.panel3d.section_z()
+            filename, _ = QFileDialog.getSaveFileName(
+                self, t("dialog.export_section"), f"{stem}_z{z:g}.dxf", t("filter.dxf")
+            )
+            if not filename:
+                return
+            try:
+                n = write_section_dxf(solid.zmap, z, filename)
+            except Exception as exc:
+                QMessageBox.warning(self, "FarisCAM", t("msg.could_not_save", filename=filename, exc=exc))
+                return
+            self.statusBar().showMessage(t("status.section_saved", filename=Path(filename).name, n=n), 5000)
+            return
+        writers = {
+            "stl": ("dialog.export_stl", "filter.stl", ".stl", lambda m, p: write_stl(m, p)),
+            "step": (
+                "dialog.export_step",
+                "filter.step",
+                ".step",
+                lambda m, p: write_step_ap214(m, p, stem.upper()),
+            ),
+            "obj": ("dialog.export_obj", "filter.obj", ".obj", lambda m, p: write_obj(m, p)),
+        }
+        spec = writers.get(kind)
+        if spec is None:
+            return
+        title_key, filter_key, ext, writer = spec
+        filename, _ = QFileDialog.getSaveFileName(self, t(title_key), stem + ext, t(filter_key))
+        if not filename:
+            return
+        try:
+            writer(solid.mesh, filename)
+        except Exception as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.could_not_save", filename=filename, exc=exc))
+            return
+        self.statusBar().showMessage(t("status.saved", filename=filename), 5000)
+
+    def _export_gcode_3d(self) -> None:
+        res = self._toolpath_3d()
+        if res is None:
+            self.panel3d.set_cam_info(t("3d.err", msg=self.panel3d.error or t("3d.none")))
+            return
+        solid, tp, cutter = res
+        self._tp3d = tp
+        self._cutter3d = cutter
+        self._sim_zmap = solid.zmap
+        self.view3d.set_toolpath(tp.moves, height=self._height3d)
+        params = self.params()
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", self.panel3d.model().name or "model3d").strip("_") or "model3d"
+        filename, _ = QFileDialog.getSaveFileName(
+            self, t("dialog.export_gcode"), stem + ".nc", t("filter.gcode_save")
+        )
+        if not filename:
+            return
+        post = self.post_options()
+        text = to_gcode(
+            tp,
+            params,
+            title=Path(filename).name,
+            post=post.name,
+            program_number=post.program_number,
+            use_m6=post.use_m6,
+        )
+        try:
+            Path(filename).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.could_not_save", filename=filename, exc=exc))
+            return
+        problems = lint_export(text, post.name)
+        self._last_export_lint = problems
+        if problems:
+            self.statusBar().showMessage(
+                t("status.export_lint", filename=Path(filename).name, n=len(problems), first=problems[0]),
+                8000,
+            )
+        else:
+            self.statusBar().showMessage(t("status.saved", filename=filename), 5000)
+
     def export_gcode(self) -> None:
+        if self.workspace == "3d":
+            self._export_gcode_3d()
+            return
         if self.part is None:
             return
         params = self.params()
@@ -1631,13 +1941,19 @@ class MainWindow(QMainWindow):
         self._rebuild_recent_menu()
 
     def save_project(self) -> None:
-        if self.part is None:
-            return
-        if self.part.source.lower().endswith(".dxf"):
-            stem = Path(self.part.source).stem
+        if self.workspace == "3d":
+            model = self.panel3d.model()
+            stem = re.sub(r"[^A-Za-z0-9_-]+", "_", model.name or "model").strip("_") or "model"
+            source = f"Model:{model.name}"
         else:
-            stem = example_id(self.part.source) or "project"
-        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_") or "project"
+            if self.part is None:
+                return
+            if self.part.source.lower().endswith(".dxf"):
+                stem = Path(self.part.source).stem
+            else:
+                stem = example_id(self.part.source) or "project"
+            stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_") or "project"
+            source = self.part.source
         filename, _ = QFileDialog.getSaveFileName(
             self, t("dialog.save_project"), stem + ".fariscam", t("filter.project")
         )
@@ -1645,8 +1961,18 @@ class MainWindow(QMainWindow):
             return
         if not filename.lower().endswith(".fariscam"):
             filename += ".fariscam"
+        model3d = self.panel3d.model()
         try:
-            write_project(filename, self.part.source, self.params(), self.fixtures, self.post_options())
+            write_project(
+                filename,
+                source,
+                self.params(),
+                self.fixtures,
+                self.post_options(),
+                model=model3d if model3d.features else None,
+                cam3d=self.panel3d.cam3d_params(),
+                workspace=self.workspace,
+            )
         except OSError as exc:
             QMessageBox.warning(self, "FarisCAM", t("msg.could_not_save", filename=filename, exc=exc))
             return
@@ -1668,6 +1994,22 @@ class MainWindow(QMainWindow):
             return
         src = data.get("source") if isinstance(data.get("source"), dict) else {}
         kind = src.get("kind")
+        if kind == "model3d" or project_workspace(data) == "3d":
+            model = project_model(data)
+            if model is None:
+                QMessageBox.warning(self, "FarisCAM", t("msg.bad_project", exc="3D model missing"))
+                return
+            self.fixtures = project_fixtures(data)
+            self.set_post_options(project_post(data))
+            self._set_params_ui(project_params(data))
+            self.panel3d.set_model(model, reset_history=True)
+            self.panel3d.set_cam3d(project_cam3d(data))
+            self.switch_workspace("3d")
+            if project_workspace(data) == "2d":
+                self.switch_workspace("2d")
+            self._remember_recent(filename)
+            self.statusBar().showMessage(t("status.project_opened", filename=filename), 5000)
+            return
         if kind == "example" and src.get("id") in EXAMPLE_IDS:
             part = example_part(str(src["id"]))
         elif kind == "dxf":
@@ -1686,6 +2028,10 @@ class MainWindow(QMainWindow):
         self.set_post_options(project_post(data))
         self._set_params_ui(project_params(data))
         self.set_part(part)
+        model3d = project_model(data)
+        if model3d is not None:
+            self.panel3d.set_model(model3d, reset_history=True)
+            self.panel3d.set_cam3d(project_cam3d(data))
         self._remember_recent(filename)
         self.statusBar().showMessage(t("status.project_opened", filename=filename), 5000)
 
