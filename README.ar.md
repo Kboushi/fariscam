@@ -6,7 +6,7 @@
 
 FarisCAM تطبيق CAM مكتبي ثنائي الأبعاد لنظام macOS مخصص لقطع الصفائح على ماكينات CNC، مبني بلغة Python ومكتبات PySide6 وezdxf وshapely وpyserial. يحوّل رسومات DXF — مثل لوحة هيكل طائرة مسيّرة من ألياف الكربون — إلى ملفات G-code نظيفة متوافقة مع GRBL: استيراد الرسم ومعاينته، وتصنيف الخطوط الخارجية والفتحات، وتوليد مسارات الأداة، وترتيب القطع على الصفيحة، ومحاكاة البرنامج، ثم إرساله إلى متحكم GRBL / FluidNC عبر منفذ USB التسلسلي. الواجهة متوفرة بست لغات.
 
-![النافذة الرئيسية لـ FarisCAM](https://github.com/user-attachments/assets/ce3b2cd6-e5ed-47d3-a762-1fec2a5d0c45)
+![النافذة الرئيسية لـ FarisCAM](docs/screenshot.png)
 
 **دليل الاستخدام:** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) شرح خطوة بخطوة مع لقطات شاشة، متوفر بست لغات.
 
