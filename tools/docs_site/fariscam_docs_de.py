@@ -112,7 +112,7 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>Menü</th><th>Einträge</th><th>Beschreibung</th></tr></thead>
         <tbody>
-          <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Alle datei- und jobbezogenen Aktionen; „Run G-code on machine…“ setzt eine Verbindung im Register Machine voraus.</td></tr>
+          <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Open project… (<kbd>⌘⇧O</kbd>) · Recent projects · Save project… (<kbd>⌘⇧S</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Alle datei- und jobbezogenen Aktionen; „Run G-code on machine…“ setzt eine Verbindung im Register Machine voraus.</td></tr>
           <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Nach dem Sprachwechsel aktualisiert sich die gesamte Oberfläche sofort (Arabisch wechselt automatisch auf Rechts-nach-links-Layout); die Wahl wird gespeichert und beim nächsten Start beibehalten.</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>Zeigt App-Name und Versionsnummer.</td></tr>
         </tbody>
@@ -201,6 +201,7 @@ uv run fariscam
           <tr><td>Lesen</td><td>G-Code (<code>.nc</code>, <code>.gcode</code>)</td><td>Wiedergabe und automatische Prüfung im Simulator; zugleich die Dateien, die an die Maschine gehen.</td></tr>
           <tr><td>Schreiben</td><td>G-Code (<code>.nc</code>)</td><td>GRBL-kompatibles Bearbeitungsprogramm; Kopfkommentare enthalten Werkzeug- und Prozessdaten.</td></tr>
           <tr><td>Schreiben</td><td>JSON (<code>presets.json</code>)</td><td>Eigene Prozess-Voreinstellungen.</td></tr>
+          <tr><td>Schreiben</td><td>Projekt (<code>.fariscam</code>)</td><td>Über File → Save project… gespeichert: Zeichnungsquelle, CAM-Parameter, Werkzeuge, Vorrichtungen und Postprozessor.</td></tr>
         </tbody>
       </table>
     </div>
@@ -271,7 +272,27 @@ CHAPTERS["dxf"] = {
       <li><strong>Werkzeugweg:</strong> Der grüne Pfad sollte gleichmäßig versetzt an jeder Kontur anliegen. Mit <strong>Show toolpath preview</strong> im CAM-Register ein- und ausblenden; Mausrad zoomt, Ziehen verschiebt, <kbd>F</kbd> passt ein.</li>
     </ul>
 
-    <h2 id="troubleshooting">5. Häufige Importprobleme</h2>
+    <h2 id="report">5. Importbericht, Blöcke &amp; Layer-Rollen</h2>
+    <p>Vor dem Laden löst FarisCAM Blöcke (INSERT) verschachtelt auf und öffnet den <strong>DXF-Importbericht</strong>. Er listet je Layer die Rolle sowie die Anzahl geschlossener Konturen, offener Pfade und Selbstüberschneidungen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer-Rolle</th><th>Layer-Name</th><th>Bearbeitung</th></tr></thead>
+        <tbody>
+          <tr><td>Durchschnitt (Cut through)</td><td>jeder andere Layer</td><td>Normales Schneiden von Konturen / Bohrungen</td></tr>
+          <tr><td>Tasche (Pocket)</td><td><code>POCKET*</code></td><td>Ausgeräumt bis Taschentiefe; Konturen anderer Layer darin bleiben als Inseln erhalten</td></tr>
+          <tr><td>Bohren (Drill)</td><td><code>DRILL*</code></td><td>Pendelbohren in der Kreismitte bis Cut depth</td></tr>
+          <tr><td>Ignoriert (Ignored)</td><td><code>DEFPOINTS</code>, <code>CONSTRUCTION*</code></td><td>Nicht importiert (Häkchen setzen, um den Layer doch zu importieren)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Layer wählen:</strong> Haken Sie Layer ab, die nicht in den Job sollen, und klicken Sie auf <strong>Import selected layers</strong>.</li>
+      <li><strong>Reparatur:</strong> Selbstschneidende Konturen werden automatisch repariert; offene Pfade mit einer Lücke unter 0,05 mm werden geschlossen, wenn die Option zur automatischen Schließung aktiv ist; der Bericht zählt beide Korrekturen.</li>
+      <li><strong>Einheiten:</strong> Der Bericht nennt die angewendete Umrechnung, wenn dem Header die Einheit fehlt oder sie nicht Millimeter ist.</li>
+      <li><strong>Ignorierte Entitäten:</strong> TEXT, MTEXT, HATCH und 3D-Körper werden als „N ignoriert“ gemeldet, damit nichts stillschweigend verschwindet.</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. Häufige Importprobleme</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr></thead>
@@ -284,7 +305,7 @@ CHAPTERS["dxf"] = {
       </table>
     </div>
 
-    <h2 id="next">6. Nächste Schritte</h2>
+    <h2 id="next">7. Nächste Schritte</h2>
     <ul class="checks">
       <li>Werkzeug, Tiefe, Vorschub und Stege einstellen: siehe <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>.</li>
       <li>Mehrere Kopien auf ein Blech legen: siehe <a href="nest.html">Verschachtelung</a>.</li>
@@ -323,7 +344,27 @@ CHAPTERS["toolpath"] = {
       </table>
     </div>
 
-    <h2 id="presets">2. Integrierte Prozess-Voreinstellungen</h2>
+    <h2 id="extra">2. Zusätzliche Prozessfelder</h2>
+    <p>Unterhalb der klassischen Felder enthält der CAM-Bereich eine zweite Gruppe für die 2.5D-Strategien und Werkzeugprüfungen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feld (englische Oberfläche)</th><th>Bereich / Standard</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre (Standard), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Wird für den Zerspanungslast-Hinweis genutzt: jedes Material hat einen empfohlenen Bereich pro Schneide.</td></tr>
+          <tr><td>Flutes</td><td>1 – 6, Standard 2</td><td>Anzahl der Schneiden. Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden).</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, Standard 15.0</td><td>Wie weit das Werkzeug aus der Spannzange ragt. Schnitttiefe über Ausspannlänge − 2 mm ergibt Fehler / Warnung.</td></tr>
+          <tr><td>Entry</td><td>Ramp (Standard) / Plunge</td><td>Eintauchart je Tiefenzustellung: Ramp fährt mit Ramp angle schräg entlang der Kontur ein; Plunge taucht mit dem Plunge-Vorschub senkrecht ein.</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, Standard 5.0</td><td>Neigung der Rampe; kleinere Winkel sind schonender für den Fräser.</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, Standard 1.0</td><td>Tangentiales An- und Ausfahren vor bzw. nach jeder geschlossenen Kontur (auf 45% des angrenzenden Segments begrenzt, damit es nicht an die Wand stößt).</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5, Standard 0.02</td><td>Aufeinanderfolgende Geraden mit gleichem Z und Vorschub werden innerhalb dieser Toleranz auf G2/G3-Bögen abgebildet; 0 schaltet Bögen ab.</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0, Standard 2.0</td><td>Endtiefe der Taschen auf <code>POCKET*</code>-Ebenen.</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95, Standard 45</td><td>Abstand der Taschenbahnen in Prozent des Werkzeugdurchmessers.</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0, Standard 1.0</td><td>Tiefe je Pendelhub beim Bohren von <code>DRILL*</code>-Löchern; zwischen den Hüben wird vollständig ausgefahren.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. Integrierte Prozess-Voreinstellungen</h2>
     <p>Die Auswahlliste oben im CAM-Register enthält vier erprobte Ausgangspunkte; Auswahl füllt sofort alle Parameter:</p>
     <div class="table-wrap">
       <table>
@@ -340,7 +381,7 @@ CHAPTERS["toolpath"] = {
       <span class="tag">Achtung</span>Diese Werte sind nur Ausgangspunkte für gängige Desktop-Fräsen und kleine Fräser. Maschine, Spindel und Blech unterscheiden sich: erst mit vorsichtigem Vorschub starten, einen Probelauf in der Luft machen, den echten Schnitt beobachten und dann schrittweise schneller werden.
     </div>
 
-    <h2 id="custom">3. Eigene Voreinstellungen speichern</h2>
+    <h2 id="custom">4. Eigene Voreinstellungen speichern</h2>
     <ol class="steps">
       <li>Parameter anpassen (oder von einer integrierten Voreinstellung starten), bis der Werkzeugweg zu Material und Fräser passt.</li>
       <li>Auf <strong>Save…</strong> neben der Auswahlliste klicken, im Dialog „Save preset“ einen Namen eingeben und bestätigen.</li>
@@ -348,7 +389,7 @@ CHAPTERS["toolpath"] = {
       <li>Eigene Voreinstellung löschen: auswählen und auf das kleine <strong>✕</strong> daneben klicken. Integrierte Voreinstellungen lassen sich nicht löschen; ein neuer Name darf nicht mit einer integrierten Voreinstellung übereinstimmen (es erscheint eine Aufforderung, einen anderen Namen zu wählen).</li>
     </ol>
 
-    <h2 id="calculation">4. Wie der Werkzeugweg berechnet wird</h2>
+    <h2 id="calculation">5. Wie der Werkzeugweg berechnet wird</h2>
     <ul class="checks">
       <li><strong>Radiuskompensation:</strong> Jede geschlossene Kontur wird geometrisch um den Werkzeugradius versetzt – Außenkontur und Inseln nach außen, Bohrungen nach innen –, damit die gefräste Teilgröße der Zeichnung entspricht.</li>
       <li><strong>Gleichlauffräsen:</strong> Außenkontur und Inseln gegen den Uhrzeigersinn, Bohrungen im Uhrzeigersinn; mit einem üblichen rechts schneidenden Fräser ist das Gleichlauffräsen (Climb Milling).</li>
@@ -358,7 +399,32 @@ CHAPTERS["toolpath"] = {
       <li><strong>Kleine Features:</strong> Bohrungen, die kleiner als das Werkzeug sind, lassen sich nicht bearbeiten und werden mit Hinweis in Statuszeile und CAM-Warnung übersprungen.</li>
     </ul>
 
-    <h2 id="next">5. Nächste Schritte</h2>
+    <h2 id="strategies">6. Einfahren, Anfahren, Bögen, Taschen &amp; Bohren</h2>
+    <ul class="checks">
+      <li><strong>Rampe:</strong> Statt senkrecht einzutauchen, sinkt das Werkzeug beim Fräsen entlang der Kontur allmählich ab und erreicht die Zusstufentiefe nach einer Strecke, die der Rampenwinkel vorgibt. Kurze Konturen erreichen die Tiefe in einem Umlauf; Rampen nutzen den Eintauchvorschub, die Kontur den Vorschub.</li>
+      <li><strong>An- und Ausfahren:</strong> Geschlossene Konturen beginnen in der Mitte ihres längsten geraden Abschnitts mit einem kurzen tangentialen Anfahren und verlassen sie mit einem passenden Ausfahren, damit die Eintauchstelle keine Marke an der Wand hinterlässt.</li>
+      <li><strong>Taschen:</strong> Jede geschlossene Kontur auf einem <code>POCKET*</code>-Layer wird um den Werkzeugradius nach innen versetzt und mit konzentrischen Ringen im Abstand Taschenüberlappung × Werkzeugdurchmesser von innen nach außen bis zur Taschentiefe geräumt; Konturen anderer Layer in der Tasche bleiben als Inseln erhalten.</li>
+      <li><strong>Pendelbohren:</strong> Jeder Kreis auf einem <code>DRILL*</code>-Layer wird in der Mitte in Hüben von Peck depth bis Cut depth gebohrt. GRBL kennt kein G81/G83, daher werden die Hübe als G0/G1-Bewegungen mit vollständigem Ausfahren dazwischen geschrieben.</li>
+      <li><strong>Bögen:</strong> Folgt der Werkzeugweg einer Kurve, wandelt FarisCAM die geraden Abschnitte in <code>G2</code>/<code>G3</code>-Bewegungen mit I/J-Mittelpunktversatz um und teilt Bögen über 180° auf. Bogentoleranz 0 ergibt reine G0/G1-Ausgabe.</li>
+      <li><strong>Reihenfolge:</strong> Innerhalb eines Werkzeugs kommt erst Bohren, dann Taschen, dann Schneiden; zwischen Werkzeugen wird das Programm nach Werkzeugnummer gruppiert (T1, T2, …).</li>
+    </ul>
+
+    <h2 id="tools">7. Werkzeuge, Vorrichtungen &amp; Prozesshinweise</h2>
+    <p><strong>Werkzeugzuordnung.</strong> Das oben im CAM-Bereich bearbeitete Werkzeug ist immer T1 (das Hauptwerkzeug). Unter den Zahlenfeldern wählen drei Auswahlfelder — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — das Werkzeug jeder Operation; „T1 primary“ verwendet die Hauptfelder. Mit <strong>Tools…</strong> öffnen Sie die Werkzeugtabelle und legen T2, T3, … mit Name, Durchmesser, Schneiden und Typ (Flat, Ball, Drill) an. T1 steht nicht in der Tabelle; Durchmesser und Schneiden ändern Sie in den Hauptfeldern. Ein anderes Werkzeug erzeugt den Werkzeugweg in getrennten Abschnitten und exportiert das Programm nach Werkzeug gruppiert.</p>
+    <p><strong>Vorrichtungen / Klemmen.</strong> Mit <strong>Fixtures…</strong> legen Sie rechteckige Sperrzonen an (X0, Y0, X1, Y1, Height). Jede Schneidbewegung, die unter die Höhe einer Vorrichtung taucht und dabei in den um den Werkzeugradius erweiterten Rechteckbereich gerät — oder ein Eilgang unterhalb dieser Höhe durch das Rechteck — wird als Kollisionsfehler mit Zeilennummer gemeldet. Lassen Sie die Liste leer, wenn nichts über die Platte ragt.</p>
+    <p><strong>Prozesshinweise.</strong> Eine Hinweiszeile unter den Feldern aktualisiert sich beim Tippen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symbol</th><th>Bedeutung</th><th>Was tun</th></tr></thead>
+        <tbody>
+          <tr><td>✖ Fehler</td><td>Ausspannlänge ist nicht größer als die Schnitttiefe — die Spannzange würde das Material berühren</td><td>Ausspannlänge erhöhen oder Cut depth / Step-down verringern.</td></tr>
+          <tr><td>⚠ Warnung</td><td>Schnitttiefe liegt weniger als 2 mm unter der Ausspannlänge</td><td>Mehr Ausspannlänge für sauberen Spanauswurf lassen.</td></tr>
+          <tr><td>ℹ Hinweis</td><td>Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden) liegt außerhalb des Bereichs für das gewählte Material</td><td>Die Meldung nennt Material, aktuelle Last und den vorgeschlagenen Vorschub an der Unter- oder Obergrenze — diesen Wert ins Feld Feed übernehmen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. Nächste Schritte</h2>
     <ul class="checks">
       <li>Mehrere Kopien auf ein Blech legen: siehe <a href="nest.html">Verschachtelung</a>.</li>
       <li>Werkzeugweg in eine <code>.nc</code>-Datei schreiben: siehe <a href="export.html">G-Code exportieren</a>.</li>
@@ -480,7 +546,7 @@ M30
         </tbody>
       </table>
     </div>
-    <p>FarisCAM gibt nur gerade <code>G0</code>-/<code>G1</code>-Bewegungen aus; modale Befehle werden bewusst weggelassen, damit die Datei kompakt bleibt, Koordinaten werden auf 0,001 mm gerundet. Die Datei <code>examples/quad_plate_cf3.nc</code> (1658 Zeilen) im Repository wurde mit der Voreinstellung „Carbon fibre 3 mm · ⌀3“ aus <code>examples/quad_plate.dxf</code> erzeugt.</p>
+    <p>FarisCAM gibt gerade <code>G0</code>-/<code>G1</code>-Bewegungen und angepasste <code>G2</code>/<code>G3</code>-Bögen aus; modale Befehle werden bewusst weggelassen, damit die Datei kompakt bleibt, Koordinaten werden auf 0,001 mm gerundet. Bei mehr als einem Werkzeug erhält jedes Werkzeug einen eigenen Abschnitt nach einer M0-Pause (oder Tn M6). Die Datei <code>examples/quad_plate_cf3.nc</code> im Repository wurde so mit der Voreinstellung „Carbon fibre 3 mm · ⌀3“ aus <code>examples/quad_plate.dxf</code> erzeugt.</p>
 
     <h2 id="safety">3. Vor dem Fräsen</h2>
     <div class="warn">
@@ -493,10 +559,33 @@ M30
       <li><strong>Simulation:</strong> „✓ No issues“ bestätigen und die Wiedergabe auf unerwartete Eilgänge oder Leerschnitte prüfen.</li>
     </ul>
 
-    <h2 id="regen">4. Was tun, wenn du danach etwas änderst</h2>
-    <p>Wurde im Simulator ein Programm geladen, schaltet sich die Live-Vorschau auf der Zeichenfläche automatisch ab. Wählst du ein anderes Teil, eine andere Voreinstellung oder änderst einen CAM-Parameter, wird das simulierte Programm verworfen und die grüne Live-Vorschau kehrt zurück. Nach jeder Änderung einfach neu exportieren – ein separater „Projekt speichern“-Schritt existiert nicht; CAM-Parameter bleiben in der App (bzw. in von dir gespeicherten Voreinstellungen) erhalten.</p>
+    <h2 id="posts">4. Postprozessoren &amp; Exportprüfung</h2>
+    <p>Am unteren Ende des CAM-Bereichs wählt <strong>Post-processor</strong> den G-Code-Dialekt:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Postprozessor</th><th>Kopf / Fuß</th><th>Werkzeugwechsel</th></tr></thead>
+        <tbody>
+          <tr><td>GRBL 1.1 / FluidNC (Standard)</td><td><code>%</code>, G21 G90 G17 G94, M5 M30, <code>%</code></td><td>M5, Kommentar, <code>M0</code>-Pause für manuellen Wechsel — oder <strong>Emit Tn M6 tool change</strong> anhaken für <code>Tn M6</code></td></tr>
+          <tr><td>LinuxCNC</td><td><code>%</code>, G21 G90 G17 G94 G40 G49 G80 G54, M2, <code>%</code></td><td><code>Tn M6</code> vor jedem Werkzeugabschnitt</td></tr>
+          <tr><td>Fanuc</td><td><code>%</code>, <code>O1234 (FARISCAM)</code>, G21 G17 G40 G49 G80 G90 G94, G91 G28 Z0. / G90, M30, <code>%</code></td><td><code>Tn M6</code> + <code>G43 Hn</code> vor jedem Werkzeugabschnitt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bei <strong>Fanuc</strong> erscheint das Feld <strong>Program number (O)</strong> (1 – 9999, Standard 1000). Bei mehr als einem Werkzeug wird das Programm in aufsteigender Werkzeugnummer in Abschnitte geteilt; Ein-Werkzeug-Programme enthalten keine Wechselzeilen.</p>
+    <p>Jeder Export durchläuft ein Lint: Die Statuszeile zeigt <code>Saved …</code> bei Sauberkeit oder <code>Exported file.nc with N check issue(s): …</code> mit dem ersten Problem. Geprüft werden von GRBL nicht unterstützte Befehle (G41/G42, G43/G44, G81/G83, M6, freie T-Wörter, G18/G19, unbekannte G-Codes) sowie die Invarianten jedes Dialekts (%-Start/Ende, O-Nummer, G40 G49 G80, G28, Tn M6, M2/M30).</p>
 
-    <h2 id="next">5. Nächste Schritte</h2>
+    <h2 id="projects">5. Projektdateien</h2>
+    <p>Mit <strong>File → Save project…</strong> (<kbd>⌘⇧S</kbd>) speichern Sie alles in einer einzigen <code>.fariscam</code>-JSON-Datei, mit <strong>File → Open project…</strong> (<kbd>⌘⇧O</kbd>) öffnen Sie sie später wieder. <strong>File → Recent projects</strong> listet die letzten acht gespeicherten oder geöffneten Projektdateien.</p>
+    <ul class="checks">
+      <li><strong>Gespeichert wird:</strong> die Zeichnungsquelle (Pfad der DXF-Datei oder das eingebaute Beispielteil), alle CAM-Parameter, Werkzeugtabelle und Werkzeugzuordnung, Vorrichtungen und Postprozessor-Optionen.</li>
+      <li><strong>DXF-Projekte:</strong> Der DXF-Pfad wird absolut gespeichert; wurde die Datei verschoben oder gelöscht, warnt FarisCAM beim Öffnen, statt die falsche Zeichnung zu laden.</li>
+      <li><strong>Simulatorzustand:</strong> Ein geladenes G-Code-Programm gehört nicht zum Projekt; nach dem Öffnen sind Sie wieder in der Live-Werkzeugwegvorschau.</li>
+    </ul>
+
+    <h2 id="regen">6. Was tun, wenn du danach etwas änderst</h2>
+    <p>Wenn im Simulator ein Programm geladen ist, wird die Live-Vorschau des Werkzeugwegs abgeschaltet. Ändern des Teils, Auswahl einer Voreinstellung oder Bearbeiten eines CAM-Parameters löscht das Simulatorprogramm und kehrt zur grünen Live-Vorschau zurück. Exportieren Sie nach jeder Änderung einfach erneut, oder speichern Sie das ganze Setup als Projektdatei (siehe „Projektdateien“ oben), um es später wieder zu öffnen.</p>
+
+    <h2 id="next">7. Nächste Schritte</h2>
     <ul class="checks">
       <li>Exportiertes Programm im Detail prüfen: siehe <a href="simulate.html">Simulation &amp; Prüfung</a>.</li>
       <li>An den Controller senden: siehe <a href="machine.html">GRBL-/FluidNC-Steuerung</a>.</li>
@@ -561,7 +650,14 @@ CHAPTERS["simulate"] = {
     </div>
     <p>Angezeigt werden höchstens 4 Zeilen gleichzeitig, bei mehr folgt <code>… and N more</code>. Ist das Programm einwandfrei, erscheint z. B. <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>; <em>cut</em> ist die gesamte Schnittlänge, <em>travel</em> die gesamte Leerfahrt – nützlich für Laufzeit- und Verschleißschätzung.</p>
 
-    <h2 id="issues">4. Prüfergebnisse verstehen und beheben</h2>
+    <h2 id="extra">4. Vorrichtungen, Prozesshinweise &amp; GRBL-Lint</h2>
+    <ul class="checks">
+      <li><strong>Kollisionen mit Vorrichtungen:</strong> Sind im CAM-Bereich Vorrichtungen definiert, wird jede Schneidbewegung, die unter die Höhe einer Vorrichtung und in ihr um den Werkzeugradius erweitertes Rechteck taucht, an der ersten betroffenen Zeile als Fehler „collides with fixture #N (height H mm)“ gemeldet.</li>
+      <li><strong>Prozessprobleme:</strong> Ausspannlängen- und Zerspanungslastprobleme aus dem CAM-Bereich werden zusammen mit den Programmprüfungen aufgeführt; sie haben keine Zeilennummer, weil sie die Prozesseinstellungen betreffen, nicht eine G-Code-Zeile.</li>
+      <li><strong>GRBL-Lint:</strong> Befehle, die GRBL 1.1 nicht ausführen kann — G41/G42 Werkzeugradiuskorrektur, G43/G44 Werkzeuglängskorrektur, G73/G81/G82/G83/G98/G99 Festzyklen, M6 / T Werkzeugwechsel, G18/G19 Ebenenwahl, G93 Zeitumkehr und unbekannte G-Codes — werden mit Zeilennummer als Warnung gemeldet; G40, G43.1, G49, G54–G59, G61, G80, G91.1 und G94 werden stillschweigend akzeptiert.</li>
+    </ul>
+
+    <h2 id="issues">5. Prüfergebnisse verstehen und beheben</h2>
     <ol class="steps">
       <li><strong>Kontext muss passen.</strong> Geprüft wird gegen das auf der Zeichenfläche gezeigte Teil und die aktuelle CAM-Tiefe. Lade vor dem Simulieren dieselbe DXF (oder Demo part) und dieselbe Voreinstellung, mit der du exportiert hast.</li>
       <li><strong>Zuerst ✖-Fehler.</strong> Jeder Fehler bedeutet Grenzüberschreitung oder Kollision; mit vorsichtigeren Parametern neu erzeugen oder die gemeldete Zeile prüfen.</li>
@@ -570,7 +666,7 @@ CHAPTERS["simulate"] = {
       <li><strong>Einmal komplett abspielen.</strong> Mit 25× oder 100× laufen lassen und die Reihenfolge beobachten: erst Bohrungen, dann Außenkontur mit Stegen – genau wie die Maschine.</li>
     </ol>
 
-    <h2 id="next">5. Nächste Schritte</h2>
+    <h2 id="next">6. Nächste Schritte</h2>
     <ul class="checks">
       <li>Geprüfte Datei an die Maschine senden: siehe <a href="machine.html">GRBL-/FluidNC-Steuerung</a>.</li>
       <li>Werkzeugweg oder Exporteinstellungen ändern? Siehe <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a> und <a href="export.html">G-Code exportieren</a>.</li>

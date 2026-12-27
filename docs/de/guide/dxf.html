@@ -104,7 +104,27 @@
       <li><strong>Werkzeugweg:</strong> Der grüne Pfad sollte gleichmäßig versetzt an jeder Kontur anliegen. Mit <strong>Show toolpath preview</strong> im CAM-Register ein- und ausblenden; Mausrad zoomt, Ziehen verschiebt, <kbd>F</kbd> passt ein.</li>
     </ul>
 
-    <h2 id="troubleshooting">5. Häufige Importprobleme</h2>
+    <h2 id="report">5. Importbericht, Blöcke &amp; Layer-Rollen</h2>
+    <p>Vor dem Laden löst FarisCAM Blöcke (INSERT) verschachtelt auf und öffnet den <strong>DXF-Importbericht</strong>. Er listet je Layer die Rolle sowie die Anzahl geschlossener Konturen, offener Pfade und Selbstüberschneidungen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer-Rolle</th><th>Layer-Name</th><th>Bearbeitung</th></tr></thead>
+        <tbody>
+          <tr><td>Durchschnitt (Cut through)</td><td>jeder andere Layer</td><td>Normales Schneiden von Konturen / Bohrungen</td></tr>
+          <tr><td>Tasche (Pocket)</td><td><code>POCKET*</code></td><td>Ausgeräumt bis Taschentiefe; Konturen anderer Layer darin bleiben als Inseln erhalten</td></tr>
+          <tr><td>Bohren (Drill)</td><td><code>DRILL*</code></td><td>Pendelbohren in der Kreismitte bis Cut depth</td></tr>
+          <tr><td>Ignoriert (Ignored)</td><td><code>DEFPOINTS</code>, <code>CONSTRUCTION*</code></td><td>Nicht importiert (Häkchen setzen, um den Layer doch zu importieren)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Layer wählen:</strong> Haken Sie Layer ab, die nicht in den Job sollen, und klicken Sie auf <strong>Import selected layers</strong>.</li>
+      <li><strong>Reparatur:</strong> Selbstschneidende Konturen werden automatisch repariert; offene Pfade mit einer Lücke unter 0,05 mm werden geschlossen, wenn die Option zur automatischen Schließung aktiv ist; der Bericht zählt beide Korrekturen.</li>
+      <li><strong>Einheiten:</strong> Der Bericht nennt die angewendete Umrechnung, wenn dem Header die Einheit fehlt oder sie nicht Millimeter ist.</li>
+      <li><strong>Ignorierte Entitäten:</strong> TEXT, MTEXT, HATCH und 3D-Körper werden als „N ignoriert“ gemeldet, damit nichts stillschweigend verschwindet.</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. Häufige Importprobleme</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr></thead>
@@ -117,7 +137,7 @@
       </table>
     </div>
 
-    <h2 id="next">6. Nächste Schritte</h2>
+    <h2 id="next">7. Nächste Schritte</h2>
     <ul class="checks">
       <li>Werkzeug, Tiefe, Vorschub und Stege einstellen: siehe <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a>.</li>
       <li>Mehrere Kopien auf ein Blech legen: siehe <a href="nest.html">Verschachtelung</a>.</li>

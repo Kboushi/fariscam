@@ -96,7 +96,7 @@ M30
         </tbody>
       </table>
     </div>
-    <p>FarisCAM gibt nur gerade <code>G0</code>-/<code>G1</code>-Bewegungen aus; modale Befehle werden bewusst weggelassen, damit die Datei kompakt bleibt, Koordinaten werden auf 0,001 mm gerundet. Die Datei <code>examples/quad_plate_cf3.nc</code> (1658 Zeilen) im Repository wurde mit der Voreinstellung „Carbon fibre 3 mm · ⌀3“ aus <code>examples/quad_plate.dxf</code> erzeugt.</p>
+    <p>FarisCAM gibt gerade <code>G0</code>-/<code>G1</code>-Bewegungen und angepasste <code>G2</code>/<code>G3</code>-Bögen aus; modale Befehle werden bewusst weggelassen, damit die Datei kompakt bleibt, Koordinaten werden auf 0,001 mm gerundet. Bei mehr als einem Werkzeug erhält jedes Werkzeug einen eigenen Abschnitt nach einer M0-Pause (oder Tn M6). Die Datei <code>examples/quad_plate_cf3.nc</code> im Repository wurde so mit der Voreinstellung „Carbon fibre 3 mm · ⌀3“ aus <code>examples/quad_plate.dxf</code> erzeugt.</p>
 
     <h2 id="safety">3. Vor dem Fräsen</h2>
     <div class="warn">
@@ -109,10 +109,33 @@ M30
       <li><strong>Simulation:</strong> „✓ No issues“ bestätigen und die Wiedergabe auf unerwartete Eilgänge oder Leerschnitte prüfen.</li>
     </ul>
 
-    <h2 id="regen">4. Was tun, wenn du danach etwas änderst</h2>
-    <p>Wurde im Simulator ein Programm geladen, schaltet sich die Live-Vorschau auf der Zeichenfläche automatisch ab. Wählst du ein anderes Teil, eine andere Voreinstellung oder änderst einen CAM-Parameter, wird das simulierte Programm verworfen und die grüne Live-Vorschau kehrt zurück. Nach jeder Änderung einfach neu exportieren – ein separater „Projekt speichern“-Schritt existiert nicht; CAM-Parameter bleiben in der App (bzw. in von dir gespeicherten Voreinstellungen) erhalten.</p>
+    <h2 id="posts">4. Postprozessoren &amp; Exportprüfung</h2>
+    <p>Am unteren Ende des CAM-Bereichs wählt <strong>Post-processor</strong> den G-Code-Dialekt:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Postprozessor</th><th>Kopf / Fuß</th><th>Werkzeugwechsel</th></tr></thead>
+        <tbody>
+          <tr><td>GRBL 1.1 / FluidNC (Standard)</td><td><code>%</code>, G21 G90 G17 G94, M5 M30, <code>%</code></td><td>M5, Kommentar, <code>M0</code>-Pause für manuellen Wechsel — oder <strong>Emit Tn M6 tool change</strong> anhaken für <code>Tn M6</code></td></tr>
+          <tr><td>LinuxCNC</td><td><code>%</code>, G21 G90 G17 G94 G40 G49 G80 G54, M2, <code>%</code></td><td><code>Tn M6</code> vor jedem Werkzeugabschnitt</td></tr>
+          <tr><td>Fanuc</td><td><code>%</code>, <code>O1234 (FARISCAM)</code>, G21 G17 G40 G49 G80 G90 G94, G91 G28 Z0. / G90, M30, <code>%</code></td><td><code>Tn M6</code> + <code>G43 Hn</code> vor jedem Werkzeugabschnitt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bei <strong>Fanuc</strong> erscheint das Feld <strong>Program number (O)</strong> (1 – 9999, Standard 1000). Bei mehr als einem Werkzeug wird das Programm in aufsteigender Werkzeugnummer in Abschnitte geteilt; Ein-Werkzeug-Programme enthalten keine Wechselzeilen.</p>
+    <p>Jeder Export durchläuft ein Lint: Die Statuszeile zeigt <code>Saved …</code> bei Sauberkeit oder <code>Exported file.nc with N check issue(s): …</code> mit dem ersten Problem. Geprüft werden von GRBL nicht unterstützte Befehle (G41/G42, G43/G44, G81/G83, M6, freie T-Wörter, G18/G19, unbekannte G-Codes) sowie die Invarianten jedes Dialekts (%-Start/Ende, O-Nummer, G40 G49 G80, G28, Tn M6, M2/M30).</p>
 
-    <h2 id="next">5. Nächste Schritte</h2>
+    <h2 id="projects">5. Projektdateien</h2>
+    <p>Mit <strong>File → Save project…</strong> (<kbd>⌘⇧S</kbd>) speichern Sie alles in einer einzigen <code>.fariscam</code>-JSON-Datei, mit <strong>File → Open project…</strong> (<kbd>⌘⇧O</kbd>) öffnen Sie sie später wieder. <strong>File → Recent projects</strong> listet die letzten acht gespeicherten oder geöffneten Projektdateien.</p>
+    <ul class="checks">
+      <li><strong>Gespeichert wird:</strong> die Zeichnungsquelle (Pfad der DXF-Datei oder das eingebaute Beispielteil), alle CAM-Parameter, Werkzeugtabelle und Werkzeugzuordnung, Vorrichtungen und Postprozessor-Optionen.</li>
+      <li><strong>DXF-Projekte:</strong> Der DXF-Pfad wird absolut gespeichert; wurde die Datei verschoben oder gelöscht, warnt FarisCAM beim Öffnen, statt die falsche Zeichnung zu laden.</li>
+      <li><strong>Simulatorzustand:</strong> Ein geladenes G-Code-Programm gehört nicht zum Projekt; nach dem Öffnen sind Sie wieder in der Live-Werkzeugwegvorschau.</li>
+    </ul>
+
+    <h2 id="regen">6. Was tun, wenn du danach etwas änderst</h2>
+    <p>Wenn im Simulator ein Programm geladen ist, wird die Live-Vorschau des Werkzeugwegs abgeschaltet. Ändern des Teils, Auswahl einer Voreinstellung oder Bearbeiten eines CAM-Parameters löscht das Simulatorprogramm und kehrt zur grünen Live-Vorschau zurück. Exportieren Sie nach jeder Änderung einfach erneut, oder speichern Sie das ganze Setup als Projektdatei (siehe „Projektdateien“ oben), um es später wieder zu öffnen.</p>
+
+    <h2 id="next">7. Nächste Schritte</h2>
     <ul class="checks">
       <li>Exportiertes Programm im Detail prüfen: siehe <a href="simulate.html">Simulation &amp; Prüfung</a>.</li>
       <li>An den Controller senden: siehe <a href="machine.html">GRBL-/FluidNC-Steuerung</a>.</li>

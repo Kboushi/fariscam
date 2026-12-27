@@ -77,7 +77,27 @@
       </table>
     </div>
 
-    <h2 id="presets">2. Built-in Process Presets</h2>
+    <h2 id="extra">2. Additional Process Fields</h2>
+    <p>Below the classic fields the CAM tab has a second group for the 2.5D strategies and for tool checks:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field (English UI)</th><th>Range / default</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre (default), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Used by the chip-load hint: each material has a recommended chip-load range per flute.</td></tr>
+          <tr><td>Flutes</td><td>1 – 6, default 2</td><td>Number of cutting edges. Chip load = feed ÷ (spindle × flutes).</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, default 15.0</td><td>How far the tool protrudes from the collet. Cutting deeper than stick-out − 2 mm gives an error / warning.</td></tr>
+          <tr><td>Entry</td><td>Ramp (default) / Plunge</td><td>How the tool enters each depth pass: Ramp descends along the contour at Ramp angle; Plunge goes straight down at the Plunge rate.</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, default 5.0</td><td>Slope of the ramp entry; smaller angles are gentler on the bit.</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, default 1.0</td><td>Tangential approach and exit line before and after each closed contour (capped at 45% of the adjacent segment so it cannot hit a wall).</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5, default 0.02</td><td>Consecutive straight moves at the same Z and feed are fitted to G2/G3 arcs within this chord tolerance; 0 disables arcs.</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0, default 2.0</td><td>Final depth of pockets on <code>POCKET*</code> layers.</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95, default 45</td><td>Distance between pocket passes as a percentage of the tool diameter.</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0, default 1.0</td><td>Depth of each peck when drilling <code>DRILL*</code> holes; the tool retracts fully between pecks.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. Built-in Process Presets</h2>
     <p>The preset dropdown at the top of the CAM tab starts with four tested starting points. Selecting one instantly fills all parameters:</p>
     <div class="table-wrap">
       <table>
@@ -94,7 +114,7 @@
       <span class="tag">Caution</span>These values are starting points for typical hobby routers and small bits. Every machine, spindle and sheet of material is different: start with conservative feeds, do an air cut, and increase speed only after watching the first real cut.
     </div>
 
-    <h2 id="custom">3. Saving Your Own Presets</h2>
+    <h2 id="custom">4. Saving Your Own Presets</h2>
     <ol class="steps">
       <li>Adjust the parameters (or start from a built-in preset) until the toolpath matches your material and bit.</li>
       <li>Click <strong>Save…</strong> next to the dropdown. Type a name in the <em>Save preset</em> dialog and confirm.</li>
@@ -102,7 +122,7 @@
       <li>To remove a custom preset, select it and click the small <strong>✕</strong> button. Built-in presets cannot be deleted, and new presets may not reuse a built-in name (you get a message asking for another name).</li>
     </ol>
 
-    <h2 id="calculation">4. How the Toolpath Is Calculated</h2>
+    <h2 id="calculation">5. How the Toolpath Is Calculated</h2>
     <ul class="checks">
       <li><strong>Radius compensation:</strong> every closed contour is offset by half the tool diameter with a geometric buffer — outward for outer contours and islands, inward for holes — so the finished part matches the drawing size.</li>
       <li><strong>Climb milling:</strong> outer contours and islands are cut counter-clockwise, holes clockwise, giving climb milling with a standard right-hand spiral bit.</li>
@@ -112,7 +132,32 @@
       <li><strong>Small features:</strong> a hole smaller than the tool cannot be cut; it is skipped and reported as a warning in the status bar and in the CAM toolpath.</li>
     </ul>
 
-    <h2 id="next">5. Next Steps</h2>
+    <h2 id="strategies">6. Entry, Lead-in, Arcs, Pockets &amp; Drilling</h2>
+    <ul class="checks">
+      <li><strong>Ramp entry:</strong> instead of plunging straight down, the tool descends gradually while moving along the contour, reaching the pass depth after a distance set by Ramp angle. Short contours reach the depth within one loop; ramps use the plunge rate, the contour uses the feed rate.</li>
+      <li><strong>Lead-in / lead-out:</strong> closed contours start at the midpoint of their longest straight segment with a short tangential lead-in and leave with a matching lead-out, so the entry point leaves no plunge mark on the wall.</li>
+      <li><strong>Pockets:</strong> every closed loop on a <code>POCKET*</code> layer is offset inward by the tool radius and cleared with concentric rings spaced by Pocket stepover × tool diameter, from the inside out, layer by layer down to Pocket depth. Closed contours of other layers inside the pocket are kept as islands.</li>
+      <li><strong>Peck drilling:</strong> every circle on a <code>DRILL*</code> layer is drilled at its centre in pecks of Peck depth down to Cut depth. GRBL has no G81/G83, so pecks are written as G0/G1 moves with a full retract between them.</li>
+      <li><strong>Arcs:</strong> where the toolpath follows a curve, FarisCAM converts the straight segments into <code>G2</code>/<code>G3</code> moves with I/J centre offsets, splitting arcs longer than 180°. Set Arc tolerance to 0 for plain G0/G1 output.</li>
+      <li><strong>Order:</strong> within one tool, drilling runs first, then pockets, then cutting; between tools the program is grouped by tool number (T1, T2, …).</li>
+    </ul>
+
+    <h2 id="tools">7. Tools, Fixtures &amp; Process Hints</h2>
+    <p><strong>Tool assignment.</strong> The tool edited at the top of the CAM panel is always T1 (the primary tool). Below the numeric fields, three dropdowns — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — choose which tool performs each operation; "T1 primary" uses the main fields. Click <strong>Tools…</strong> to open the tool table and add T2, T3, … with a name, diameter, flutes and type (Flat, Ball, Drill). T1 itself is not listed there; edit its diameter and flutes with the main fields. Assigning a different tool regenerates the toolpath in separate sections and exports the program grouped by tool.</p>
+    <p><strong>Fixtures / clamps.</strong> Click <strong>Fixtures…</strong> to add rectangular keep-out zones (X0, Y0, X1, Y1, Height). Any cutting move that drops below a fixture's height and comes within the tool radius of the rectangle — or a rapid below its height passing through it — is reported as a collision error with its line number. Leave the list empty if nothing stands above the plate.</p>
+    <p><strong>Process hints.</strong> A hint bar under the fields updates as you type:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Icon</th><th>Meaning</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>✖ error</td><td>Stick-out is not greater than Cut depth — the collet would touch the stock</td><td>Increase Stick-out or reduce Cut depth / step-down.</td></tr>
+          <tr><td>⚠ warning</td><td>Cut depth is within 2 mm of the stick-out</td><td>Leave more stick-out for safe chip clearing.</td></tr>
+          <tr><td>ℹ hint</td><td>Chip load = feed ÷ (spindle × flutes) is outside the range for the selected material</td><td>The message names the material, the current chip load and the suggested feed at the low or high boundary — use that value in the Feed field.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. Next Steps</h2>
     <ul class="checks">
       <li>Place multiple copies on one sheet: see <a href="nest.html">Nesting Parts on a Sheet</a>.</li>
       <li>Turn the toolpath into a <code>.nc</code> file: see <a href="export.html">Exporting G-code</a>.</li>

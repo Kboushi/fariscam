@@ -77,7 +77,27 @@
       </table>
     </div>
 
-    <h2 id="presets">2. Integrierte Prozess-Voreinstellungen</h2>
+    <h2 id="extra">2. Zusätzliche Prozessfelder</h2>
+    <p>Unterhalb der klassischen Felder enthält der CAM-Bereich eine zweite Gruppe für die 2.5D-Strategien und Werkzeugprüfungen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feld (englische Oberfläche)</th><th>Bereich / Standard</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre (Standard), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Wird für den Zerspanungslast-Hinweis genutzt: jedes Material hat einen empfohlenen Bereich pro Schneide.</td></tr>
+          <tr><td>Flutes</td><td>1 – 6, Standard 2</td><td>Anzahl der Schneiden. Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden).</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, Standard 15.0</td><td>Wie weit das Werkzeug aus der Spannzange ragt. Schnitttiefe über Ausspannlänge − 2 mm ergibt Fehler / Warnung.</td></tr>
+          <tr><td>Entry</td><td>Ramp (Standard) / Plunge</td><td>Eintauchart je Tiefenzustellung: Ramp fährt mit Ramp angle schräg entlang der Kontur ein; Plunge taucht mit dem Plunge-Vorschub senkrecht ein.</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, Standard 5.0</td><td>Neigung der Rampe; kleinere Winkel sind schonender für den Fräser.</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, Standard 1.0</td><td>Tangentiales An- und Ausfahren vor bzw. nach jeder geschlossenen Kontur (auf 45% des angrenzenden Segments begrenzt, damit es nicht an die Wand stößt).</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5, Standard 0.02</td><td>Aufeinanderfolgende Geraden mit gleichem Z und Vorschub werden innerhalb dieser Toleranz auf G2/G3-Bögen abgebildet; 0 schaltet Bögen ab.</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0, Standard 2.0</td><td>Endtiefe der Taschen auf <code>POCKET*</code>-Ebenen.</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95, Standard 45</td><td>Abstand der Taschenbahnen in Prozent des Werkzeugdurchmessers.</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0, Standard 1.0</td><td>Tiefe je Pendelhub beim Bohren von <code>DRILL*</code>-Löchern; zwischen den Hüben wird vollständig ausgefahren.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. Integrierte Prozess-Voreinstellungen</h2>
     <p>Die Auswahlliste oben im CAM-Register enthält vier erprobte Ausgangspunkte; Auswahl füllt sofort alle Parameter:</p>
     <div class="table-wrap">
       <table>
@@ -94,7 +114,7 @@
       <span class="tag">Achtung</span>Diese Werte sind nur Ausgangspunkte für gängige Desktop-Fräsen und kleine Fräser. Maschine, Spindel und Blech unterscheiden sich: erst mit vorsichtigem Vorschub starten, einen Probelauf in der Luft machen, den echten Schnitt beobachten und dann schrittweise schneller werden.
     </div>
 
-    <h2 id="custom">3. Eigene Voreinstellungen speichern</h2>
+    <h2 id="custom">4. Eigene Voreinstellungen speichern</h2>
     <ol class="steps">
       <li>Parameter anpassen (oder von einer integrierten Voreinstellung starten), bis der Werkzeugweg zu Material und Fräser passt.</li>
       <li>Auf <strong>Save…</strong> neben der Auswahlliste klicken, im Dialog „Save preset“ einen Namen eingeben und bestätigen.</li>
@@ -102,7 +122,7 @@
       <li>Eigene Voreinstellung löschen: auswählen und auf das kleine <strong>✕</strong> daneben klicken. Integrierte Voreinstellungen lassen sich nicht löschen; ein neuer Name darf nicht mit einer integrierten Voreinstellung übereinstimmen (es erscheint eine Aufforderung, einen anderen Namen zu wählen).</li>
     </ol>
 
-    <h2 id="calculation">4. Wie der Werkzeugweg berechnet wird</h2>
+    <h2 id="calculation">5. Wie der Werkzeugweg berechnet wird</h2>
     <ul class="checks">
       <li><strong>Radiuskompensation:</strong> Jede geschlossene Kontur wird geometrisch um den Werkzeugradius versetzt – Außenkontur und Inseln nach außen, Bohrungen nach innen –, damit die gefräste Teilgröße der Zeichnung entspricht.</li>
       <li><strong>Gleichlauffräsen:</strong> Außenkontur und Inseln gegen den Uhrzeigersinn, Bohrungen im Uhrzeigersinn; mit einem üblichen rechts schneidenden Fräser ist das Gleichlauffräsen (Climb Milling).</li>
@@ -112,7 +132,32 @@
       <li><strong>Kleine Features:</strong> Bohrungen, die kleiner als das Werkzeug sind, lassen sich nicht bearbeiten und werden mit Hinweis in Statuszeile und CAM-Warnung übersprungen.</li>
     </ul>
 
-    <h2 id="next">5. Nächste Schritte</h2>
+    <h2 id="strategies">6. Einfahren, Anfahren, Bögen, Taschen &amp; Bohren</h2>
+    <ul class="checks">
+      <li><strong>Rampe:</strong> Statt senkrecht einzutauchen, sinkt das Werkzeug beim Fräsen entlang der Kontur allmählich ab und erreicht die Zusstufentiefe nach einer Strecke, die der Rampenwinkel vorgibt. Kurze Konturen erreichen die Tiefe in einem Umlauf; Rampen nutzen den Eintauchvorschub, die Kontur den Vorschub.</li>
+      <li><strong>An- und Ausfahren:</strong> Geschlossene Konturen beginnen in der Mitte ihres längsten geraden Abschnitts mit einem kurzen tangentialen Anfahren und verlassen sie mit einem passenden Ausfahren, damit die Eintauchstelle keine Marke an der Wand hinterlässt.</li>
+      <li><strong>Taschen:</strong> Jede geschlossene Kontur auf einem <code>POCKET*</code>-Layer wird um den Werkzeugradius nach innen versetzt und mit konzentrischen Ringen im Abstand Taschenüberlappung × Werkzeugdurchmesser von innen nach außen bis zur Taschentiefe geräumt; Konturen anderer Layer in der Tasche bleiben als Inseln erhalten.</li>
+      <li><strong>Pendelbohren:</strong> Jeder Kreis auf einem <code>DRILL*</code>-Layer wird in der Mitte in Hüben von Peck depth bis Cut depth gebohrt. GRBL kennt kein G81/G83, daher werden die Hübe als G0/G1-Bewegungen mit vollständigem Ausfahren dazwischen geschrieben.</li>
+      <li><strong>Bögen:</strong> Folgt der Werkzeugweg einer Kurve, wandelt FarisCAM die geraden Abschnitte in <code>G2</code>/<code>G3</code>-Bewegungen mit I/J-Mittelpunktversatz um und teilt Bögen über 180° auf. Bogentoleranz 0 ergibt reine G0/G1-Ausgabe.</li>
+      <li><strong>Reihenfolge:</strong> Innerhalb eines Werkzeugs kommt erst Bohren, dann Taschen, dann Schneiden; zwischen Werkzeugen wird das Programm nach Werkzeugnummer gruppiert (T1, T2, …).</li>
+    </ul>
+
+    <h2 id="tools">7. Werkzeuge, Vorrichtungen &amp; Prozesshinweise</h2>
+    <p><strong>Werkzeugzuordnung.</strong> Das oben im CAM-Bereich bearbeitete Werkzeug ist immer T1 (das Hauptwerkzeug). Unter den Zahlenfeldern wählen drei Auswahlfelder — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — das Werkzeug jeder Operation; „T1 primary“ verwendet die Hauptfelder. Mit <strong>Tools…</strong> öffnen Sie die Werkzeugtabelle und legen T2, T3, … mit Name, Durchmesser, Schneiden und Typ (Flat, Ball, Drill) an. T1 steht nicht in der Tabelle; Durchmesser und Schneiden ändern Sie in den Hauptfeldern. Ein anderes Werkzeug erzeugt den Werkzeugweg in getrennten Abschnitten und exportiert das Programm nach Werkzeug gruppiert.</p>
+    <p><strong>Vorrichtungen / Klemmen.</strong> Mit <strong>Fixtures…</strong> legen Sie rechteckige Sperrzonen an (X0, Y0, X1, Y1, Height). Jede Schneidbewegung, die unter die Höhe einer Vorrichtung taucht und dabei in den um den Werkzeugradius erweiterten Rechteckbereich gerät — oder ein Eilgang unterhalb dieser Höhe durch das Rechteck — wird als Kollisionsfehler mit Zeilennummer gemeldet. Lassen Sie die Liste leer, wenn nichts über die Platte ragt.</p>
+    <p><strong>Prozesshinweise.</strong> Eine Hinweiszeile unter den Feldern aktualisiert sich beim Tippen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symbol</th><th>Bedeutung</th><th>Was tun</th></tr></thead>
+        <tbody>
+          <tr><td>✖ Fehler</td><td>Ausspannlänge ist nicht größer als die Schnitttiefe — die Spannzange würde das Material berühren</td><td>Ausspannlänge erhöhen oder Cut depth / Step-down verringern.</td></tr>
+          <tr><td>⚠ Warnung</td><td>Schnitttiefe liegt weniger als 2 mm unter der Ausspannlänge</td><td>Mehr Ausspannlänge für sauberen Spanauswurf lassen.</td></tr>
+          <tr><td>ℹ Hinweis</td><td>Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden) liegt außerhalb des Bereichs für das gewählte Material</td><td>Die Meldung nennt Material, aktuelle Last und den vorgeschlagenen Vorschub an der Unter- oder Obergrenze — diesen Wert ins Feld Feed übernehmen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. Nächste Schritte</h2>
     <ul class="checks">
       <li>Mehrere Kopien auf ein Blech legen: siehe <a href="nest.html">Verschachtelung</a>.</li>
       <li>Werkzeugweg in eine <code>.nc</code>-Datei schreiben: siehe <a href="export.html">G-Code exportieren</a>.</li>

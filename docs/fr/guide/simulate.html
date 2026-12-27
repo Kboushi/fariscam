@@ -103,7 +103,14 @@
     </div>
     <p>Le panneau affiche au plus 4 lignes à la fois, puis ajoute <code>… and N more</code>. Si le programme est parfait, il affiche par ex. <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code> : <em>cut</em> est la longueur totale de coupe, <em>travel</em> la longueur totale à vide, utiles pour estimer durée et usure d'outil.</p>
 
-    <h2 id="issues">4. Comprendre et traiter les résultats</h2>
+    <h2 id="extra">4. Fixations, conseils de procédé et lint GRBL</h2>
+    <ul class="checks">
+      <li><strong>Collisions avec les fixations :</strong> lorsque des fixations sont définies dans le panneau CAM, tout mouvement de coupe qui descend sous la hauteur d'une fixation dans son rectangle (élargi du rayon d'outil) est signalé comme erreur « collides with fixture #N (height H mm) » à la première ligne concernée.</li>
+      <li><strong>Problèmes de procédé :</strong> les problèmes de saillie et de charge par dent du panneau CAM sont listés avec les contrôles du programme ; ils n'ont pas de numéro de ligne car ils concernent les réglages, pas une ligne de G-code.</li>
+      <li><strong>Lint GRBL :</strong> les instructions que GRBL 1.1 ne peut pas exécuter — compensation G41/G42, correction de longueur G43/G44, cycles fixes G73/G81/G82/G83/G98/G99, changement d'outil M6 / T, choix de plan G18/G19, temps inverse G93 et tout G inconnu — sont listées en avertissements avec leur numéro de ligne, tandis que G40, G43.1, G49, G54–G59, G61, G80, G91.1 et G94 sont acceptés sans bruit.</li>
+    </ul>
+
+    <h2 id="issues">5. Comprendre et traiter les résultats</h2>
     <ol class="steps">
       <li><strong>Gardez le même contexte.</strong> Les contrôles comparent le fichier à la pièce affichée et à la profondeur CAM courante. Avant de simuler, chargez la même DXF (ou Demo part) et le même préréglage que lors de l'export.</li>
       <li><strong>D'abord les erreurs ✖.</strong> Toute erreur signifie dépassement ou collision ; régénérez avec des paramètres plus prudents ou vérifiez la ligne signalée.</li>
@@ -112,7 +119,7 @@
       <li><strong>Relisez une fois en entier.</strong> À 25× ou 100×, observez l'ordre : trous d'abord, puis contour extérieur et languettes — comme la machine.</li>
     </ol>
 
-    <h2 id="next">5. Étape suivante</h2>
+    <h2 id="next">6. Étape suivante</h2>
     <ul class="checks">
       <li>Envoyer le fichier validé à la machine : voir <a href="machine.html">Contrôle GRBL / FluidNC</a>.</li>
       <li>Besoin de modifier la trajectoire ou l'export ? Voir <a href="toolpath.html">Trajectoires et préréglages</a> et <a href="export.html">Exporter le G-code</a>.</li>

@@ -104,7 +104,27 @@
       <li><strong>Trajectoire :</strong> le tracé vert doit longer chaque contour avec un décalage régulier. Activez/désactivez-le avec la case <strong>Show toolpath preview</strong> de l'onglet CAM ; molette pour zoomer, glisser pour déplacer, <kbd>F</kbd> pour ajuster.</li>
     </ul>
 
-    <h2 id="troubleshooting">5. Problèmes d'import courants</h2>
+    <h2 id="report">5. Rapport d'import, blocs et rôles de calques</h2>
+    <p>Avant le chargement, FarisCAM développe récursivement les blocs (INSERT) et ouvre le <strong>rapport d'import DXF</strong>. Il liste chaque calque avec son rôle et le nombre de contours fermés, de chemins ouverts et d'auto-intersections :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rôle du calque</th><th>Nom du calque</th><th>Usinage</th></tr></thead>
+        <tbody>
+          <tr><td>Découpe (Cut through)</td><td>tout autre calque</td><td>Découpe normale des contours / trous</td></tr>
+          <tr><td>Poche (Pocket)</td><td><code>POCKET*</code></td><td>Évidé jusqu'à la profondeur de poche ; les contours des autres calques à l'intérieur restent des îlots</td></tr>
+          <tr><td>Perçage (Drill)</td><td><code>DRILL*</code></td><td>Perçage à pics au centre du cercle jusqu'à Cut depth</td></tr>
+          <tr><td>Ignoré (Ignored)</td><td><code>DEFPOINTS</code>, <code>CONSTRUCTION*</code></td><td>Non importé (cochez la ligne pour l'importer quand même)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Choisir les calques :</strong> décochez les calques inutiles puis cliquez sur <strong>Import selected layers</strong>.</li>
+      <li><strong>Réparation :</strong> les contours auto-sécants sont réparés automatiquement ; les chemins ouverts dont les extrémités sont à moins de 0,05 mm sont refermés si l'option de fermeture automatique est cochée ; le rapport compte les deux corrections.</li>
+      <li><strong>Unités :</strong> le rapport indique la conversion appliquée lorsque l'en-tête n'a pas d'unité ou une unité autre que le millimètre.</li>
+      <li><strong>Entités ignorées :</strong> TEXT, MTEXT, HATCH et solides 3D sont signalés par « N ignorés » pour que rien ne disparaisse en silence.</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. Problèmes d'import courants</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
@@ -117,7 +137,7 @@
       </table>
     </div>
 
-    <h2 id="next">6. Étape suivante</h2>
+    <h2 id="next">7. Étape suivante</h2>
     <ul class="checks">
       <li>Régler outil, profondeur, avance et languettes : voir <a href="toolpath.html">Trajectoires et préréglages</a>.</li>
       <li>Placer plusieurs copies sur une tôle : voir <a href="nest.html">Imbrication sur tôle</a>.</li>

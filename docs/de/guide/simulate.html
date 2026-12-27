@@ -103,7 +103,14 @@
     </div>
     <p>Angezeigt werden höchstens 4 Zeilen gleichzeitig, bei mehr folgt <code>… and N more</code>. Ist das Programm einwandfrei, erscheint z. B. <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>; <em>cut</em> ist die gesamte Schnittlänge, <em>travel</em> die gesamte Leerfahrt – nützlich für Laufzeit- und Verschleißschätzung.</p>
 
-    <h2 id="issues">4. Prüfergebnisse verstehen und beheben</h2>
+    <h2 id="extra">4. Vorrichtungen, Prozesshinweise &amp; GRBL-Lint</h2>
+    <ul class="checks">
+      <li><strong>Kollisionen mit Vorrichtungen:</strong> Sind im CAM-Bereich Vorrichtungen definiert, wird jede Schneidbewegung, die unter die Höhe einer Vorrichtung und in ihr um den Werkzeugradius erweitertes Rechteck taucht, an der ersten betroffenen Zeile als Fehler „collides with fixture #N (height H mm)“ gemeldet.</li>
+      <li><strong>Prozessprobleme:</strong> Ausspannlängen- und Zerspanungslastprobleme aus dem CAM-Bereich werden zusammen mit den Programmprüfungen aufgeführt; sie haben keine Zeilennummer, weil sie die Prozesseinstellungen betreffen, nicht eine G-Code-Zeile.</li>
+      <li><strong>GRBL-Lint:</strong> Befehle, die GRBL 1.1 nicht ausführen kann — G41/G42 Werkzeugradiuskorrektur, G43/G44 Werkzeuglängskorrektur, G73/G81/G82/G83/G98/G99 Festzyklen, M6 / T Werkzeugwechsel, G18/G19 Ebenenwahl, G93 Zeitumkehr und unbekannte G-Codes — werden mit Zeilennummer als Warnung gemeldet; G40, G43.1, G49, G54–G59, G61, G80, G91.1 und G94 werden stillschweigend akzeptiert.</li>
+    </ul>
+
+    <h2 id="issues">5. Prüfergebnisse verstehen und beheben</h2>
     <ol class="steps">
       <li><strong>Kontext muss passen.</strong> Geprüft wird gegen das auf der Zeichenfläche gezeigte Teil und die aktuelle CAM-Tiefe. Lade vor dem Simulieren dieselbe DXF (oder Demo part) und dieselbe Voreinstellung, mit der du exportiert hast.</li>
       <li><strong>Zuerst ✖-Fehler.</strong> Jeder Fehler bedeutet Grenzüberschreitung oder Kollision; mit vorsichtigeren Parametern neu erzeugen oder die gemeldete Zeile prüfen.</li>
@@ -112,7 +119,7 @@
       <li><strong>Einmal komplett abspielen.</strong> Mit 25× oder 100× laufen lassen und die Reihenfolge beobachten: erst Bohrungen, dann Außenkontur mit Stegen – genau wie die Maschine.</li>
     </ol>
 
-    <h2 id="next">5. Nächste Schritte</h2>
+    <h2 id="next">6. Nächste Schritte</h2>
     <ul class="checks">
       <li>Geprüfte Datei an die Maschine senden: siehe <a href="machine.html">GRBL-/FluidNC-Steuerung</a>.</li>
       <li>Werkzeugweg oder Exporteinstellungen ändern? Siehe <a href="toolpath.html">Werkzeugwege &amp; Voreinstellungen</a> und <a href="export.html">G-Code exportieren</a>.</li>

@@ -77,7 +77,27 @@
       </table>
     </div>
 
-    <h2 id="presets">2. 内置工艺预设</h2>
+    <h2 id="extra">2. 新增工艺参数</h2>
+    <p>在原有数值字段下方，CAM 面板还有一组用于 2.5D 策略和刀具检查的字段：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段（英文界面名称）</th><th>范围 / 默认值</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre（默认）、Aluminium、Acrylic、Wood、PCB、Generic</td><td>用于切屑负载提示：每种材料都有推荐的每刃进给区间。</td></tr>
+          <tr><td>Flutes</td><td>1 – 6，默认 2</td><td>刃数。每刃进给 = 进给 ÷（转速 × 刃数）。</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0，默认 15.0</td><td>刀具伸出夹头的长度；切深超过伸出 − 2 mm 会给出错误 / 告警。</td></tr>
+          <tr><td>Entry</td><td>Ramp（默认）/ Plunge</td><td>每层的下刀方式：Ramp 按 Ramp angle 沿轮廓斜降；Plunge 以 Plunge 进给垂直扎下。</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0，默认 5.0</td><td>斜插角度，角度越小下刀越缓和。</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0，默认 1.0</td><td>每个闭合轮廓切入 / 切出的切线长度（最长不超过相邻直线段的 45%，避免碰壁）。</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5，默认 0.02</td><td>同一 Z、同一进给的连续直线段按此弦差拟合为 G2/G3 圆弧；0 表示关闭圆弧。</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0，默认 2.0</td><td><code>POCKET*</code> 图层型腔的最终深度。</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95，默认 45</td><td>型腔相邻两圈之间的距离，占刀具直径的百分比。</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0，默认 1.0</td><td>钻 <code>DRILL*</code> 孔时每次啄钻的深度，两次啄钻之间完全抬刀。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. 内置工艺预设</h2>
     <p>CAM 标签页顶部的预设下拉框提供四套经过验证的起点，选择后立即填入全部参数：</p>
     <div class="table-wrap">
       <table>
@@ -94,7 +114,7 @@
       <span class="tag">注意</span>这些数值只是常见桌面雕刻机和小刀具的起始参考。每台机器、主轴和板材都不同：先用保守的进给，空跑一遍，观察实际切削后再逐步提速。
     </div>
 
-    <h2 id="custom">3. 保存自己的预设</h2>
+    <h2 id="custom">4. 保存自己的预设</h2>
     <ol class="steps">
       <li>调整参数（或从内置预设出发），直到刀路适合你的材料和刀具。</li>
       <li>点击下拉框旁的 <strong>Save…</strong>，在「Save preset」对话框里输入名称并确认。</li>
@@ -102,7 +122,7 @@
       <li>删除自定义预设：选中它，点击旁边的小 <strong>✕</strong> 按钮。内置预设不能删除；新预设也不能与内置预设重名（会提示换一个名字）。</li>
     </ol>
 
-    <h2 id="calculation">4. 刀路是怎么计算的</h2>
+    <h2 id="calculation">5. 刀路是怎么计算的</h2>
     <ul class="checks">
       <li><strong>半径补偿：</strong>每条闭合轮廓都用几何缓冲按刀具半径偏置——外轮廓和岛向外偏，孔向内偏——这样加工出来的零件尺寸才和图纸一致。</li>
       <li><strong>顺铣：</strong>外轮廓和岛按逆时针方向切，孔按顺时针方向切；配合标准右旋立铣刀即为顺铣。</li>
@@ -112,7 +132,32 @@
       <li><strong>小特征：</strong>比刀具还小的孔无法加工，会被跳过，并在状态栏和 CAM 刀路警告中提示。</li>
     </ul>
 
-    <h2 id="next">5. 下一步</h2>
+    <h2 id="strategies">6. 下刀、引刀、圆弧、挖槽与钻孔</h2>
+    <ul class="checks">
+      <li><strong>斜插下刀：</strong>刀具不再垂直扎下，而是一边沿轮廓移动一边逐渐下降，按 Ramp angle 在设定距离内到达层深。较短的轮廓在一圈内降到层深；斜插使用 Plunge 进给，轮廓使用 Feed 进给。</li>
+      <li><strong>引刀 / 切出：</strong>闭合轮廓从最长直线段的中点切入，带一小段切线引刀，结束时以对应的切出线离开，避免下刀点在侧壁上留下痕迹。</li>
+      <li><strong>挖槽：</strong><code>POCKET*</code> 图层上每个闭合轮廓向内偏置一个刀半径，按 Pocket stepover × 刀具直径生成同心环，由内向外、逐层清到 Pocket depth；型腔内其他图层的闭合轮廓保留为孤岛。</li>
+      <li><strong>啄钻：</strong><code>DRILL*</code> 图层上的每个圆在圆心处按 Peck depth 啄钻到 Cut depth。GRBL 不支持 G81/G83，因此啄钻展开为 G0/G1 运动，每次啄钻之间完全抬刀。</li>
+      <li><strong>圆弧：</strong>当刀路沿曲线走时，FarisCAM 将连续直线段转换为带 I/J 圆心增量的 <code>G2</code>/<code>G3</code> 指令，超过 180° 的圆弧自动拆分。将 Arc tolerance 设为 0 可退回纯 G0/G1 输出。</li>
+      <li><strong>顺序：</strong>同一把刀内先钻孔，再挖槽，最后切割；多把刀之间按刀具编号（T1、T2、…）分组输出。</li>
+    </ul>
+
+    <h2 id="tools">7. 刀具、夹具与工艺提示</h2>
+    <p><strong>刀具分配。</strong>CAM 面板顶部编辑的刀具始终是 T1（主刀）。在数值字段下方有三个下拉框——<strong>Cut tool</strong>、<strong>Pocket tool</strong>、<strong>Drill tool</strong>——分别为每道工序选择刀具；选择「T1 primary」时使用主刀字段。点击 <strong>Tools…</strong> 打开刀具表，可添加 T2、T3… 并设置名称、直径、刃数和类型（Flat、Ball、Drill）。T1 不列在刀具表中，它的直径和刃数用主字段修改。分配了不同刀具后，刀路会按刀具分段重新生成，导出时按刀具分组。</p>
+    <p><strong>夹具 / 压板。</strong>点击 <strong>Fixtures…</strong> 添加矩形禁区（X0、Y0、X1、Y1、Height）。任何低于夹具高度、且进入矩形（按刀半径外扩）的切削移动，或低于夹具高度穿过该矩形的快速移动，都会按行号报告碰撞错误。板上方没有障碍物时保持列表为空即可。</p>
+    <p><strong>工艺提示。</strong>字段下方的提示条会随输入实时更新：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>图标</th><th>含义</th><th>怎么处理</th></tr></thead>
+        <tbody>
+          <tr><td>✖ 错误</td><td>刀具伸出不大于切深——夹头会碰到材料</td><td>增大 Stick-out，或减小 Cut depth / step-down。</td></tr>
+          <tr><td>⚠ 告警</td><td>切深距伸出长度不足 2 mm</td><td>多留一些伸出长度，便于排屑。</td></tr>
+          <tr><td>ℹ 提示</td><td>每刃进给 = 进给 ÷（转速 × 刃数）超出所选材料的推荐区间</td><td>提示会写明材料、当前每刃进给以及建议的边界进给，把该值填入 Feed 即可。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. 下一步</h2>
     <ul class="checks">
       <li>把多份零件排到一张板上：见<a href="nest.html">板材排版</a>。</li>
       <li>把刀路变成 <code>.nc</code> 文件：见<a href="export.html">导出 G 代码</a>。</li>

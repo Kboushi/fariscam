@@ -112,7 +112,7 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>Menu</th><th>Entries</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Everything you can do with files and jobs; "Run G-code on machine…" requires a connection on the Machine tab.</td></tr>
+          <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Open project… (<kbd>⌘⇧O</kbd>) · Recent projects · Save project… (<kbd>⌘⇧S</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Everything you can do with files and jobs; "Run G-code on machine…" requires a connection on the Machine tab.</td></tr>
           <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Language switches the whole interface instantly (Arabic uses right-to-left layout) and the choice is remembered for next launch.</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>Shows the app name and version number.</td></tr>
         </tbody>
@@ -201,6 +201,7 @@ uv run fariscam
           <tr><td>Read</td><td>G-code (<code>.nc</code>, <code>.gcode</code>)</td><td>Simulation playback and automatic checks; also the file sent to the machine.</td></tr>
           <tr><td>Write</td><td>G-code (<code>.nc</code>)</td><td>GRBL-compatible cutting program with tool information in the header comments.</td></tr>
           <tr><td>Write</td><td>JSON (<code>presets.json</code>)</td><td>Custom process presets.</td></tr>
+          <tr><td>Write</td><td>Project (<code>.fariscam</code>)</td><td>Saved with File → Save project…: drawing source, CAM parameters, tools, fixtures and post-processor.</td></tr>
         </tbody>
       </table>
     </div>
@@ -271,7 +272,27 @@ CHAPTERS["dxf"] = {
       <li><strong>Toolpath:</strong> the green path should hug every contour at an even offset. Use <strong>Show toolpath preview</strong> in the CAM tab to hide or show it; scroll to zoom, drag to pan, press <kbd>F</kbd> to fit.</li>
     </ul>
 
-    <h2 id="troubleshooting">5. Common Import Problems</h2>
+    <h2 id="report">5. Import Report, Blocks &amp; Layer Roles</h2>
+    <p>Before the drawing is loaded, FarisCAM expands blocks (INSERT) recursively and opens the <strong>DXF import report</strong>. It lists every layer with its role and the number of closed contours, open paths and self-intersections:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer role</th><th>Layer name</th><th>How it is machined</th></tr></thead>
+        <tbody>
+          <tr><td>Cut through</td><td>any other layer</td><td>Normal contour / hole cutting</td></tr>
+          <tr><td>Pocket</td><td><code>POCKET*</code></td><td>Cleared as a pocket down to Pocket depth; contours of other layers inside stay as islands</td></tr>
+          <tr><td>Drill</td><td><code>DRILL*</code></td><td>Peck-drilled at the circle centre down to Cut depth</td></tr>
+          <tr><td>Ignored</td><td><code>DEFPOINTS</code>, <code>CONSTRUCTION*</code></td><td>Not imported (tick the row to import anyway)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Choose layers:</strong> untick any layer you do not want in the job, then click <strong>Import selected layers</strong>.</li>
+      <li><strong>Repair:</strong> self-intersecting contours are repaired automatically; open paths whose ends are within 0.05 mm are closed when the auto-close option is ticked; the report counts both fixes.</li>
+      <li><strong>Units:</strong> the report states which conversion was applied when the header has no unit or a non-millimetre unit.</li>
+      <li><strong>Ignored entities:</strong> TEXT, MTEXT, HATCH and 3D solids are reported as "N ignored" so nothing disappears silently.</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. Common Import Problems</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
@@ -284,7 +305,7 @@ CHAPTERS["dxf"] = {
       </table>
     </div>
 
-    <h2 id="next">6. Next Steps</h2>
+    <h2 id="next">7. Next Steps</h2>
     <ul class="checks">
       <li>Set tool, depth, feeds and tabs: see <a href="toolpath.html">Toolpaths &amp; Process Presets</a>.</li>
       <li>Arrange several copies on a sheet: see <a href="nest.html">Nesting Parts on a Sheet</a>.</li>
@@ -323,7 +344,27 @@ CHAPTERS["toolpath"] = {
       </table>
     </div>
 
-    <h2 id="presets">2. Built-in Process Presets</h2>
+    <h2 id="extra">2. Additional Process Fields</h2>
+    <p>Below the classic fields the CAM tab has a second group for the 2.5D strategies and for tool checks:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field (English UI)</th><th>Range / default</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre (default), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Used by the chip-load hint: each material has a recommended chip-load range per flute.</td></tr>
+          <tr><td>Flutes</td><td>1 – 6, default 2</td><td>Number of cutting edges. Chip load = feed ÷ (spindle × flutes).</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, default 15.0</td><td>How far the tool protrudes from the collet. Cutting deeper than stick-out − 2 mm gives an error / warning.</td></tr>
+          <tr><td>Entry</td><td>Ramp (default) / Plunge</td><td>How the tool enters each depth pass: Ramp descends along the contour at Ramp angle; Plunge goes straight down at the Plunge rate.</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, default 5.0</td><td>Slope of the ramp entry; smaller angles are gentler on the bit.</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, default 1.0</td><td>Tangential approach and exit line before and after each closed contour (capped at 45% of the adjacent segment so it cannot hit a wall).</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5, default 0.02</td><td>Consecutive straight moves at the same Z and feed are fitted to G2/G3 arcs within this chord tolerance; 0 disables arcs.</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0, default 2.0</td><td>Final depth of pockets on <code>POCKET*</code> layers.</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95, default 45</td><td>Distance between pocket passes as a percentage of the tool diameter.</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0, default 1.0</td><td>Depth of each peck when drilling <code>DRILL*</code> holes; the tool retracts fully between pecks.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. Built-in Process Presets</h2>
     <p>The preset dropdown at the top of the CAM tab starts with four tested starting points. Selecting one instantly fills all parameters:</p>
     <div class="table-wrap">
       <table>
@@ -340,7 +381,7 @@ CHAPTERS["toolpath"] = {
       <span class="tag">Caution</span>These values are starting points for typical hobby routers and small bits. Every machine, spindle and sheet of material is different: start with conservative feeds, do an air cut, and increase speed only after watching the first real cut.
     </div>
 
-    <h2 id="custom">3. Saving Your Own Presets</h2>
+    <h2 id="custom">4. Saving Your Own Presets</h2>
     <ol class="steps">
       <li>Adjust the parameters (or start from a built-in preset) until the toolpath matches your material and bit.</li>
       <li>Click <strong>Save…</strong> next to the dropdown. Type a name in the <em>Save preset</em> dialog and confirm.</li>
@@ -348,7 +389,7 @@ CHAPTERS["toolpath"] = {
       <li>To remove a custom preset, select it and click the small <strong>✕</strong> button. Built-in presets cannot be deleted, and new presets may not reuse a built-in name (you get a message asking for another name).</li>
     </ol>
 
-    <h2 id="calculation">4. How the Toolpath Is Calculated</h2>
+    <h2 id="calculation">5. How the Toolpath Is Calculated</h2>
     <ul class="checks">
       <li><strong>Radius compensation:</strong> every closed contour is offset by half the tool diameter with a geometric buffer — outward for outer contours and islands, inward for holes — so the finished part matches the drawing size.</li>
       <li><strong>Climb milling:</strong> outer contours and islands are cut counter-clockwise, holes clockwise, giving climb milling with a standard right-hand spiral bit.</li>
@@ -358,7 +399,32 @@ CHAPTERS["toolpath"] = {
       <li><strong>Small features:</strong> a hole smaller than the tool cannot be cut; it is skipped and reported as a warning in the status bar and in the CAM toolpath.</li>
     </ul>
 
-    <h2 id="next">5. Next Steps</h2>
+    <h2 id="strategies">6. Entry, Lead-in, Arcs, Pockets &amp; Drilling</h2>
+    <ul class="checks">
+      <li><strong>Ramp entry:</strong> instead of plunging straight down, the tool descends gradually while moving along the contour, reaching the pass depth after a distance set by Ramp angle. Short contours reach the depth within one loop; ramps use the plunge rate, the contour uses the feed rate.</li>
+      <li><strong>Lead-in / lead-out:</strong> closed contours start at the midpoint of their longest straight segment with a short tangential lead-in and leave with a matching lead-out, so the entry point leaves no plunge mark on the wall.</li>
+      <li><strong>Pockets:</strong> every closed loop on a <code>POCKET*</code> layer is offset inward by the tool radius and cleared with concentric rings spaced by Pocket stepover × tool diameter, from the inside out, layer by layer down to Pocket depth. Closed contours of other layers inside the pocket are kept as islands.</li>
+      <li><strong>Peck drilling:</strong> every circle on a <code>DRILL*</code> layer is drilled at its centre in pecks of Peck depth down to Cut depth. GRBL has no G81/G83, so pecks are written as G0/G1 moves with a full retract between them.</li>
+      <li><strong>Arcs:</strong> where the toolpath follows a curve, FarisCAM converts the straight segments into <code>G2</code>/<code>G3</code> moves with I/J centre offsets, splitting arcs longer than 180°. Set Arc tolerance to 0 for plain G0/G1 output.</li>
+      <li><strong>Order:</strong> within one tool, drilling runs first, then pockets, then cutting; between tools the program is grouped by tool number (T1, T2, …).</li>
+    </ul>
+
+    <h2 id="tools">7. Tools, Fixtures &amp; Process Hints</h2>
+    <p><strong>Tool assignment.</strong> The tool edited at the top of the CAM panel is always T1 (the primary tool). Below the numeric fields, three dropdowns — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — choose which tool performs each operation; "T1 primary" uses the main fields. Click <strong>Tools…</strong> to open the tool table and add T2, T3, … with a name, diameter, flutes and type (Flat, Ball, Drill). T1 itself is not listed there; edit its diameter and flutes with the main fields. Assigning a different tool regenerates the toolpath in separate sections and exports the program grouped by tool.</p>
+    <p><strong>Fixtures / clamps.</strong> Click <strong>Fixtures…</strong> to add rectangular keep-out zones (X0, Y0, X1, Y1, Height). Any cutting move that drops below a fixture's height and comes within the tool radius of the rectangle — or a rapid below its height passing through it — is reported as a collision error with its line number. Leave the list empty if nothing stands above the plate.</p>
+    <p><strong>Process hints.</strong> A hint bar under the fields updates as you type:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Icon</th><th>Meaning</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>✖ error</td><td>Stick-out is not greater than Cut depth — the collet would touch the stock</td><td>Increase Stick-out or reduce Cut depth / step-down.</td></tr>
+          <tr><td>⚠ warning</td><td>Cut depth is within 2 mm of the stick-out</td><td>Leave more stick-out for safe chip clearing.</td></tr>
+          <tr><td>ℹ hint</td><td>Chip load = feed ÷ (spindle × flutes) is outside the range for the selected material</td><td>The message names the material, the current chip load and the suggested feed at the low or high boundary — use that value in the Feed field.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. Next Steps</h2>
     <ul class="checks">
       <li>Place multiple copies on one sheet: see <a href="nest.html">Nesting Parts on a Sheet</a>.</li>
       <li>Turn the toolpath into a <code>.nc</code> file: see <a href="export.html">Exporting G-code</a>.</li>
@@ -480,7 +546,7 @@ M30
         </tbody>
       </table>
     </div>
-    <p>FarisCAM writes only linear <code>G0</code>/<code>G1</code> moves, modal words are omitted on purpose to keep files compact, and coordinates are rounded to 0.001 mm. The bundled <code>examples/quad_plate_cf3.nc</code> (1658 lines) was produced this way from <code>examples/quad_plate.dxf</code> with the "Carbon fibre 3 mm · ⌀3" preset.</p>
+    <p>FarisCAM writes linear <code>G0</code>/<code>G1</code> moves plus fitted <code>G2</code>/<code>G3</code> arcs, modal words are omitted on purpose to keep files compact, and coordinates are rounded to 0.001 mm. With more than one tool, each tool gets its own section behind an M0 pause (or Tn M6). The bundled <code>examples/quad_plate_cf3.nc</code> was produced this way from <code>examples/quad_plate.dxf</code> with the "Carbon fibre 3 mm · ⌀3" preset.</p>
 
     <h2 id="safety">3. Before You Cut</h2>
     <div class="warn">
@@ -493,10 +559,33 @@ M30
       <li><strong>Simulation:</strong> confirm "✓ No issues" and watch the playback for unexpected rapids or air cuts.</li>
     </ul>
 
-    <h2 id="regen">4. Changing Something Afterwards</h2>
-    <p>If you loaded a program in the simulator, the live toolpath preview is switched off. Changing the part, selecting a preset or editing any CAM parameter clears the simulator program and returns to the live green toolpath preview. Simply export again after any change — there is no separate "save project" step; the CAM settings live in the app (or in your saved preset).</p>
+    <h2 id="posts">4. Post-processors &amp; Export Checks</h2>
+    <p>At the bottom of the CAM tab, <strong>Post-processor</strong> chooses the G-code dialect:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Post-processor</th><th>Header / footer</th><th>Tool change</th></tr></thead>
+        <tbody>
+          <tr><td>GRBL 1.1 / FluidNC (default)</td><td><code>%</code>, G21 G90 G17 G94, M5 M30, <code>%</code></td><td>M5, comment, <code>M0</code> pause for a manual change — or tick <strong>Emit Tn M6 tool change</strong> to output <code>Tn M6</code> instead</td></tr>
+          <tr><td>LinuxCNC</td><td><code>%</code>, G21 G90 G17 G94 G40 G49 G80 G54, M2, <code>%</code></td><td><code>Tn M6</code> before each tool section</td></tr>
+          <tr><td>Fanuc</td><td><code>%</code>, <code>O1234 (FARISCAM)</code>, G21 G17 G40 G49 G80 G90 G94, G91 G28 Z0. / G90, M30, <code>%</code></td><td><code>Tn M6</code> + <code>G43 Hn</code> before each tool section</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Selecting <strong>Fanuc</strong> shows a <strong>Program number (O)</strong> field (1 – 9999, default 1000). With more than one tool, the program is split into one section per tool in ascending tool order; single-tool programs have no tool-change lines at all.</p>
+    <p>Every export is linted: the status bar shows <code>Saved …</code> when clean, or <code>Exported file.nc with N check issue(s): …</code> with the first problem. The lint covers unsupported GRBL codes (G41/G42, G43/G44, G81/G83, M6, bare T words, G18/G19, unknown G codes) and each dialect's invariants (% start/end, O number, G40 G49 G80, G28, Tn M6, M2/M30).</p>
 
-    <h2 id="next">5. Next Steps</h2>
+    <h2 id="projects">5. Project Files</h2>
+    <p>Use <strong>File → Save project…</strong> (<kbd>⌘⇧S</kbd>) to store everything in a single <code>.fariscam</code> JSON file and <strong>File → Open project…</strong> (<kbd>⌘⇧O</kbd>) to restore it later. <strong>File → Recent projects</strong> lists the last eight project files you saved or opened.</p>
+    <ul class="checks">
+      <li><strong>What is saved:</strong> the drawing source (the path of the DXF file, or the built-in example part), every CAM parameter, the tool table and tool assignments, fixtures, and the post-processor options.</li>
+      <li><strong>DXF projects:</strong> the DXF path is stored as an absolute path; if the file has moved or been deleted when you open the project, FarisCAM warns you instead of loading the wrong drawing.</li>
+      <li><strong>Simulator state:</strong> a loaded G-code program is not part of the project; after opening a project you are back to the live toolpath preview.</li>
+    </ul>
+
+    <h2 id="regen">6. Changing Something Afterwards</h2>
+    <p>If you loaded a program in the simulator, the live toolpath preview is switched off. Changing the part, selecting a preset or editing any CAM parameter clears the simulator program and returns to the live green toolpath preview. Simply export again after any change, or save the whole setup as a project file (see Project Files above) so you can reopen it next time.</p>
+
+    <h2 id="next">7. Next Steps</h2>
     <ul class="checks">
       <li>Check the exported program in detail: see <a href="simulate.html">Simulation &amp; Checks</a>.</li>
       <li>Send it to a controller: see <a href="machine.html">GRBL / FluidNC Machine Control</a>.</li>
@@ -561,7 +650,14 @@ CHAPTERS["simulate"] = {
     </div>
     <p>Up to four issues are shown at once; if there are more, a final line says <code>… and N more</code>. When the program is clean, the label reads for example <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>, where <em>cut</em> is the total cutting distance and <em>travel</em> is the total rapid distance — handy for estimating machining time and wear.</p>
 
-    <h2 id="issues">4. Working Through Issues</h2>
+    <h2 id="extra">4. Fixtures, Process Hints &amp; GRBL Lint</h2>
+    <ul class="checks">
+      <li><strong>Fixture collisions:</strong> when fixtures are defined on the CAM tab, every cutting move that dips below a fixture's height inside its rectangle (inflated by the tool radius) is reported as an error "collides with fixture #N (height H mm)" at the first offending line.</li>
+      <li><strong>Process issues:</strong> stick-out and chip-load problems from the CAM tab are listed together with the program checks; they have no line number because they concern the process settings, not a line of G-code.</li>
+      <li><strong>GRBL lint:</strong> instructions GRBL 1.1 cannot run — G41/G42 cutter compensation, G43/G44 tool length offset, G73/G81/G82/G83/G98/G99 canned cycles, M6 / T tool changes, G18/G19 plane select, G93 inverse time and any unknown G code — are listed as warnings with their line number, while G40, G43.1, G49, G54–G59, G61, G80, G91.1 and G94 are accepted silently.</li>
+    </ul>
+
+    <h2 id="issues">5. Working Through Issues</h2>
     <ol class="steps">
       <li><strong>Match the context.</strong> The checks compare the file against the part loaded on the canvas and the current CAM cut depth. Before simulating, load the same DXF (or Demo part) and the same preset you used to export.</li>
       <li><strong>Start with ✖ errors.</strong> Any error means the machine would move out of bounds or crash; regenerate the file with safer parameters or inspect the listed line.</li>
@@ -570,7 +666,7 @@ CHAPTERS["simulate"] = {
       <li><strong>Play it back.</strong> Run the playback at 25× or 100× and watch the marker order: holes first, then the outer contour with tabs — the same order the real machine will follow.</li>
     </ol>
 
-    <h2 id="next">5. Next Steps</h2>
+    <h2 id="next">6. Next Steps</h2>
     <ul class="checks">
       <li>Send a verified file to the machine: see <a href="machine.html">GRBL / FluidNC Machine Control</a>.</li>
       <li>Need to fix the toolpath or export settings? See <a href="toolpath.html">Toolpaths &amp; Process Presets</a> and <a href="export.html">Exporting G-code</a>.</li>

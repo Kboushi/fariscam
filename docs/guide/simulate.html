@@ -103,7 +103,14 @@
     </div>
     <p>Up to four issues are shown at once; if there are more, a final line says <code>… and N more</code>. When the program is clean, the label reads for example <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>, where <em>cut</em> is the total cutting distance and <em>travel</em> is the total rapid distance — handy for estimating machining time and wear.</p>
 
-    <h2 id="issues">4. Working Through Issues</h2>
+    <h2 id="extra">4. Fixtures, Process Hints &amp; GRBL Lint</h2>
+    <ul class="checks">
+      <li><strong>Fixture collisions:</strong> when fixtures are defined on the CAM tab, every cutting move that dips below a fixture's height inside its rectangle (inflated by the tool radius) is reported as an error "collides with fixture #N (height H mm)" at the first offending line.</li>
+      <li><strong>Process issues:</strong> stick-out and chip-load problems from the CAM tab are listed together with the program checks; they have no line number because they concern the process settings, not a line of G-code.</li>
+      <li><strong>GRBL lint:</strong> instructions GRBL 1.1 cannot run — G41/G42 cutter compensation, G43/G44 tool length offset, G73/G81/G82/G83/G98/G99 canned cycles, M6 / T tool changes, G18/G19 plane select, G93 inverse time and any unknown G code — are listed as warnings with their line number, while G40, G43.1, G49, G54–G59, G61, G80, G91.1 and G94 are accepted silently.</li>
+    </ul>
+
+    <h2 id="issues">5. Working Through Issues</h2>
     <ol class="steps">
       <li><strong>Match the context.</strong> The checks compare the file against the part loaded on the canvas and the current CAM cut depth. Before simulating, load the same DXF (or Demo part) and the same preset you used to export.</li>
       <li><strong>Start with ✖ errors.</strong> Any error means the machine would move out of bounds or crash; regenerate the file with safer parameters or inspect the listed line.</li>
@@ -112,7 +119,7 @@
       <li><strong>Play it back.</strong> Run the playback at 25× or 100× and watch the marker order: holes first, then the outer contour with tabs — the same order the real machine will follow.</li>
     </ol>
 
-    <h2 id="next">5. Next Steps</h2>
+    <h2 id="next">6. Next Steps</h2>
     <ul class="checks">
       <li>Send a verified file to the machine: see <a href="machine.html">GRBL / FluidNC Machine Control</a>.</li>
       <li>Need to fix the toolpath or export settings? See <a href="toolpath.html">Toolpaths &amp; Process Presets</a> and <a href="export.html">Exporting G-code</a>.</li>

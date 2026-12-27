@@ -77,7 +77,27 @@
       </table>
     </div>
 
-    <h2 id="presets">2. Los preajustes integrados</h2>
+    <h2 id="extra">2. Campos de proceso adicionales</h2>
+    <p>Debajo de los campos clásicos, el panel CAM tiene un segundo grupo para las estrategias 2.5D y las comprobaciones de herramienta:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campo (interfaz inglesa)</th><th>Rango / valor</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre (valor), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Lo usa la sugerencia de carga por filo: cada material tiene un rango recomendado por filo.</td></tr>
+          <tr><td>Flutes</td><td>1 – 6, valor 2</td><td>Número de filos. Carga por filo = avance ÷ (husillo × filos).</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, valor 15.0</td><td>Cuánto sobresale la herramienta de la pinza. Cortar más profundo que voladizo − 2 mm da error / aviso.</td></tr>
+          <tr><td>Entry</td><td>Ramp (valor) / Plunge</td><td>Cómo entra la herramienta en cada pasada: Ramp desciende siguiendo el contorno según Ramp angle; Plunge baja en vertical a la velocidad Plunge.</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, valor 5.0</td><td>Pendiente de la entrada en rampa; ángulos menores tratan mejor la fresa.</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, valor 1.0</td><td>Línea tangencial de entrada y salida antes y después de cada contorno cerrado (limitada al 45 % del segmento contiguo para no chocar con la pared).</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5, valor 0.02</td><td>Los segmentos rectos consecutivos con igual Z y avance se ajustan a arcos G2/G3 dentro de esta tolerancia de cuerda; 0 desactiva los arcos.</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0, valor 2.0</td><td>Profundidad final de los bolsillos en capas <code>POCKET*</code>.</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95, valor 45</td><td>Distancia entre pasadas de vaciado como porcentaje del diámetro de herramienta.</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0, valor 1.0</td><td>Profundidad de cada picoteo al taladrar agujeros <code>DRILL*</code>; la herramienta sale del todo entre picoteos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. Los preajustes integrados</h2>
     <p>La lista desplegable de la parte superior de la pestaña CAM ofrece cuatro puntos de partida probados; al elegir uno se rellenan todos los parámetros:</p>
     <div class="table-wrap">
       <table>
@@ -94,7 +114,7 @@
       <span class="tag">Atención</span>Estos valores son solo puntos de partida para fresadoras de escritorio y fresas pequeñas habituales. Cada máquina, husillo y chapa es distinta: empieza con avances prudentes, haz una pasada en vacío, observa el corte real y sube la velocidad poco a poco.
     </div>
 
-    <h2 id="custom">3. Guardar tus propios preajustes</h2>
+    <h2 id="custom">4. Guardar tus propios preajustes</h2>
     <ol class="steps">
       <li>Ajusta los parámetros (o parte de un preajuste integrado) hasta que la trayectoria encaje con tu material y tu herramienta.</li>
       <li>Pulsa <strong>Save…</strong> junto a la lista, escribe un nombre en el diálogo «Save preset» y confirma.</li>
@@ -102,7 +122,7 @@
       <li>Borrar un preajuste personalizado: selecciónalo y pulsa el pequeño botón <strong>✕</strong> a su lado. Los preajustes integrados no se pueden borrar; un nombre nuevo no puede coincidir con uno integrado (se pedirá otro nombre).</li>
     </ol>
 
-    <h2 id="calculation">4. Cómo se calcula la trayectoria</h2>
+    <h2 id="calculation">5. Cómo se calcula la trayectoria</h2>
     <ul class="checks">
       <li><strong>Compensación de radio:</strong> cada lazo cerrado se desplaza geométricamente el radio de la herramienta: hacia fuera en contorno exterior e islas, hacia dentro en agujeros, para que la pieza mecanizada coincida con el dibujo.</li>
       <li><strong>Fresado concordante:</strong> contorno exterior e islas en sentido antihorario, agujeros en sentido horario; con una fresa helicoidal estándar de corte a derecha eso es fresado concordante (climb).</li>
@@ -112,7 +132,32 @@
       <li><strong>Elementos pequeños:</strong> los agujeros más pequeños que la herramienta no se pueden mecanizar y se omiten, con un aviso en la barra de estado y en los avisos de trayectoria CAM.</li>
     </ul>
 
-    <h2 id="next">5. Siguiente paso</h2>
+    <h2 id="strategies">6. Entrada, aproximación, arcos, bolsillos y taladrado</h2>
+    <ul class="checks">
+      <li><strong>Entrada en rampa:</strong> en vez de bajar en vertical, la herramienta desciende poco a poco siguiendo el contorno y alcanza la profundidad de pasada tras una distancia fijada por Ramp angle. Los contornos cortos alcanzan la profundidad en una vuelta; la rampa usa el avance de penetración y el contorno el avance de corte.</li>
+      <li><strong>Entrada / salida:</strong> los contornos cerrados empiezan en el punto medio de su segmento recto más largo con una breve entrada tangencial y salen con una línea simétrica, para que el punto de penetración no deje marca en la pared.</li>
+      <li><strong>Bolsillos:</strong> cada lazo cerrado de una capa <code>POCKET*</code> se desplaza hacia dentro el radio de la herramienta y se vacía con anillos concéntricos separados por Pocket stepover × diámetro de herramienta, de dentro hacia fuera, pasada a pasada hasta Pocket depth; los contornos de otras capas dentro quedan como islas.</li>
+      <li><strong>Taladrado con picoteo:</strong> cada círculo de una capa <code>DRILL*</code> se taladra en su centro con picoteos de Peck depth hasta Cut depth. GRBL no tiene G81/G83, así que los picoteos se escriben como movimientos G0/G1 con retirada completa entre ellos.</li>
+      <li><strong>Arcos:</strong> cuando la trayectoria sigue una curva, FarisCAM convierte los segmentos rectos en movimientos <code>G2</code>/<code>G3</code> con desplazamientos I/J, dividiendo los arcos de más de 180°. Pon Arc tolerance en 0 para salida G0/G1 pura.</li>
+      <li><strong>Orden:</strong> dentro de una herramienta primero va el taladrado, luego los bolsillos y por último el corte; entre herramientas el programa se agrupa por número de herramienta (T1, T2, …).</li>
+    </ul>
+
+    <h2 id="tools">7. Herramientas, fijaciones y sugerencias de proceso</h2>
+    <p><strong>Asignación de herramientas.</strong> La herramienta editada arriba del panel CAM es siempre T1 (herramienta principal). Bajo los campos numéricos, tres listas — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — eligen la herramienta de cada operación; «T1 primary» usa los campos principales. Pulsa <strong>Tools…</strong> para abrir la tabla de herramientas y añadir T2, T3, … con nombre, diámetro, filos y tipo (Flat, Ball, Drill). T1 no aparece allí; edita su diámetro y filos en los campos principales. Asignar otra herramienta regenera la trayectoria en secciones separadas y exporta el programa agrupado por herramienta.</p>
+    <p><strong>Fijaciones / bridas.</strong> Pulsa <strong>Fixtures…</strong> para añadir zonas rectangulares prohibidas (X0, Y0, X1, Y1, Height). Cualquier movimiento de corte que baje por debajo de la altura de una fijación y entre en el rectángulo ampliado por el radio de herramienta — o un rápido que pase por él por debajo de esa altura — se señala como error de colisión con su número de línea. Deja la lista vacía si nada sobresale de la placa.</p>
+    <p><strong>Sugerencias de proceso.</strong> Una barra bajo los campos se actualiza mientras escribes:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Icono</th><th>Significado</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td>✖ error</td><td>El voladizo no es mayor que la profundidad de corte — la pinza tocaría el material</td><td>Aumenta Stick-out o reduce Cut depth / step-down.</td></tr>
+          <tr><td>⚠ aviso</td><td>La profundidad de corte está a menos de 2 mm del voladizo</td><td>Deja más voladizo para evacuar bien la viruta.</td></tr>
+          <tr><td>ℹ sugerencia</td><td>Carga por filo = avance ÷ (husillo × filos) fuera del rango del material elegido</td><td>El mensaje indica el material, la carga actual y el avance sugerido en el límite bajo o alto — usa ese valor en Feed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. Siguiente paso</h2>
     <ul class="checks">
       <li>Colocar varias copias en una chapa: ver <a href="nest.html">Anidado en chapa</a>.</li>
       <li>Convertir la trayectoria en un archivo <code>.nc</code>: ver <a href="export.html">Exportar G-code</a>.</li>

@@ -104,7 +104,27 @@
       <li><strong>Trayectoria:</strong> el trazo verde debe acompañar cada contorno con un desplazamiento uniforme. Actívalo o desactívalo con <strong>Show toolpath preview</strong> en la pestaña CAM; rueda para acercar, arrastra para desplazar, <kbd>F</kbd> para encajar.</li>
     </ul>
 
-    <h2 id="troubleshooting">5. Problemas de importación frecuentes</h2>
+    <h2 id="report">5. Informe de importación, bloques y roles de capas</h2>
+    <p>Antes de cargar el dibujo, FarisCAM expande los bloques (INSERT) de forma recursiva y abre el <strong>informe de importación DXF</strong>. Muestra cada capa con su rol y el número de contornos cerrados, caminos abiertos y autointersecciones:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rol de la capa</th><th>Nombre de la capa</th><th>Cómo se mecaniza</th></tr></thead>
+        <tbody>
+          <tr><td>Corte completo (Cut through)</td><td>cualquier otra capa</td><td>Corte normal de contornos / agujeros</td></tr>
+          <tr><td>Bolsillo (Pocket)</td><td><code>POCKET*</code></td><td>Vaciado hasta la profundidad de bolsillo; los contornos de otras capas dentro quedan como islas</td></tr>
+          <tr><td>Taladrado (Drill)</td><td><code>DRILL*</code></td><td>Taladrado con picoteo en el centro del círculo hasta Cut depth</td></tr>
+          <tr><td>Ignorado (Ignored)</td><td><code>DEFPOINTS</code>, <code>CONSTRUCTION*</code></td><td>No se importa (marca la fila para importarla igualmente)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Elegir capas:</strong> desmarca las capas que no quieras en el trabajo y pulsa <strong>Import selected layers</strong>.</li>
+      <li><strong>Reparación:</strong> los contornos autointersectados se reparan automáticamente; los caminos abiertos cuyos extremos distan menos de 0,05 mm se cierran si la opción de cierre automático está marcada; el informe cuenta ambas correcciones.</li>
+      <li><strong>Unidades:</strong> el informe indica la conversión aplicada cuando la cabecera no tiene unidad o tiene una unidad distinta del milímetro.</li>
+      <li><strong>Entidades ignoradas:</strong> TEXT, MTEXT, HATCH y sólidos 3D se informan como «N ignorados» para que nada desaparezca en silencio.</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. Problemas de importación frecuentes</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr></thead>
@@ -117,7 +137,7 @@
       </table>
     </div>
 
-    <h2 id="next">6. Siguiente paso</h2>
+    <h2 id="next">7. Siguiente paso</h2>
     <ul class="checks">
       <li>Ajustar herramienta, profundidad, avance y pestañas: ver <a href="toolpath.html">Trayectorias y preajustes</a>.</li>
       <li>Colocar varias copias en una chapa: ver <a href="nest.html">Anidado en chapa</a>.</li>

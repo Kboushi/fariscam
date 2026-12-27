@@ -104,7 +104,27 @@
       <li><strong>刀路：</strong>绿色路径应以均匀的偏移贴合每条轮廓。用 CAM 标签页的 <strong>Show toolpath preview</strong> 开关显示/隐藏；滚轮缩放，拖动平移，按 <kbd>F</kbd> 适应窗口。</li>
     </ul>
 
-    <h2 id="troubleshooting">5. 常见导入问题</h2>
+    <h2 id="report">5. 导入报告、块与图层角色</h2>
+    <p>载入图纸前，FarisCAM 会递归展开块（INSERT），并弹出 <strong>DXF 导入报告</strong>。报告按图层列出角色以及闭合轮廓、开放线条和自相交的数量：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>图层角色</th><th>图层名</th><th>加工方式</th></tr></thead>
+        <tbody>
+          <tr><td>切穿（Cut through）</td><td>其他任意图层</td><td>普通的轮廓 / 孔切割</td></tr>
+          <tr><td>挖槽（Pocket）</td><td><code>POCKET*</code></td><td>按挖槽深度清除型腔，型腔内其他图层的轮廓作为孤岛保留</td></tr>
+          <tr><td>钻孔（Drill）</td><td><code>DRILL*</code></td><td>在圆心处按 Cut depth 啄钻</td></tr>
+          <tr><td>忽略（Ignored）</td><td><code>DEFPOINTS</code>、<code>CONSTRUCTION*</code></td><td>不导入（勾选该行仍可导入）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>选择图层：</strong>取消勾选不想加工的图层，然后点击 <strong>Import selected layers</strong>。</li>
+      <li><strong>修复：</strong>自相交轮廓会自动修复；端点间距小于 0.05 mm 的开放线条在勾选自动闭合选项时会被闭合，报告分别统计这两类修复。</li>
+      <li><strong>单位：</strong>当文件头没有单位或单位不是毫米时，报告会说明实际采用的换算。</li>
+      <li><strong>被忽略的实体：</strong>TEXT、MTEXT、HATCH 和三维实体按「已忽略 N 个」提示，不会悄悄丢失。</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. 常见导入问题</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>现象</th><th>可能原因</th><th>解决办法</th></tr></thead>
@@ -117,7 +137,7 @@
       </table>
     </div>
 
-    <h2 id="next">6. 下一步</h2>
+    <h2 id="next">7. 下一步</h2>
     <ul class="checks">
       <li>设置刀具、切深、进给和桥位：见<a href="toolpath.html">刀路参数与工艺预设</a>。</li>
       <li>把多份零件排到一张板上：见<a href="nest.html">板材排版</a>。</li>

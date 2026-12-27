@@ -104,7 +104,27 @@
       <li><strong>Toolpath:</strong> the green path should hug every contour at an even offset. Use <strong>Show toolpath preview</strong> in the CAM tab to hide or show it; scroll to zoom, drag to pan, press <kbd>F</kbd> to fit.</li>
     </ul>
 
-    <h2 id="troubleshooting">5. Common Import Problems</h2>
+    <h2 id="report">5. Import Report, Blocks &amp; Layer Roles</h2>
+    <p>Before the drawing is loaded, FarisCAM expands blocks (INSERT) recursively and opens the <strong>DXF import report</strong>. It lists every layer with its role and the number of closed contours, open paths and self-intersections:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer role</th><th>Layer name</th><th>How it is machined</th></tr></thead>
+        <tbody>
+          <tr><td>Cut through</td><td>any other layer</td><td>Normal contour / hole cutting</td></tr>
+          <tr><td>Pocket</td><td><code>POCKET*</code></td><td>Cleared as a pocket down to Pocket depth; contours of other layers inside stay as islands</td></tr>
+          <tr><td>Drill</td><td><code>DRILL*</code></td><td>Peck-drilled at the circle centre down to Cut depth</td></tr>
+          <tr><td>Ignored</td><td><code>DEFPOINTS</code>, <code>CONSTRUCTION*</code></td><td>Not imported (tick the row to import anyway)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Choose layers:</strong> untick any layer you do not want in the job, then click <strong>Import selected layers</strong>.</li>
+      <li><strong>Repair:</strong> self-intersecting contours are repaired automatically; open paths whose ends are within 0.05 mm are closed when the auto-close option is ticked; the report counts both fixes.</li>
+      <li><strong>Units:</strong> the report states which conversion was applied when the header has no unit or a non-millimetre unit.</li>
+      <li><strong>Ignored entities:</strong> TEXT, MTEXT, HATCH and 3D solids are reported as "N ignored" so nothing disappears silently.</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. Common Import Problems</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
@@ -117,7 +137,7 @@
       </table>
     </div>
 
-    <h2 id="next">6. Next Steps</h2>
+    <h2 id="next">7. Next Steps</h2>
     <ul class="checks">
       <li>Set tool, depth, feeds and tabs: see <a href="toolpath.html">Toolpaths &amp; Process Presets</a>.</li>
       <li>Arrange several copies on a sheet: see <a href="nest.html">Nesting Parts on a Sheet</a>.</li>

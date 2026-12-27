@@ -96,7 +96,7 @@ M30
         </tbody>
       </table>
     </div>
-    <p>FarisCAM 只输出直线 <code>G0</code>/<code>G1</code> 运动，模态指令刻意省略以保持文件紧凑，坐标保留到 0.001 mm。仓库自带的 <code>examples/quad_plate_cf3.nc</code>（1658 行）就是用「Carbon fibre 3 mm · ⌀3」预设从 <code>examples/quad_plate.dxf</code> 生成的。</p>
+    <p>FarisCAM 输出直线 <code>G0</code>/<code>G1</code> 运动以及拟合出的 <code>G2</code>/<code>G3</code> 圆弧，模态指令刻意省略以保持文件紧凑，坐标保留到 0.001 mm。使用多把刀时，每把刀各成一段，段间用 M0 暂停（或 Tn M6）。仓库自带的 <code>examples/quad_plate_cf3.nc</code> 就是用「Carbon fibre 3 mm · ⌀3」预设从 <code>examples/quad_plate.dxf</code> 这样生成的。</p>
 
     <h2 id="safety">3. 下刀之前</h2>
     <div class="warn">
@@ -109,10 +109,33 @@ M30
       <li><strong>仿真：</strong>确认「✓ No issues」，并回放查看有没有意外的快速移动或空切。</li>
     </ul>
 
-    <h2 id="regen">4. 之后又改了东西怎么办</h2>
-    <p>如果仿真器里载入了程序，画布上的实时刀路预览会自动关闭。更换零件、选择预设或修改任何 CAM 参数时，仿真程序会被清除并回到绿色实时刀路预览。任何修改后重新导出即可——没有单独的「保存工程」步骤；CAM 参数保存在应用里（或你保存的预设里）。</p>
+    <h2 id="posts">4. 后处理与导出检查</h2>
+    <p>CAM 面板底部的 <strong>Post-processor</strong> 用于选择 G 代码方言：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>后处理</th><th>头 / 尾</th><th>换刀</th></tr></thead>
+        <tbody>
+          <tr><td>GRBL 1.1 / FluidNC（默认）</td><td><code>%</code>、G21 G90 G17 G94、M5 M30、<code>%</code></td><td>M5、注释、<code>M0</code> 暂停手动换刀——或勾选 <strong>Emit Tn M6 tool change</strong> 改为输出 <code>Tn M6</code></td></tr>
+          <tr><td>LinuxCNC</td><td><code>%</code>、G21 G90 G17 G94 G40 G49 G80 G54、M2、<code>%</code></td><td>每段刀具前输出 <code>Tn M6</code></td></tr>
+          <tr><td>Fanuc</td><td><code>%</code>、<code>O1234 (FARISCAM)</code>、G21 G17 G40 G49 G80 G90 G94、G91 G28 Z0. / G90、M30、<code>%</code></td><td>每段刀具前输出 <code>Tn M6</code> + <code>G43 Hn</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>选择 <strong>Fanuc</strong> 时会显示 <strong>Program number (O)</strong> 字段（1 – 9999，默认 1000）。多于一把刀时，程序按刀具编号从小到大分成多段；单刀程序没有任何换刀行。</p>
+    <p>每次导出都会自动 lint：没有问题状态栏显示 <code>Saved …</code>，否则显示 <code>Exported file.nc with N check issue(s): …</code> 并给出第一条问题。检查覆盖 GRBL 不支持的指令（G41/G42、G43/G44、G81/G83、M6、单独的 T 字、G18/G19、未识别 G 代码）以及每种方言的语法不变量（% 起止、O 程序号、G40 G49 G80、G28、Tn M6、M2/M30）。</p>
 
-    <h2 id="next">5. 下一步</h2>
+    <h2 id="projects">5. 工程文件</h2>
+    <p>用 <strong>File → Save project…</strong>（<kbd>⌘⇧S</kbd>）把当前设置保存为一个 <code>.fariscam</code> JSON 文件，之后用 <strong>File → Open project…</strong>（<kbd>⌘⇧O</kbd>）重新打开。<strong>File → Recent projects</strong> 列出最近保存或打开的八个工程文件。</p>
+    <ul class="checks">
+      <li><strong>保存内容：</strong>图纸来源（DXF 文件路径或内置示例零件）、全部 CAM 参数、刀具表与工序刀具分配、夹具以及后处理选项。</li>
+      <li><strong>DXF 工程：</strong>DXF 路径以绝对路径保存；打开工程时如果原 DXF 已移动或被删除，FarisCAM 会给出提示，而不会载入错误的图纸。</li>
+      <li><strong>仿真状态：</strong>已载入的 G 代码程序不属于工程；打开工程后会回到实时刀路预览。</li>
+    </ul>
+
+    <h2 id="regen">6. 之后又改了东西怎么办</h2>
+    <p>如果仿真器里载入了程序，画布上的实时刀路预览会自动关闭。更换零件、选择预设或修改任何 CAM 参数时，仿真程序会被清除并回到绿色实时刀路预览。任何修改后重新导出即可，也可以把整套设置保存为工程文件（见上方「工程文件」），下次直接打开。</p>
+
+    <h2 id="next">7. 下一步</h2>
     <ul class="checks">
       <li>详细检查导出的程序：见<a href="simulate.html">仿真与检查</a>。</li>
       <li>发送给控制器：见<a href="machine.html">GRBL / FluidNC 联机控制</a>。</li>

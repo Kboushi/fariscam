@@ -112,7 +112,7 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>Menú</th><th>Elementos</th><th>Descripción</th></tr></thead>
         <tbody>
-          <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Todas las acciones de archivo y trabajo; «Run G-code on machine…» requiere conexión previa en la pestaña Machine.</td></tr>
+          <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Open project… (<kbd>⌘⇧O</kbd>) · Recent projects · Save project… (<kbd>⌘⇧S</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Todas las acciones de archivo y trabajo; «Run G-code on machine…» requiere conexión previa en la pestaña Machine.</td></tr>
           <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Al cambiar el idioma toda la interfaz se actualiza al instante (el árabe pasa automáticamente a maquetación de derecha a izquierda) y la elección se recuerda para el siguiente inicio.</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>Muestra el nombre y la versión de la aplicación.</td></tr>
         </tbody>
@@ -201,6 +201,7 @@ uv run fariscam
           <tr><td>Lectura</td><td>G-code (<code>.nc</code>, <code>.gcode</code>)</td><td>Reproducción y comprobaciones automáticas en el simulador; también son los archivos que se envían a la máquina.</td></tr>
           <tr><td>Escritura</td><td>G-code (<code>.nc</code>)</td><td>Programa de mecanizado compatible con GRBL, con comentarios de cabecera que describen herramienta y proceso.</td></tr>
           <tr><td>Escritura</td><td>JSON (<code>presets.json</code>)</td><td>Preajustes de proceso personalizados.</td></tr>
+          <tr><td>Escritura</td><td>Proyecto (<code>.fariscam</code>)</td><td>Se guarda con File → Save project…: origen del dibujo, parámetros CAM, herramientas, fijaciones y postprocesador.</td></tr>
         </tbody>
       </table>
     </div>
@@ -271,7 +272,27 @@ CHAPTERS["dxf"] = {
       <li><strong>Trayectoria:</strong> el trazo verde debe acompañar cada contorno con un desplazamiento uniforme. Actívalo o desactívalo con <strong>Show toolpath preview</strong> en la pestaña CAM; rueda para acercar, arrastra para desplazar, <kbd>F</kbd> para encajar.</li>
     </ul>
 
-    <h2 id="troubleshooting">5. Problemas de importación frecuentes</h2>
+    <h2 id="report">5. Informe de importación, bloques y roles de capas</h2>
+    <p>Antes de cargar el dibujo, FarisCAM expande los bloques (INSERT) de forma recursiva y abre el <strong>informe de importación DXF</strong>. Muestra cada capa con su rol y el número de contornos cerrados, caminos abiertos y autointersecciones:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rol de la capa</th><th>Nombre de la capa</th><th>Cómo se mecaniza</th></tr></thead>
+        <tbody>
+          <tr><td>Corte completo (Cut through)</td><td>cualquier otra capa</td><td>Corte normal de contornos / agujeros</td></tr>
+          <tr><td>Bolsillo (Pocket)</td><td><code>POCKET*</code></td><td>Vaciado hasta la profundidad de bolsillo; los contornos de otras capas dentro quedan como islas</td></tr>
+          <tr><td>Taladrado (Drill)</td><td><code>DRILL*</code></td><td>Taladrado con picoteo en el centro del círculo hasta Cut depth</td></tr>
+          <tr><td>Ignorado (Ignored)</td><td><code>DEFPOINTS</code>, <code>CONSTRUCTION*</code></td><td>No se importa (marca la fila para importarla igualmente)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Elegir capas:</strong> desmarca las capas que no quieras en el trabajo y pulsa <strong>Import selected layers</strong>.</li>
+      <li><strong>Reparación:</strong> los contornos autointersectados se reparan automáticamente; los caminos abiertos cuyos extremos distan menos de 0,05 mm se cierran si la opción de cierre automático está marcada; el informe cuenta ambas correcciones.</li>
+      <li><strong>Unidades:</strong> el informe indica la conversión aplicada cuando la cabecera no tiene unidad o tiene una unidad distinta del milímetro.</li>
+      <li><strong>Entidades ignoradas:</strong> TEXT, MTEXT, HATCH y sólidos 3D se informan como «N ignorados» para que nada desaparezca en silencio.</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. Problemas de importación frecuentes</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr></thead>
@@ -284,7 +305,7 @@ CHAPTERS["dxf"] = {
       </table>
     </div>
 
-    <h2 id="next">6. Siguiente paso</h2>
+    <h2 id="next">7. Siguiente paso</h2>
     <ul class="checks">
       <li>Ajustar herramienta, profundidad, avance y pestañas: ver <a href="toolpath.html">Trayectorias y preajustes</a>.</li>
       <li>Colocar varias copias en una chapa: ver <a href="nest.html">Anidado en chapa</a>.</li>
@@ -323,7 +344,27 @@ CHAPTERS["toolpath"] = {
       </table>
     </div>
 
-    <h2 id="presets">2. Los preajustes integrados</h2>
+    <h2 id="extra">2. Campos de proceso adicionales</h2>
+    <p>Debajo de los campos clásicos, el panel CAM tiene un segundo grupo para las estrategias 2.5D y las comprobaciones de herramienta:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campo (interfaz inglesa)</th><th>Rango / valor</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre (valor), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Lo usa la sugerencia de carga por filo: cada material tiene un rango recomendado por filo.</td></tr>
+          <tr><td>Flutes</td><td>1 – 6, valor 2</td><td>Número de filos. Carga por filo = avance ÷ (husillo × filos).</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, valor 15.0</td><td>Cuánto sobresale la herramienta de la pinza. Cortar más profundo que voladizo − 2 mm da error / aviso.</td></tr>
+          <tr><td>Entry</td><td>Ramp (valor) / Plunge</td><td>Cómo entra la herramienta en cada pasada: Ramp desciende siguiendo el contorno según Ramp angle; Plunge baja en vertical a la velocidad Plunge.</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, valor 5.0</td><td>Pendiente de la entrada en rampa; ángulos menores tratan mejor la fresa.</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, valor 1.0</td><td>Línea tangencial de entrada y salida antes y después de cada contorno cerrado (limitada al 45 % del segmento contiguo para no chocar con la pared).</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5, valor 0.02</td><td>Los segmentos rectos consecutivos con igual Z y avance se ajustan a arcos G2/G3 dentro de esta tolerancia de cuerda; 0 desactiva los arcos.</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0, valor 2.0</td><td>Profundidad final de los bolsillos en capas <code>POCKET*</code>.</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95, valor 45</td><td>Distancia entre pasadas de vaciado como porcentaje del diámetro de herramienta.</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0, valor 1.0</td><td>Profundidad de cada picoteo al taladrar agujeros <code>DRILL*</code>; la herramienta sale del todo entre picoteos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. Los preajustes integrados</h2>
     <p>La lista desplegable de la parte superior de la pestaña CAM ofrece cuatro puntos de partida probados; al elegir uno se rellenan todos los parámetros:</p>
     <div class="table-wrap">
       <table>
@@ -340,7 +381,7 @@ CHAPTERS["toolpath"] = {
       <span class="tag">Atención</span>Estos valores son solo puntos de partida para fresadoras de escritorio y fresas pequeñas habituales. Cada máquina, husillo y chapa es distinta: empieza con avances prudentes, haz una pasada en vacío, observa el corte real y sube la velocidad poco a poco.
     </div>
 
-    <h2 id="custom">3. Guardar tus propios preajustes</h2>
+    <h2 id="custom">4. Guardar tus propios preajustes</h2>
     <ol class="steps">
       <li>Ajusta los parámetros (o parte de un preajuste integrado) hasta que la trayectoria encaje con tu material y tu herramienta.</li>
       <li>Pulsa <strong>Save…</strong> junto a la lista, escribe un nombre en el diálogo «Save preset» y confirma.</li>
@@ -348,7 +389,7 @@ CHAPTERS["toolpath"] = {
       <li>Borrar un preajuste personalizado: selecciónalo y pulsa el pequeño botón <strong>✕</strong> a su lado. Los preajustes integrados no se pueden borrar; un nombre nuevo no puede coincidir con uno integrado (se pedirá otro nombre).</li>
     </ol>
 
-    <h2 id="calculation">4. Cómo se calcula la trayectoria</h2>
+    <h2 id="calculation">5. Cómo se calcula la trayectoria</h2>
     <ul class="checks">
       <li><strong>Compensación de radio:</strong> cada lazo cerrado se desplaza geométricamente el radio de la herramienta: hacia fuera en contorno exterior e islas, hacia dentro en agujeros, para que la pieza mecanizada coincida con el dibujo.</li>
       <li><strong>Fresado concordante:</strong> contorno exterior e islas en sentido antihorario, agujeros en sentido horario; con una fresa helicoidal estándar de corte a derecha eso es fresado concordante (climb).</li>
@@ -358,7 +399,32 @@ CHAPTERS["toolpath"] = {
       <li><strong>Elementos pequeños:</strong> los agujeros más pequeños que la herramienta no se pueden mecanizar y se omiten, con un aviso en la barra de estado y en los avisos de trayectoria CAM.</li>
     </ul>
 
-    <h2 id="next">5. Siguiente paso</h2>
+    <h2 id="strategies">6. Entrada, aproximación, arcos, bolsillos y taladrado</h2>
+    <ul class="checks">
+      <li><strong>Entrada en rampa:</strong> en vez de bajar en vertical, la herramienta desciende poco a poco siguiendo el contorno y alcanza la profundidad de pasada tras una distancia fijada por Ramp angle. Los contornos cortos alcanzan la profundidad en una vuelta; la rampa usa el avance de penetración y el contorno el avance de corte.</li>
+      <li><strong>Entrada / salida:</strong> los contornos cerrados empiezan en el punto medio de su segmento recto más largo con una breve entrada tangencial y salen con una línea simétrica, para que el punto de penetración no deje marca en la pared.</li>
+      <li><strong>Bolsillos:</strong> cada lazo cerrado de una capa <code>POCKET*</code> se desplaza hacia dentro el radio de la herramienta y se vacía con anillos concéntricos separados por Pocket stepover × diámetro de herramienta, de dentro hacia fuera, pasada a pasada hasta Pocket depth; los contornos de otras capas dentro quedan como islas.</li>
+      <li><strong>Taladrado con picoteo:</strong> cada círculo de una capa <code>DRILL*</code> se taladra en su centro con picoteos de Peck depth hasta Cut depth. GRBL no tiene G81/G83, así que los picoteos se escriben como movimientos G0/G1 con retirada completa entre ellos.</li>
+      <li><strong>Arcos:</strong> cuando la trayectoria sigue una curva, FarisCAM convierte los segmentos rectos en movimientos <code>G2</code>/<code>G3</code> con desplazamientos I/J, dividiendo los arcos de más de 180°. Pon Arc tolerance en 0 para salida G0/G1 pura.</li>
+      <li><strong>Orden:</strong> dentro de una herramienta primero va el taladrado, luego los bolsillos y por último el corte; entre herramientas el programa se agrupa por número de herramienta (T1, T2, …).</li>
+    </ul>
+
+    <h2 id="tools">7. Herramientas, fijaciones y sugerencias de proceso</h2>
+    <p><strong>Asignación de herramientas.</strong> La herramienta editada arriba del panel CAM es siempre T1 (herramienta principal). Bajo los campos numéricos, tres listas — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — eligen la herramienta de cada operación; «T1 primary» usa los campos principales. Pulsa <strong>Tools…</strong> para abrir la tabla de herramientas y añadir T2, T3, … con nombre, diámetro, filos y tipo (Flat, Ball, Drill). T1 no aparece allí; edita su diámetro y filos en los campos principales. Asignar otra herramienta regenera la trayectoria en secciones separadas y exporta el programa agrupado por herramienta.</p>
+    <p><strong>Fijaciones / bridas.</strong> Pulsa <strong>Fixtures…</strong> para añadir zonas rectangulares prohibidas (X0, Y0, X1, Y1, Height). Cualquier movimiento de corte que baje por debajo de la altura de una fijación y entre en el rectángulo ampliado por el radio de herramienta — o un rápido que pase por él por debajo de esa altura — se señala como error de colisión con su número de línea. Deja la lista vacía si nada sobresale de la placa.</p>
+    <p><strong>Sugerencias de proceso.</strong> Una barra bajo los campos se actualiza mientras escribes:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Icono</th><th>Significado</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td>✖ error</td><td>El voladizo no es mayor que la profundidad de corte — la pinza tocaría el material</td><td>Aumenta Stick-out o reduce Cut depth / step-down.</td></tr>
+          <tr><td>⚠ aviso</td><td>La profundidad de corte está a menos de 2 mm del voladizo</td><td>Deja más voladizo para evacuar bien la viruta.</td></tr>
+          <tr><td>ℹ sugerencia</td><td>Carga por filo = avance ÷ (husillo × filos) fuera del rango del material elegido</td><td>El mensaje indica el material, la carga actual y el avance sugerido en el límite bajo o alto — usa ese valor en Feed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. Siguiente paso</h2>
     <ul class="checks">
       <li>Colocar varias copias en una chapa: ver <a href="nest.html">Anidado en chapa</a>.</li>
       <li>Convertir la trayectoria en un archivo <code>.nc</code>: ver <a href="export.html">Exportar G-code</a>.</li>
@@ -480,7 +546,7 @@ M30
         </tbody>
       </table>
     </div>
-    <p>FarisCAM emite solo movimientos lineales <code>G0</code>/<code>G1</code>, omite a propósito las órdenes modales para mantener el archivo compacto y redondea las coordenadas a 0,001 mm. El archivo <code>examples/quad_plate_cf3.nc</code> (1658 líneas) del repositorio se generó desde <code>examples/quad_plate.dxf</code> con el preajuste «Carbon fibre 3 mm · ⌀3».</p>
+    <p>FarisCAM emite movimientos lineales <code>G0</code>/<code>G1</code> y arcos <code>G2</code>/<code>G3</code> ajustados, omite a propósito las órdenes modales para mantener el archivo compacto y redondea las coordenadas a 0,001 mm. Con más de una herramienta, cada una tiene su propia sección tras una pausa M0 (o Tn M6). El archivo <code>examples/quad_plate_cf3.nc</code> del repositorio se generó así desde <code>examples/quad_plate.dxf</code> con el preajuste «Carbon fibre 3 mm · ⌀3».</p>
 
     <h2 id="safety">3. Antes de cortar</h2>
     <div class="warn">
@@ -493,10 +559,33 @@ M30
       <li><strong>Simulación:</strong> confirma «✓ No issues» y reproduce para detectar desplazamientos rápidos o cortes en el aire inesperados.</li>
     </ul>
 
-    <h2 id="regen">4. Qué hacer si cambias algo después</h2>
-    <p>Si hay un programa cargado en el simulador, la vista previa en vivo del lienzo se desactiva automáticamente. Al cambiar de pieza, elegir otro preajuste o modificar cualquier parámetro CAM, el programa simulado se descarta y vuelve la vista previa verde en vivo. Reexporta tras cualquier cambio: no hay un paso separado de «guardar proyecto»; los parámetros CAM se conservan en la app (o en los preajustes que guardes).</p>
+    <h2 id="posts">4. Postprocesadores y comprobaciones de exportación</h2>
+    <p>Al final del panel CAM, <strong>Post-processor</strong> elige el dialecto de G-code:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Postprocesador</th><th>Cabecera / pie</th><th>Cambio de herramienta</th></tr></thead>
+        <tbody>
+          <tr><td>GRBL 1.1 / FluidNC (valor)</td><td><code>%</code>, G21 G90 G17 G94, M5 M30, <code>%</code></td><td>M5, comentario, pausa <code>M0</code> para cambio manual — o marca <strong>Emit Tn M6 tool change</strong> para emitir <code>Tn M6</code></td></tr>
+          <tr><td>LinuxCNC</td><td><code>%</code>, G21 G90 G17 G94 G40 G49 G80 G54, M2, <code>%</code></td><td><code>Tn M6</code> antes de cada sección de herramienta</td></tr>
+          <tr><td>Fanuc</td><td><code>%</code>, <code>O1234 (FARISCAM)</code>, G21 G17 G40 G49 G80 G90 G94, G91 G28 Z0. / G90, M30, <code>%</code></td><td><code>Tn M6</code> + <code>G43 Hn</code> antes de cada sección de herramienta</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Al elegir <strong>Fanuc</strong> aparece el campo <strong>Program number (O)</strong> (1 – 9999, valor 1000). Con más de una herramienta, el programa se divide en una sección por herramienta en orden ascendente; los programas de una sola herramienta no llevan líneas de cambio.</p>
+    <p>Cada exportación pasa por un lint: la barra de estado muestra <code>Saved …</code> si está limpia, o <code>Exported file.nc with N check issue(s): …</code> con el primer problema. El lint cubre códigos no admitidos por GRBL (G41/G42, G43/G44, G81/G83, M6, palabras T sueltas, G18/G19, G desconocidos) y las invariantes de cada dialecto (% inicio/fin, número O, G40 G49 G80, G28, Tn M6, M2/M30).</p>
 
-    <h2 id="next">5. Siguiente paso</h2>
+    <h2 id="projects">5. Archivos de proyecto</h2>
+    <p>Usa <strong>File → Save project…</strong> (<kbd>⌘⇧S</kbd>) para guardarlo todo en un único archivo JSON <code>.fariscam</code>, y <strong>File → Open project…</strong> (<kbd>⌘⇧O</kbd>) para recuperarlo después. <strong>File → Recent projects</strong> muestra los ocho últimos proyectos guardados o abiertos.</p>
+    <ul class="checks">
+      <li><strong>Qué se guarda:</strong> el origen del dibujo (ruta del archivo DXF o pieza de ejemplo integrada), todos los parámetros CAM, la tabla y asignación de herramientas, las fijaciones y las opciones de postprocesador.</li>
+      <li><strong>Proyectos DXF:</strong> la ruta del DXF se guarda en absoluto; si el archivo se movió o se borró al abrir el proyecto, FarisCAM te avisa en lugar de cargar el dibujo equivocado.</li>
+      <li><strong>Estado del simulador:</strong> un programa G-code cargado no forma parte del proyecto; al abrir un proyecto vuelves a la vista previa de trayectoria en directo.</li>
+    </ul>
+
+    <h2 id="regen">6. Qué hacer si cambias algo después</h2>
+    <p>Si cargaste un programa en el simulador, la vista previa de trayectoria en directo se desactiva. Cambiar la pieza, elegir un preajuste o editar cualquier parámetro CAM borra el programa del simulador y vuelve a la vista previa verde en directo. Vuelve a exportar tras cualquier cambio, o guarda toda la configuración como archivo de proyecto (consulta «Archivos de proyecto» arriba) para reabrirla más adelante.</p>
+
+    <h2 id="next">7. Siguiente paso</h2>
     <ul class="checks">
       <li>Revisar en detalle el programa exportado: ver <a href="simulate.html">Simulación y verificación</a>.</li>
       <li>Enviarlo al controlador: ver <a href="machine.html">Control GRBL / FluidNC</a>.</li>
@@ -561,7 +650,14 @@ CHAPTERS["simulate"] = {
     </div>
     <p>El panel muestra como máximo 4 líneas a la vez y añade <code>… and N more</code> si hay más. Si el programa es perfecto, aparece por ejemplo <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>: <em>cut</em> es la longitud total de corte y <em>travel</em> la de recorrido en vacío, útiles para estimar tiempo y desgaste.</p>
 
-    <h2 id="issues">4. Entender y resolver los resultados</h2>
+    <h2 id="extra">4. Fijaciones, sugerencias de proceso y lint GRBL</h2>
+    <ul class="checks">
+      <li><strong>Colisiones con fijaciones:</strong> cuando hay fijaciones definidas en el panel CAM, todo movimiento de corte que baja por debajo de la altura de una fijación dentro de su rectángulo (ampliado por el radio de herramienta) se informa como error «collides with fixture #N (height H mm)» en la primera línea afectada.</li>
+      <li><strong>Problemas de proceso:</strong> los problemas de voladizo y carga por filo del panel CAM se listan junto con las comprobaciones del programa; no tienen número de línea porque afectan a los ajustes, no a una línea de G-code.</li>
+      <li><strong>Lint GRBL:</strong> las instrucciones que GRBL 1.1 no puede ejecutar — compensación G41/G42, corrección de longitud G43/G44, ciclos fijos G73/G81/G82/G83/G98/G99, cambio de herramienta M6 / T, selección de plano G18/G19, tiempo inverso G93 y cualquier G desconocido — se listan como avisos con su número de línea, mientras que G40, G43.1, G49, G54–G59, G61, G80, G91.1 y G94 se aceptan sin ruido.</li>
+    </ul>
+
+    <h2 id="issues">5. Entender y resolver los resultados</h2>
     <ol class="steps">
       <li><strong>Mantén el contexto.</strong> Las comprobaciones comparan el archivo con la pieza mostrada y la profundidad CAM actual. Antes de simular, carga el mismo DXF (o Demo part) y el mismo preajuste usados al exportar.</li>
       <li><strong>Primero los errores ✖.</strong> Cualquier error implica exceso de límites o colisión; regenera con parámetros más prudentes o revisa la línea indicada.</li>
@@ -570,7 +666,7 @@ CHAPTERS["simulate"] = {
       <li><strong>Reproduce una vez completo.</strong> A 25× o 100×, observa el orden: primero agujeros, luego contorno exterior y pestañas, igual que la máquina.</li>
     </ol>
 
-    <h2 id="next">5. Siguiente paso</h2>
+    <h2 id="next">6. Siguiente paso</h2>
     <ul class="checks">
       <li>Enviar el archivo validado a la máquina: ver <a href="machine.html">Control GRBL / FluidNC</a>.</li>
       <li>¿Necesitas cambiar la trayectoria o la exportación? Ver <a href="toolpath.html">Trayectorias y preajustes</a> y <a href="export.html">Exportar G-code</a>.</li>

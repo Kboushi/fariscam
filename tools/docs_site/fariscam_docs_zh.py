@@ -112,7 +112,7 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>菜单</th><th>条目</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>File</td><td>Open DXF…（<kbd>⌘O</kbd>）· Export G-code…（<kbd>⌘S</kbd>）· Simulate G-code… · Run G-code on machine… · Quit FarisCAM（<kbd>⌘Q</kbd>）</td><td>所有与文件和任务有关的操作；「Run G-code on machine…」需要先在 Machine 标签页连接机器。</td></tr>
+          <tr><td>File</td><td>Open DXF…（<kbd>⌘O</kbd>）· Open project…（<kbd>⌘⇧O</kbd>）· Recent projects · Save project…（<kbd>⌘⇧S</kbd>）· Export G-code…（<kbd>⌘S</kbd>）· Simulate G-code… · Run G-code on machine… · Quit FarisCAM（<kbd>⌘Q</kbd>）</td><td>所有与文件和任务有关的操作；「Run G-code on machine…」需要先在 Machine 标签页连接机器。</td></tr>
           <tr><td>View</td><td>Fit view（<kbd>F</kbd>）· Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>切换语言后整个界面立即刷新（阿拉伯语自动切换为从右到左排版），并记住选择，下次启动继续使用。</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>显示应用名称和版本号。</td></tr>
         </tbody>
@@ -201,6 +201,7 @@ uv run fariscam
           <tr><td>读取</td><td>G 代码（<code>.nc</code>、<code>.gcode</code>）</td><td>仿真回放与自动检查；也是发送给机器的文件。</td></tr>
           <tr><td>写入</td><td>G 代码（<code>.nc</code>）</td><td>GRBL 兼容的加工程序，文件头注释包含刀具和工艺参数。</td></tr>
           <tr><td>写入</td><td>JSON（<code>presets.json</code>）</td><td>自定义工艺预设。</td></tr>
+          <tr><td>写入</td><td>工程（<code>.fariscam</code>）</td><td>通过 File → Save project… 保存：图纸来源、CAM 参数、刀具表、夹具与后处理设置。</td></tr>
         </tbody>
       </table>
     </div>
@@ -271,7 +272,27 @@ CHAPTERS["dxf"] = {
       <li><strong>刀路：</strong>绿色路径应以均匀的偏移贴合每条轮廓。用 CAM 标签页的 <strong>Show toolpath preview</strong> 开关显示/隐藏；滚轮缩放，拖动平移，按 <kbd>F</kbd> 适应窗口。</li>
     </ul>
 
-    <h2 id="troubleshooting">5. 常见导入问题</h2>
+    <h2 id="report">5. 导入报告、块与图层角色</h2>
+    <p>载入图纸前，FarisCAM 会递归展开块（INSERT），并弹出 <strong>DXF 导入报告</strong>。报告按图层列出角色以及闭合轮廓、开放线条和自相交的数量：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>图层角色</th><th>图层名</th><th>加工方式</th></tr></thead>
+        <tbody>
+          <tr><td>切穿（Cut through）</td><td>其他任意图层</td><td>普通的轮廓 / 孔切割</td></tr>
+          <tr><td>挖槽（Pocket）</td><td><code>POCKET*</code></td><td>按挖槽深度清除型腔，型腔内其他图层的轮廓作为孤岛保留</td></tr>
+          <tr><td>钻孔（Drill）</td><td><code>DRILL*</code></td><td>在圆心处按 Cut depth 啄钻</td></tr>
+          <tr><td>忽略（Ignored）</td><td><code>DEFPOINTS</code>、<code>CONSTRUCTION*</code></td><td>不导入（勾选该行仍可导入）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>选择图层：</strong>取消勾选不想加工的图层，然后点击 <strong>Import selected layers</strong>。</li>
+      <li><strong>修复：</strong>自相交轮廓会自动修复；端点间距小于 0.05 mm 的开放线条在勾选自动闭合选项时会被闭合，报告分别统计这两类修复。</li>
+      <li><strong>单位：</strong>当文件头没有单位或单位不是毫米时，报告会说明实际采用的换算。</li>
+      <li><strong>被忽略的实体：</strong>TEXT、MTEXT、HATCH 和三维实体按「已忽略 N 个」提示，不会悄悄丢失。</li>
+    </ul>
+
+    <h2 id="troubleshooting">6. 常见导入问题</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>现象</th><th>可能原因</th><th>解决办法</th></tr></thead>
@@ -284,7 +305,7 @@ CHAPTERS["dxf"] = {
       </table>
     </div>
 
-    <h2 id="next">6. 下一步</h2>
+    <h2 id="next">7. 下一步</h2>
     <ul class="checks">
       <li>设置刀具、切深、进给和桥位：见<a href="toolpath.html">刀路参数与工艺预设</a>。</li>
       <li>把多份零件排到一张板上：见<a href="nest.html">板材排版</a>。</li>
@@ -323,7 +344,27 @@ CHAPTERS["toolpath"] = {
       </table>
     </div>
 
-    <h2 id="presets">2. 内置工艺预设</h2>
+    <h2 id="extra">2. 新增工艺参数</h2>
+    <p>在原有数值字段下方，CAM 面板还有一组用于 2.5D 策略和刀具检查的字段：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段（英文界面名称）</th><th>范围 / 默认值</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>Material</td><td>Carbon fibre（默认）、Aluminium、Acrylic、Wood、PCB、Generic</td><td>用于切屑负载提示：每种材料都有推荐的每刃进给区间。</td></tr>
+          <tr><td>Flutes</td><td>1 – 6，默认 2</td><td>刃数。每刃进给 = 进给 ÷（转速 × 刃数）。</td></tr>
+          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0，默认 15.0</td><td>刀具伸出夹头的长度；切深超过伸出 − 2 mm 会给出错误 / 告警。</td></tr>
+          <tr><td>Entry</td><td>Ramp（默认）/ Plunge</td><td>每层的下刀方式：Ramp 按 Ramp angle 沿轮廓斜降；Plunge 以 Plunge 进给垂直扎下。</td></tr>
+          <tr><td>Ramp angle (°)</td><td>0.5 – 30.0，默认 5.0</td><td>斜插角度，角度越小下刀越缓和。</td></tr>
+          <tr><td>Lead-in (mm)</td><td>0.0 – 10.0，默认 1.0</td><td>每个闭合轮廓切入 / 切出的切线长度（最长不超过相邻直线段的 45%，避免碰壁）。</td></tr>
+          <tr><td>Arc tolerance (mm)</td><td>0.0 – 0.5，默认 0.02</td><td>同一 Z、同一进给的连续直线段按此弦差拟合为 G2/G3 圆弧；0 表示关闭圆弧。</td></tr>
+          <tr><td>Pocket depth (mm)</td><td>0.1 – 50.0，默认 2.0</td><td><code>POCKET*</code> 图层型腔的最终深度。</td></tr>
+          <tr><td>Pocket stepover (%)</td><td>5 – 95，默认 45</td><td>型腔相邻两圈之间的距离，占刀具直径的百分比。</td></tr>
+          <tr><td>Peck depth (mm)</td><td>0.1 – 20.0，默认 1.0</td><td>钻 <code>DRILL*</code> 孔时每次啄钻的深度，两次啄钻之间完全抬刀。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="presets">3. 内置工艺预设</h2>
     <p>CAM 标签页顶部的预设下拉框提供四套经过验证的起点，选择后立即填入全部参数：</p>
     <div class="table-wrap">
       <table>
@@ -340,7 +381,7 @@ CHAPTERS["toolpath"] = {
       <span class="tag">注意</span>这些数值只是常见桌面雕刻机和小刀具的起始参考。每台机器、主轴和板材都不同：先用保守的进给，空跑一遍，观察实际切削后再逐步提速。
     </div>
 
-    <h2 id="custom">3. 保存自己的预设</h2>
+    <h2 id="custom">4. 保存自己的预设</h2>
     <ol class="steps">
       <li>调整参数（或从内置预设出发），直到刀路适合你的材料和刀具。</li>
       <li>点击下拉框旁的 <strong>Save…</strong>，在「Save preset」对话框里输入名称并确认。</li>
@@ -348,7 +389,7 @@ CHAPTERS["toolpath"] = {
       <li>删除自定义预设：选中它，点击旁边的小 <strong>✕</strong> 按钮。内置预设不能删除；新预设也不能与内置预设重名（会提示换一个名字）。</li>
     </ol>
 
-    <h2 id="calculation">4. 刀路是怎么计算的</h2>
+    <h2 id="calculation">5. 刀路是怎么计算的</h2>
     <ul class="checks">
       <li><strong>半径补偿：</strong>每条闭合轮廓都用几何缓冲按刀具半径偏置——外轮廓和岛向外偏，孔向内偏——这样加工出来的零件尺寸才和图纸一致。</li>
       <li><strong>顺铣：</strong>外轮廓和岛按逆时针方向切，孔按顺时针方向切；配合标准右旋立铣刀即为顺铣。</li>
@@ -358,7 +399,32 @@ CHAPTERS["toolpath"] = {
       <li><strong>小特征：</strong>比刀具还小的孔无法加工，会被跳过，并在状态栏和 CAM 刀路警告中提示。</li>
     </ul>
 
-    <h2 id="next">5. 下一步</h2>
+    <h2 id="strategies">6. 下刀、引刀、圆弧、挖槽与钻孔</h2>
+    <ul class="checks">
+      <li><strong>斜插下刀：</strong>刀具不再垂直扎下，而是一边沿轮廓移动一边逐渐下降，按 Ramp angle 在设定距离内到达层深。较短的轮廓在一圈内降到层深；斜插使用 Plunge 进给，轮廓使用 Feed 进给。</li>
+      <li><strong>引刀 / 切出：</strong>闭合轮廓从最长直线段的中点切入，带一小段切线引刀，结束时以对应的切出线离开，避免下刀点在侧壁上留下痕迹。</li>
+      <li><strong>挖槽：</strong><code>POCKET*</code> 图层上每个闭合轮廓向内偏置一个刀半径，按 Pocket stepover × 刀具直径生成同心环，由内向外、逐层清到 Pocket depth；型腔内其他图层的闭合轮廓保留为孤岛。</li>
+      <li><strong>啄钻：</strong><code>DRILL*</code> 图层上的每个圆在圆心处按 Peck depth 啄钻到 Cut depth。GRBL 不支持 G81/G83，因此啄钻展开为 G0/G1 运动，每次啄钻之间完全抬刀。</li>
+      <li><strong>圆弧：</strong>当刀路沿曲线走时，FarisCAM 将连续直线段转换为带 I/J 圆心增量的 <code>G2</code>/<code>G3</code> 指令，超过 180° 的圆弧自动拆分。将 Arc tolerance 设为 0 可退回纯 G0/G1 输出。</li>
+      <li><strong>顺序：</strong>同一把刀内先钻孔，再挖槽，最后切割；多把刀之间按刀具编号（T1、T2、…）分组输出。</li>
+    </ul>
+
+    <h2 id="tools">7. 刀具、夹具与工艺提示</h2>
+    <p><strong>刀具分配。</strong>CAM 面板顶部编辑的刀具始终是 T1（主刀）。在数值字段下方有三个下拉框——<strong>Cut tool</strong>、<strong>Pocket tool</strong>、<strong>Drill tool</strong>——分别为每道工序选择刀具；选择「T1 primary」时使用主刀字段。点击 <strong>Tools…</strong> 打开刀具表，可添加 T2、T3… 并设置名称、直径、刃数和类型（Flat、Ball、Drill）。T1 不列在刀具表中，它的直径和刃数用主字段修改。分配了不同刀具后，刀路会按刀具分段重新生成，导出时按刀具分组。</p>
+    <p><strong>夹具 / 压板。</strong>点击 <strong>Fixtures…</strong> 添加矩形禁区（X0、Y0、X1、Y1、Height）。任何低于夹具高度、且进入矩形（按刀半径外扩）的切削移动，或低于夹具高度穿过该矩形的快速移动，都会按行号报告碰撞错误。板上方没有障碍物时保持列表为空即可。</p>
+    <p><strong>工艺提示。</strong>字段下方的提示条会随输入实时更新：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>图标</th><th>含义</th><th>怎么处理</th></tr></thead>
+        <tbody>
+          <tr><td>✖ 错误</td><td>刀具伸出不大于切深——夹头会碰到材料</td><td>增大 Stick-out，或减小 Cut depth / step-down。</td></tr>
+          <tr><td>⚠ 告警</td><td>切深距伸出长度不足 2 mm</td><td>多留一些伸出长度，便于排屑。</td></tr>
+          <tr><td>ℹ 提示</td><td>每刃进给 = 进给 ÷（转速 × 刃数）超出所选材料的推荐区间</td><td>提示会写明材料、当前每刃进给以及建议的边界进给，把该值填入 Feed 即可。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">8. 下一步</h2>
     <ul class="checks">
       <li>把多份零件排到一张板上：见<a href="nest.html">板材排版</a>。</li>
       <li>把刀路变成 <code>.nc</code> 文件：见<a href="export.html">导出 G 代码</a>。</li>
@@ -480,7 +546,7 @@ M30
         </tbody>
       </table>
     </div>
-    <p>FarisCAM 只输出直线 <code>G0</code>/<code>G1</code> 运动，模态指令刻意省略以保持文件紧凑，坐标保留到 0.001 mm。仓库自带的 <code>examples/quad_plate_cf3.nc</code>（1658 行）就是用「Carbon fibre 3 mm · ⌀3」预设从 <code>examples/quad_plate.dxf</code> 生成的。</p>
+    <p>FarisCAM 输出直线 <code>G0</code>/<code>G1</code> 运动以及拟合出的 <code>G2</code>/<code>G3</code> 圆弧，模态指令刻意省略以保持文件紧凑，坐标保留到 0.001 mm。使用多把刀时，每把刀各成一段，段间用 M0 暂停（或 Tn M6）。仓库自带的 <code>examples/quad_plate_cf3.nc</code> 就是用「Carbon fibre 3 mm · ⌀3」预设从 <code>examples/quad_plate.dxf</code> 这样生成的。</p>
 
     <h2 id="safety">3. 下刀之前</h2>
     <div class="warn">
@@ -493,10 +559,33 @@ M30
       <li><strong>仿真：</strong>确认「✓ No issues」，并回放查看有没有意外的快速移动或空切。</li>
     </ul>
 
-    <h2 id="regen">4. 之后又改了东西怎么办</h2>
-    <p>如果仿真器里载入了程序，画布上的实时刀路预览会自动关闭。更换零件、选择预设或修改任何 CAM 参数时，仿真程序会被清除并回到绿色实时刀路预览。任何修改后重新导出即可——没有单独的「保存工程」步骤；CAM 参数保存在应用里（或你保存的预设里）。</p>
+    <h2 id="posts">4. 后处理与导出检查</h2>
+    <p>CAM 面板底部的 <strong>Post-processor</strong> 用于选择 G 代码方言：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>后处理</th><th>头 / 尾</th><th>换刀</th></tr></thead>
+        <tbody>
+          <tr><td>GRBL 1.1 / FluidNC（默认）</td><td><code>%</code>、G21 G90 G17 G94、M5 M30、<code>%</code></td><td>M5、注释、<code>M0</code> 暂停手动换刀——或勾选 <strong>Emit Tn M6 tool change</strong> 改为输出 <code>Tn M6</code></td></tr>
+          <tr><td>LinuxCNC</td><td><code>%</code>、G21 G90 G17 G94 G40 G49 G80 G54、M2、<code>%</code></td><td>每段刀具前输出 <code>Tn M6</code></td></tr>
+          <tr><td>Fanuc</td><td><code>%</code>、<code>O1234 (FARISCAM)</code>、G21 G17 G40 G49 G80 G90 G94、G91 G28 Z0. / G90、M30、<code>%</code></td><td>每段刀具前输出 <code>Tn M6</code> + <code>G43 Hn</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>选择 <strong>Fanuc</strong> 时会显示 <strong>Program number (O)</strong> 字段（1 – 9999，默认 1000）。多于一把刀时，程序按刀具编号从小到大分成多段；单刀程序没有任何换刀行。</p>
+    <p>每次导出都会自动 lint：没有问题状态栏显示 <code>Saved …</code>，否则显示 <code>Exported file.nc with N check issue(s): …</code> 并给出第一条问题。检查覆盖 GRBL 不支持的指令（G41/G42、G43/G44、G81/G83、M6、单独的 T 字、G18/G19、未识别 G 代码）以及每种方言的语法不变量（% 起止、O 程序号、G40 G49 G80、G28、Tn M6、M2/M30）。</p>
 
-    <h2 id="next">5. 下一步</h2>
+    <h2 id="projects">5. 工程文件</h2>
+    <p>用 <strong>File → Save project…</strong>（<kbd>⌘⇧S</kbd>）把当前设置保存为一个 <code>.fariscam</code> JSON 文件，之后用 <strong>File → Open project…</strong>（<kbd>⌘⇧O</kbd>）重新打开。<strong>File → Recent projects</strong> 列出最近保存或打开的八个工程文件。</p>
+    <ul class="checks">
+      <li><strong>保存内容：</strong>图纸来源（DXF 文件路径或内置示例零件）、全部 CAM 参数、刀具表与工序刀具分配、夹具以及后处理选项。</li>
+      <li><strong>DXF 工程：</strong>DXF 路径以绝对路径保存；打开工程时如果原 DXF 已移动或被删除，FarisCAM 会给出提示，而不会载入错误的图纸。</li>
+      <li><strong>仿真状态：</strong>已载入的 G 代码程序不属于工程；打开工程后会回到实时刀路预览。</li>
+    </ul>
+
+    <h2 id="regen">6. 之后又改了东西怎么办</h2>
+    <p>如果仿真器里载入了程序，画布上的实时刀路预览会自动关闭。更换零件、选择预设或修改任何 CAM 参数时，仿真程序会被清除并回到绿色实时刀路预览。任何修改后重新导出即可，也可以把整套设置保存为工程文件（见上方「工程文件」），下次直接打开。</p>
+
+    <h2 id="next">7. 下一步</h2>
     <ul class="checks">
       <li>详细检查导出的程序：见<a href="simulate.html">仿真与检查</a>。</li>
       <li>发送给控制器：见<a href="machine.html">GRBL / FluidNC 联机控制</a>。</li>
@@ -561,7 +650,14 @@ CHAPTERS["simulate"] = {
     </div>
     <p>面板最多同时显示 4 条，更多时会追加一行 <code>… and N more</code>。程序完全正常时显示类似 <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>，其中 <em>cut</em> 是切削总长、<em>travel</em> 是空程总长，可用于估算加工时间与刀具磨损。</p>
 
-    <h2 id="issues">4. 看懂并处理检查结果</h2>
+    <h2 id="extra">4. 夹具、工艺提示与 GRBL lint</h2>
+    <ul class="checks">
+      <li><strong>撞夹具：</strong>当 CAM 面板中定义了夹具时，任何低于夹具高度并进入其矩形（按刀半径外扩）的切削移动，都会在首次出问题的行号处报告错误「collides with fixture #N (height H mm)」。</li>
+      <li><strong>工艺问题：</strong>CAM 面板中的伸出长度和切屑负载问题会与程序检查一起列出；它们没有行号，因为针对的是工艺设置而不是某一行 G 代码。</li>
+      <li><strong>GRBL lint：</strong>GRBL 1.1 无法执行的指令——G41/G42 刀具半径补偿、G43/G44 刀长补偿、G73/G81/G82/G83/G98/G99 固定循环、M6 / T 换刀、G18/G19 平面选择、G93 反比时间以及任何未识别的 G 代码——都会按行号列为告警，而 G40、G43.1、G49、G54–G59、G61、G80、G91.1 和 G94 则正常接受。</li>
+    </ul>
+
+    <h2 id="issues">5. 看懂并处理检查结果</h2>
     <ol class="steps">
       <li><strong>上下文要一致。</strong>检查是用当前画布上的零件和当前 CAM 切深和文件对比的。仿真前先载入导出时用的同一张 DXF（或 Demo part）和同一个预设。</li>
       <li><strong>先看 ✖ 错误。</strong>任何错误都意味着机器会越界或撞刀；用更稳妥的参数重新生成，或检查提示的那一行。</li>
@@ -570,7 +666,7 @@ CHAPTERS["simulate"] = {
       <li><strong>回放一遍。</strong>以 25× 或 100× 播放，观察刀具顺序：先孔、再外轮廓和桥位——和真机执行顺序一致。</li>
     </ol>
 
-    <h2 id="next">5. 下一步</h2>
+    <h2 id="next">6. 下一步</h2>
     <ul class="checks">
       <li>把验证过的文件发到机器：见<a href="machine.html">GRBL / FluidNC 联机控制</a>。</li>
       <li>需要修改刀路或导出设置？见<a href="toolpath.html">刀路参数与工艺预设</a>和<a href="export.html">导出 G 代码</a>。</li>

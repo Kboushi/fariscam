@@ -12,12 +12,13 @@ FarisCAM is a macOS desktop 2D CAM application for CNC plate cutting, built with
 
 ## Features
 
-- **DXF import and contour analysis:** LINE, CIRCLE, ARC, SPLINE, and LWPOLYLINE entities are flattened into polylines (units are converted to millimetres automatically) and classified into outer contours, holes, islands, and open lines. A 90 × 70 mm quadcopter plate demo is built in.
-- **Toolpath engine:** tool-radius compensation with shapely offsets, climb milling, depth passes with step-down, holding tabs on outer contours, hole-first ordering, and nearest-neighbour travel between features. Holes too small for the tool are skipped with a warning.
-- **G-code export:** GRBL-compatible output (G21, G90, G17, G94, M3/M5/M30) with modal feed rates and only changed words on each line.
+- **DXF import and contour analysis:** LINE, CIRCLE, ARC, SPLINE, and LWPOLYLINE entities are flattened into polylines (units are converted to millimetres automatically) and classified into outer contours, holes, islands, and open lines. Blocks (INSERT) are expanded, layer roles are detected (`POCKET*` = pocket, `DRILL*` = drill, `DEFPOINTS` and construction layers ignored), and an import report lists closed / open / self-intersecting counts per layer so you can tick which layers to import. Self-intersections are repaired, small gaps auto-closed, and missing units are spelled out. A 90 × 70 mm quadcopter plate demo is built in.
+- **Toolpath engine:** tool-radius compensation with shapely offsets, climb milling, depth passes with step-down, ramp or straight plunge entry, tangential lead-in / lead-out, holding tabs on outer contours, pocket clearing with islands, peck drilling, hole-first ordering, and nearest-neighbour travel between features. Closed loops are fitted to G2/G3 arcs within the arc tolerance. Holes too small for the tool are skipped with a warning.
+- **G-code export and post-processors:** GRBL 1.1 / FluidNC, LinuxCNC, and a Fanuc subset (O program number, % start / end, G40 G49 G80, G28 home) with modal feed rates and only changed words on each line. Multi-tool programs are grouped by tool with an M0 pause for a manual tool change (or `Tn M6` for firmware macros), and every export is linted automatically.
+- **Tools and project files:** tool table (from T2: name, diameter, flutes, flat / ball / drill) with a separate tool for cut, pocket, and drill; `.fariscam` project files store the DXF or example, parameters, tools, fixtures, and post-processor, with a Recent Projects menu.
 - **Sheet nesting:** shelf-based nesting on any sheet size with margin, gap, 90° rotation, copies, and a utilization readout; parts that do not fit are reported.
 - **Process presets:** built-in presets for 3 mm and 2 mm carbon fibre, 3 mm aluminium, and 5 mm acrylic; save your own custom presets.
-- **Simulator and checks:** playback with play, pause, step, scrub, 1×–300× speed, and a live tool marker. Checks flag soft-limit violations, rapid moves crossing the workpiece, cuts below the plate, cuts in the air, and cutting before the spindle is on.
+- **Simulator and checks:** playback with play, pause, step, scrub, 1×–300× speed, and a live tool marker. Checks flag soft-limit violations, rapid moves crossing the workpiece, cuts below the plate, cuts in the air, cutting before the spindle is on, and collisions with rectangular fixture / clamp keep-out boxes. Process hints check tool stick-out and chip load against the selected material, and GRBL lint reports unsupported instructions with line numbers.
 - **GRBL / FluidNC machine control:** connect over USB serial, stream jobs with GRBL 1.1 character-count flow control, follow live machine state, position, feed, and progress, and use pause / resume, homing ($H), XY and Z zeroing, E-STOP soft reset, and unlock ($X). On connect it reads the controller ($I, $$) to show the firmware version and real travel limits ($130/$131/$132) in the Machine panel, and while connected the simulator's soft-limit check uses that travel.
 - **macOS look and feel:** light and dark appearance follow the system, with a refined cream, burgundy, and gold palette and a native menu bar.
 - **Six-language interface:** 简体中文, English, العربية (right-to-left), Deutsch, Français, and Español. FarisCAM follows your macOS system language by default, falling back to English when it is not one of the six; you can switch anytime in View → Language and your manual choice is remembered.
@@ -75,6 +76,9 @@ src/fariscam/app.py        Main window, dialogs, menus, language switching
 src/fariscam/geometry.py   DXF loading, contour classification, demo part
 src/fariscam/examples.py   Built-in example parts (6 parts, DXF export)
 src/fariscam/cam.py        Toolpath engine and G-code writer
+src/fariscam/tools.py      Tool table and per-operation tool assignment
+src/fariscam/post.py       Post-processors (GRBL, LinuxCNC, Fanuc) and export lint
+src/fariscam/project.py    .fariscam project files and recent projects
 src/fariscam/nest.py       Sheet nesting
 src/fariscam/presets.py    Built-in and custom process presets
 src/fariscam/sim.py        G-code parser, playback data, program checks

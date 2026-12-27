@@ -103,7 +103,14 @@
     </div>
     <p>面板最多同时显示 4 条，更多时会追加一行 <code>… and N more</code>。程序完全正常时显示类似 <code>✓ No issues · 1645 moves · cut 1358 mm / travel 155 mm</code>，其中 <em>cut</em> 是切削总长、<em>travel</em> 是空程总长，可用于估算加工时间与刀具磨损。</p>
 
-    <h2 id="issues">4. 看懂并处理检查结果</h2>
+    <h2 id="extra">4. 夹具、工艺提示与 GRBL lint</h2>
+    <ul class="checks">
+      <li><strong>撞夹具：</strong>当 CAM 面板中定义了夹具时，任何低于夹具高度并进入其矩形（按刀半径外扩）的切削移动，都会在首次出问题的行号处报告错误「collides with fixture #N (height H mm)」。</li>
+      <li><strong>工艺问题：</strong>CAM 面板中的伸出长度和切屑负载问题会与程序检查一起列出；它们没有行号，因为针对的是工艺设置而不是某一行 G 代码。</li>
+      <li><strong>GRBL lint：</strong>GRBL 1.1 无法执行的指令——G41/G42 刀具半径补偿、G43/G44 刀长补偿、G73/G81/G82/G83/G98/G99 固定循环、M6 / T 换刀、G18/G19 平面选择、G93 反比时间以及任何未识别的 G 代码——都会按行号列为告警，而 G40、G43.1、G49、G54–G59、G61、G80、G91.1 和 G94 则正常接受。</li>
+    </ul>
+
+    <h2 id="issues">5. 看懂并处理检查结果</h2>
     <ol class="steps">
       <li><strong>上下文要一致。</strong>检查是用当前画布上的零件和当前 CAM 切深和文件对比的。仿真前先载入导出时用的同一张 DXF（或 Demo part）和同一个预设。</li>
       <li><strong>先看 ✖ 错误。</strong>任何错误都意味着机器会越界或撞刀；用更稳妥的参数重新生成，或检查提示的那一行。</li>
@@ -112,7 +119,7 @@
       <li><strong>回放一遍。</strong>以 25× 或 100× 播放，观察刀具顺序：先孔、再外轮廓和桥位——和真机执行顺序一致。</li>
     </ol>
 
-    <h2 id="next">5. 下一步</h2>
+    <h2 id="next">6. 下一步</h2>
     <ul class="checks">
       <li>把验证过的文件发到机器：见<a href="machine.html">GRBL / FluidNC 联机控制</a>。</li>
       <li>需要修改刀路或导出设置？见<a href="toolpath.html">刀路参数与工艺预设</a>和<a href="export.html">导出 G 代码</a>。</li>

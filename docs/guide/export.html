@@ -96,7 +96,7 @@ M30
         </tbody>
       </table>
     </div>
-    <p>FarisCAM writes only linear <code>G0</code>/<code>G1</code> moves, modal words are omitted on purpose to keep files compact, and coordinates are rounded to 0.001 mm. The bundled <code>examples/quad_plate_cf3.nc</code> (1658 lines) was produced this way from <code>examples/quad_plate.dxf</code> with the "Carbon fibre 3 mm · ⌀3" preset.</p>
+    <p>FarisCAM writes linear <code>G0</code>/<code>G1</code> moves plus fitted <code>G2</code>/<code>G3</code> arcs, modal words are omitted on purpose to keep files compact, and coordinates are rounded to 0.001 mm. With more than one tool, each tool gets its own section behind an M0 pause (or Tn M6). The bundled <code>examples/quad_plate_cf3.nc</code> was produced this way from <code>examples/quad_plate.dxf</code> with the "Carbon fibre 3 mm · ⌀3" preset.</p>
 
     <h2 id="safety">3. Before You Cut</h2>
     <div class="warn">
@@ -109,10 +109,33 @@ M30
       <li><strong>Simulation:</strong> confirm "✓ No issues" and watch the playback for unexpected rapids or air cuts.</li>
     </ul>
 
-    <h2 id="regen">4. Changing Something Afterwards</h2>
-    <p>If you loaded a program in the simulator, the live toolpath preview is switched off. Changing the part, selecting a preset or editing any CAM parameter clears the simulator program and returns to the live green toolpath preview. Simply export again after any change — there is no separate "save project" step; the CAM settings live in the app (or in your saved preset).</p>
+    <h2 id="posts">4. Post-processors &amp; Export Checks</h2>
+    <p>At the bottom of the CAM tab, <strong>Post-processor</strong> chooses the G-code dialect:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Post-processor</th><th>Header / footer</th><th>Tool change</th></tr></thead>
+        <tbody>
+          <tr><td>GRBL 1.1 / FluidNC (default)</td><td><code>%</code>, G21 G90 G17 G94, M5 M30, <code>%</code></td><td>M5, comment, <code>M0</code> pause for a manual change — or tick <strong>Emit Tn M6 tool change</strong> to output <code>Tn M6</code> instead</td></tr>
+          <tr><td>LinuxCNC</td><td><code>%</code>, G21 G90 G17 G94 G40 G49 G80 G54, M2, <code>%</code></td><td><code>Tn M6</code> before each tool section</td></tr>
+          <tr><td>Fanuc</td><td><code>%</code>, <code>O1234 (FARISCAM)</code>, G21 G17 G40 G49 G80 G90 G94, G91 G28 Z0. / G90, M30, <code>%</code></td><td><code>Tn M6</code> + <code>G43 Hn</code> before each tool section</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Selecting <strong>Fanuc</strong> shows a <strong>Program number (O)</strong> field (1 – 9999, default 1000). With more than one tool, the program is split into one section per tool in ascending tool order; single-tool programs have no tool-change lines at all.</p>
+    <p>Every export is linted: the status bar shows <code>Saved …</code> when clean, or <code>Exported file.nc with N check issue(s): …</code> with the first problem. The lint covers unsupported GRBL codes (G41/G42, G43/G44, G81/G83, M6, bare T words, G18/G19, unknown G codes) and each dialect's invariants (% start/end, O number, G40 G49 G80, G28, Tn M6, M2/M30).</p>
 
-    <h2 id="next">5. Next Steps</h2>
+    <h2 id="projects">5. Project Files</h2>
+    <p>Use <strong>File → Save project…</strong> (<kbd>⌘⇧S</kbd>) to store everything in a single <code>.fariscam</code> JSON file and <strong>File → Open project…</strong> (<kbd>⌘⇧O</kbd>) to restore it later. <strong>File → Recent projects</strong> lists the last eight project files you saved or opened.</p>
+    <ul class="checks">
+      <li><strong>What is saved:</strong> the drawing source (the path of the DXF file, or the built-in example part), every CAM parameter, the tool table and tool assignments, fixtures, and the post-processor options.</li>
+      <li><strong>DXF projects:</strong> the DXF path is stored as an absolute path; if the file has moved or been deleted when you open the project, FarisCAM warns you instead of loading the wrong drawing.</li>
+      <li><strong>Simulator state:</strong> a loaded G-code program is not part of the project; after opening a project you are back to the live toolpath preview.</li>
+    </ul>
+
+    <h2 id="regen">6. Changing Something Afterwards</h2>
+    <p>If you loaded a program in the simulator, the live toolpath preview is switched off. Changing the part, selecting a preset or editing any CAM parameter clears the simulator program and returns to the live green toolpath preview. Simply export again after any change, or save the whole setup as a project file (see Project Files above) so you can reopen it next time.</p>
+
+    <h2 id="next">7. Next Steps</h2>
     <ul class="checks">
       <li>Check the exported program in detail: see <a href="simulate.html">Simulation &amp; Checks</a>.</li>
       <li>Send it to a controller: see <a href="machine.html">GRBL / FluidNC Machine Control</a>.</li>
