@@ -6,7 +6,7 @@ from bisect import bisect_right
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
-from PySide6.QtGui import QAction, QActionGroup, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -53,6 +53,21 @@ from .nest import NestParams, nest, split_part
 from .presets import all_presets, save_custom_presets
 from .sim import GProgram, Issue, check_program, parse_gcode
 from .theme import apply_theme
+
+
+def _asset_path(name: str) -> Path:
+    candidates: list[Path] = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(Path(meipass) / "fariscam" / "assets" / name)
+    exe_dir = Path(sys.executable).resolve().parent
+    candidates.append(exe_dir.parent / "Resources" / "fariscam" / "assets" / name)
+    candidates.append(exe_dir.parent / "Frameworks" / "fariscam" / "assets" / name)
+    candidates.append(Path(__file__).resolve().parent / "assets" / name)
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[-1]
 
 
 def _fmt_time(t_: float) -> str:
@@ -180,6 +195,9 @@ class MainWindow(QMainWindow):
         apply_theme()
         super().__init__()
         self._settings = QSettings("FarisCAM", "FarisCAM")
+        icon = _asset_path("icon.png")
+        if icon.exists():
+            self.setWindowIcon(QIcon(str(icon)))
         self.setWindowTitle("FarisCAM")
         self.resize(1280, 800)
         self.part: Part | None = None
@@ -1058,6 +1076,9 @@ def main() -> int:
     app.setApplicationName("FarisCAM")
     app.setOrganizationName("FarisCAM")
     apply_theme(app)
+    icon = _asset_path("icon.png")
+    if icon.exists():
+        app.setWindowIcon(QIcon(str(icon)))
     settings = QSettings("FarisCAM", "FarisCAM")
     saved = settings.value("ui/language", "")
     if saved in LANGUAGES:
