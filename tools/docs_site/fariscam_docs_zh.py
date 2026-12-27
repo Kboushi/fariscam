@@ -10,11 +10,11 @@ UI = {
         "threed": "3D CAD 与 CAM",
         "reference": "设置与参考",
     },
-    "footer": "FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面",
+    "footer": "FarisCAM 操作文档 · 适用于 FarisCAM v0.2.0 · 截图使用英文界面",
     "back": "← 返回",
     "next": "下一章 →",
     "home": "文档首页",
-    "hero_eyebrow": "FARISCAM v0.1.0 · 操作文档",
+    "hero_eyebrow": "FARISCAM v0.2.0 · 操作文档",
     "hero_title": "FarisCAM 操作文档",
     "hero_p": "FarisCAM 是一款 macOS 桌面 2D/3D CAD & CAM 应用，用于 CNC 板材切割与三维加工。本手册分为 11 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "本章介绍如何把 FarisCAM 装到 Mac 上、第一次打开时需要做什么，以及它读取、写入和保存的文件都在哪里——方便你彻底卸载或从源码运行。",
     "body": """
     <h2 id="download">1. 从 DMG 安装</h2>
-    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.1.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
+    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.2.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
     <ol class="steps">
-      <li>双击打开 <code>FarisCAM-0.1.0-arm64.dmg</code>，出现安装窗口。</li>
+      <li>双击打开 <code>FarisCAM-0.2.0-arm64.dmg</code>，出现安装窗口。</li>
       <li>把 <strong>FarisCAM</strong> 拖到右边的 <strong>Applications</strong> 文件夹图标上，系统会自动把应用复制到 <code>/Applications/FarisCAM.app</code>。</li>
       <li>按 ⌘E 推出磁盘映像，然后从「启动台」或「应用程序」打开 FarisCAM。</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.1.0-arm64.dmg</code>。重新生成应用图标：</p>
+    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.2.0-arm64.dmg</code>。重新生成应用图标：</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. 文件都在哪里</h2>
@@ -795,7 +795,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. 关于与隐私</h2>
-    <p><strong>Help → About FarisCAM</strong> 显示应用名称和版本号（<code>0.1.0</code>）。FarisCAM 完全在本地运行：只有点击 Connect 时才打开串口，不会向任何地方上传数据。界面偏好位于 <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>；自定义预设位于 <code>~/Library/Application Support/FarisCAM/presets.json</code>。DXF 图纸和导出的 G 代码只会保存在你选择的保存位置。</p>
+    <p><strong>Help → About FarisCAM</strong> 显示应用名称和版本号（<code>0.2.0</code>）。FarisCAM 完全在本地运行：只有点击 Connect 时才打开串口，不会向任何地方上传数据。界面偏好位于 <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>；自定义预设位于 <code>~/Library/Application Support/FarisCAM/presets.json</code>。DXF 图纸和导出的 G 代码只会保存在你选择的保存位置。</p>
 
     <h2 id="next">5. 下一步</h2>
     <ul class="checks">

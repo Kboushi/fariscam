@@ -27,11 +27,11 @@ FarisCAM es una aplicación de escritorio CAD y CAM 2D/3D para macOS dedicada al
 
 ## Descarga e instalación
 
-Descarga la última versión: [FarisCAM 0.1.0 para Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
+Descarga la última versión: [FarisCAM 0.2.0 para Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
 
 Hay un único DMG de instalación, con el texto de ayuda en inglés en la ventana de instalación. La interfaz de la aplicación sigue automáticamente el idioma de macOS; también puedes cambiar el idioma en Ver → Idioma.
 
-1. Abre `FarisCAM-0.1.0-arm64.dmg`.
+1. Abre `FarisCAM-0.2.0-arm64.dmg`.
 2. Arrastra **FarisCAM** a la carpeta **Applications** y expulsa la imagen de disco.
 3. Abre FarisCAM desde Launchpad o Aplicaciones. La interfaz sigue el idioma de macOS (inglés si no es compatible); cámbialo en cualquier momento en Ver → Idioma.
 

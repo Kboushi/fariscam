@@ -27,11 +27,11 @@ FarisCAM تطبيق CAD وCAM مكتبي ثنائي وثلاثي الأبعاد 
 
 ## التنزيل والتثبيت
 
-نزّل أحدث إصدار: [FarisCAM 0.1.0 لشرائح Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
+نزّل أحدث إصدار: [FarisCAM 0.2.0 لشرائح Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
 
 يوجد ملف DMG واحد للتثبيت، ونص التوجيه في نافذة التثبيت بالإنجليزية. تتبع واجهة التطبيق لغة نظام macOS تلقائيًا، ويمكنك أيضًا تغيير اللغة من عرض → اللغة.
 
-1. افتح `FarisCAM-0.1.0-arm64.dmg`.
+1. افتح `FarisCAM-0.2.0-arm64.dmg`.
 2. اسحب **FarisCAM** إلى مجلد **Applications**، ثم أخرج صورة القرص.
 3. شغّل FarisCAM من Launchpad أو Applications. تتبع الواجهة لغة macOS (الإنجليزية إذا كانت غير مدعومة)؛ يمكنك تغييرها في أي وقت من عرض → اللغة.
 

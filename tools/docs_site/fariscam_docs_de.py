@@ -10,11 +10,11 @@ UI = {
         "threed": "3D-CAD & CAM",
         "reference": "Einstellungen & Nachschlagen",
     },
-    "footer": "FarisCAM-Handbuch · für FarisCAM v0.1.0 · Screenshots in englischer Oberfläche",
+    "footer": "FarisCAM-Handbuch · für FarisCAM v0.2.0 · Screenshots in englischer Oberfläche",
     "back": "← Zurück",
     "next": "Weiter →",
     "home": "Startseite des Handbuchs",
-    "hero_eyebrow": "FARISCAM v0.1.0 · BENUTZERHANDBUCH",
+    "hero_eyebrow": "FARISCAM v0.2.0 · BENUTZERHANDBUCH",
     "hero_title": "FarisCAM-Benutzerhandbuch",
     "hero_p": "FarisCAM ist eine macOS-Desktop-App für 2D/3D-CAD & CAM zum CNC-Plattenzuschnitt und 3D-Fräsen. Dieses Handbuch besteht aus 11 eigenständigen, bebilderten Kapiteln und führt dich von einer DXF-Zeichnung Schritt für Schritt zu einer geprüften G-Code-Datei — und mit einer GRBL-/FluidNC-Fräse direkt bis auf die Maschine: was zuerst zu tun ist und was als Nächstes kommt.",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "Dieses Kapitel erklärt, wie du FarisCAM auf deinem Mac installierst, was beim ersten Öffnen zu tun ist und wo die Dateien liegen, die es liest, schreibt und speichert – praktisch für saubere Deinstallation oder Betrieb aus dem Quellcode.",
     "body": """
     <h2 id="download">1. Installation vom DMG</h2>
-    <p>Lade die neueste Version von <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Es gibt nur ein Installations-DMG: <code>FarisCAM-0.1.0-arm64.dmg</code>; der Hinweistext im Installationsfenster ist englisch. Benötigt wird ein <strong>Mac mit Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
+    <p>Lade die neueste Version von <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Es gibt nur ein Installations-DMG: <code>FarisCAM-0.2.0-arm64.dmg</code>; der Hinweistext im Installationsfenster ist englisch. Benötigt wird ein <strong>Mac mit Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
     <ol class="steps">
-      <li>Doppelklicke auf <code>FarisCAM-0.1.0-arm64.dmg</code>, um das Installationsfenster zu öffnen.</li>
+      <li>Doppelklicke auf <code>FarisCAM-0.2.0-arm64.dmg</code>, um das Installationsfenster zu öffnen.</li>
       <li>Ziehe <strong>FarisCAM</strong> auf das Ordner-Symbol <strong>Applications</strong> rechts; macOS kopiert die App automatisch nach <code>/Applications/FarisCAM.app</code>.</li>
       <li>Wirf das Disk-Image mit ⌘E aus und öffne FarisCAM über Launchpad oder „Programme“.</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> installiert die Abhängigkeiten mit der in <code>.python-version</code> festgelegten Python-Version (3.15); <code>uv run fariscam</code> startet die App direkt; <code>./packaging/build_dmg.sh</code> baut mit PyInstaller <code>dist/FarisCAM-0.1.0-arm64.dmg</code>. Anwendungssymbol neu erzeugen:</p>
+    <p><code>uv sync</code> installiert die Abhängigkeiten mit der in <code>.python-version</code> festgelegten Python-Version (3.15); <code>uv run fariscam</code> startet die App direkt; <code>./packaging/build_dmg.sh</code> baut mit PyInstaller <code>dist/FarisCAM-0.2.0-arm64.dmg</code>. Anwendungssymbol neu erzeugen:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Wo die Dateien liegen</h2>
@@ -795,7 +795,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. Über FarisCAM & Datenschutz</h2>
-    <p><strong>Help → About FarisCAM</strong> zeigt App-Name und Version (<code>0.1.0</code>). FarisCAM läuft vollständig lokal: Ein serieller Port wird nur beim Klick auf Connect geöffnet, Daten werden nirgendwohin hochgeladen. Oberflächeneinstellungen liegen in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, eigene Voreinstellungen in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF-Zeichnungen und exportierte G-Code-Dateien bleiben nur an den von dir gewählten Speicherorten.</p>
+    <p><strong>Help → About FarisCAM</strong> zeigt App-Name und Version (<code>0.2.0</code>). FarisCAM läuft vollständig lokal: Ein serieller Port wird nur beim Klick auf Connect geöffnet, Daten werden nirgendwohin hochgeladen. Oberflächeneinstellungen liegen in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, eigene Voreinstellungen in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF-Zeichnungen und exportierte G-Code-Dateien bleiben nur an den von dir gewählten Speicherorten.</p>
 
     <h2 id="next">5. Nächste Schritte</h2>
     <ul class="checks">

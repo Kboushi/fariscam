@@ -27,11 +27,11 @@ FarisCAM 是一款 macOS 桌面 2D/3D CAD & CAM 应用，用于 CNC 板材切割
 
 ## 下载与安装
 
-下载最新版本：[FarisCAM 0.1.0（Apple Silicon / arm64）](https://github.com/Kboushi/fariscam/releases/latest)。
+下载最新版本：[FarisCAM 0.2.0（Apple Silicon / arm64）](https://github.com/Kboushi/fariscam/releases/latest)。
 
 安装包只有一个 DMG，安装窗口中的提示文字为英文。软件界面会自动跟随系统语言，也可以在「视图 → 语言」中切换。
 
-1. 双击打开 `FarisCAM-0.1.0-arm64.dmg`。
+1. 双击打开 `FarisCAM-0.2.0-arm64.dmg`。
 2. 把 **FarisCAM** 拖进 **Applications** 文件夹，然后推出磁盘映像。
 3. 从「启动台」或「应用程序」打开 FarisCAM。界面默认跟随系统语言（不支持的系统语言使用英语），可随时在「视图 → 语言」中更改。
 

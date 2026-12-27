@@ -55,9 +55,9 @@
 
 
     <h2 id="download">1. 从 DMG 安装</h2>
-    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.1.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
+    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.2.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
     <ol class="steps">
-      <li>双击打开 <code>FarisCAM-0.1.0-arm64.dmg</code>，出现安装窗口。</li>
+      <li>双击打开 <code>FarisCAM-0.2.0-arm64.dmg</code>，出现安装窗口。</li>
       <li>把 <strong>FarisCAM</strong> 拖到右边的 <strong>Applications</strong> 文件夹图标上，系统会自动把应用复制到 <code>/Applications/FarisCAM.app</code>。</li>
       <li>按 ⌘E 推出磁盘映像，然后从「启动台」或「应用程序」打开 FarisCAM。</li>
     </ol>
@@ -75,7 +75,7 @@
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.1.0-arm64.dmg</code>。重新生成应用图标：</p>
+    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.2.0-arm64.dmg</code>。重新生成应用图标：</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. 文件都在哪里</h2>
@@ -119,7 +119,7 @@ uv run fariscam
       <a class="prev" href="overview.html"><span class="lbl">← 返回</span><span class="ttl">界面总览与快速开始</span></a>
       <a class="next" href="dxf.html"><span class="lbl">下一章 →</span><span class="ttl">导入 DXF 与轮廓识别</span></a>
     </nav>
-<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.1.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.2.0 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

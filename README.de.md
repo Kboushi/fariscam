@@ -27,11 +27,11 @@ FarisCAM ist eine Desktop-2D/3D-CAD-&-CAM-Anwendung für macOS zum CNC-Blechzusc
 
 ## Download und Installation
 
-Laden Sie die neueste Version herunter: [FarisCAM 0.1.0 für Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
+Laden Sie die neueste Version herunter: [FarisCAM 0.2.0 für Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
 
 Es gibt ein Installations-DMG; der Hinweistext im Installationsfenster ist englisch. Die Oberfläche folgt automatisch Ihrer macOS-Sprache; Sie können die Sprache auch unter Darstellung → Sprache wechseln.
 
-1. Öffnen Sie `FarisCAM-0.1.0-arm64.dmg`.
+1. Öffnen Sie `FarisCAM-0.2.0-arm64.dmg`.
 2. Ziehen Sie **FarisCAM** in den Ordner **Applications** und werfen Sie das Disk-Image aus.
 3. Starten Sie FarisCAM über Launchpad oder Programme. Die Oberfläche folgt Ihrer macOS-Sprache (Englisch bei nicht unterstützter Sprache); ändern Sie sie jederzeit unter Darstellung → Sprache.
 

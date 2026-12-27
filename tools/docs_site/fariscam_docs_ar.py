@@ -10,11 +10,11 @@ UI = {
         "threed": "CAD وCAM ثلاثية الأبعاد",
         "reference": "الإعدادات والمراجع",
     },
-    "footer": "دليل FarisCAM · لإصدار FarisCAM v0.1.0 · اللقطات بواجهة إنجليزية",
+    "footer": "دليل FarisCAM · لإصدار FarisCAM v0.2.0 · اللقطات بواجهة إنجليزية",
     "back": "→ السابق",
     "next": "التالي ←",
     "home": "الصفحة الرئيسية للدليل",
-    "hero_eyebrow": "FARISCAM v0.1.0 · دليل الاستخدام",
+    "hero_eyebrow": "FARISCAM v0.2.0 · دليل الاستخدام",
     "hero_title": "دليل استخدام FarisCAM",
     "hero_p": "FarisCAM تطبيق مكتبي لـ CAD و CAM على macOS مخصّص لقطع الصفائح CNC والقطع ثلاثي الأبعاد. يقسّم هذا الدليل إلى 11 فصلاً، لكل فصل صفحة مستقلة تشرح كل قسم مع لقطات الشاشة، لتأخذك من ملف DXF واحد خطوة بخطوة إلى ملف G-code مُتحقَّق منه — وإذا كانت لديك آلة حفر GRBL / FluidNC فيمكنك أيضاً الإرسال إليها مباشرة: ماذا تفعل أولاً وما الخطوة التالية.",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "يعرض هذا الفصل كيف تثبّت FarisCAM على جهاز Mac، وما يلزم عند الفتح الأول، وأين تقرأ وتكتب وتحفظ الملفات — ليسهل عليك الإزالة الكاملة أو التشغيل من المصدر.",
     "body": """
     <h2 id="download">1. التثبيت من DMG</h2>
-    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.1.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
+    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.2.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
     <ol class="steps">
-      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.1.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
+      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.2.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
       <li>اسحب <strong>FarisCAM</strong> إلى أيقونة مجلد <strong>Applications</strong> على اليمين؛ ينسخ النظام التطبيق تلقائياً إلى <code>/Applications/FarisCAM.app</code>.</li>
       <li>اضغط ⌘E لإخراج صورة القرص، ثم افتح FarisCAM من Launchpad أو مجلد التطبيقات.</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.1.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
+    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.2.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. أين توجد الملفات</h2>
@@ -794,7 +794,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. حول FarisCAM والخصوصية</h2>
-    <p>يعرض <strong>Help → About FarisCAM</strong> اسم التطبيق ورقم إصداره (<code>0.1.0</code>). يعمل FarisCAM محلياً بالكامل: فلا يفتح منفذًا تسلسلياً إلا عند النقر على Connect، ولا يرفع البيانات إلى أي مكان. تفضيلات الواجهة في <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>، والإعدادات المسبقة المخصصة في <code>~/Library/Application Support/FarisCAM/presets.json</code>. ورسومات DXF وملفات G-code المُصدَّرة تبقى فقط في أماكن الحفظ التي تختارها.</p>
+    <p>يعرض <strong>Help → About FarisCAM</strong> اسم التطبيق ورقم إصداره (<code>0.2.0</code>). يعمل FarisCAM محلياً بالكامل: فلا يفتح منفذًا تسلسلياً إلا عند النقر على Connect، ولا يرفع البيانات إلى أي مكان. تفضيلات الواجهة في <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>، والإعدادات المسبقة المخصصة في <code>~/Library/Application Support/FarisCAM/presets.json</code>. ورسومات DXF وملفات G-code المُصدَّرة تبقى فقط في أماكن الحفظ التي تختارها.</p>
 
     <h2 id="next">5. الخطوة التالية</h2>
     <ul class="checks">

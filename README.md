@@ -27,11 +27,11 @@ FarisCAM is a macOS desktop 2D/3D CAD & CAM application for CNC plate cutting an
 
 ## Download and install
 
-Download the latest release: [FarisCAM 0.1.0 for Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
+Download the latest release: [FarisCAM 0.2.0 for Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
 
 There is one installer DMG, with an English prompt in the installation window. The app interface automatically follows your macOS language; you can also switch languages from View → Language.
 
-1. Open `FarisCAM-0.1.0-arm64.dmg`.
+1. Open `FarisCAM-0.2.0-arm64.dmg`.
 2. Drag **FarisCAM** into the **Applications** folder, then eject the disk image.
 3. Launch FarisCAM from Launchpad or Applications. The interface follows your macOS language (English if unsupported); change it anytime in View → Language.
 
