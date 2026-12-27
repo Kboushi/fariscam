@@ -63,12 +63,19 @@ macOS 桌面 app（PySide6），核心目标：
 - `presets.py`：内置 4 套预设（碳纤维 3 mm · ⌀3、碳纤维 2 mm · ⌀2、铝 3 mm · ⌀3、亚克力 5 mm · ⌀3），用户预设存 `~/Library/Application Support/FarisCAM/presets.json`；CAM 面板下拉切换、Save… 保存当前参数、✕ 删除自定义预设
 - 排版结果直接进入刀路 → G-code → 仿真/联机链路，导出的文件名默认 `nested.nc`
 
-### Phase 6 发布
+### Phase 6 发布（已完成）
 
-- P6-1 macOS 打包 DMG（py2app）与应用图标
+- P6-1 macOS 打包 DMG（PyInstaller，沿用 FarisPDF/FarisMC 方案）与应用图标
 - P6-2 多语言界面（沿用既有 i18n 方案：默认英文 + zh/ar/de/fr/es）
 - P6-3 README、示例 DXF、示例 G-code、文档
 - P6-4 GitHub 开源发布 v0.1.0
+
+实现说明：
+- 应用图标：`packaging/make_icon.py` 用 QPainter 矢量绘制 1024×1024 `src/fariscam/assets/icon.png`（深蓝渐变圆角底、白色龙门机床、金色字母 A、薄荷绿刀具），`QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py` 可重新生成
+- 多语言：`i18n.py` 六语言 107 个键（zh/en/ar/de/fr/es，与 FarisPDF 同一 `LANGUAGE_ORDER` 方案），`_STRINGS` 中每键对应六元组；阿拉伯语自动 RTL（应用与窗口布局方向）；首次启动弹出 `LanguageDialog` 选择语言（支持系统语言则预选），保存到 QSettings `FarisCAM/FarisCAM` 的 `ui/language`；原生菜单栏 文件 / 视图（适应视图、语言子菜单）/ 帮助（关于）；所有界面文案、对话框、仿真问题提示（`Issue.key` + 参数，英文原文保留作回退）均随语言切换即时刷新
+- 打包：`packaging/build_dmg.sh`（PyInstaller --windowed + iconutil + Gucci 风格 DMG 背景 + Finder 布局 + UDZO），产物 `dist/FarisCAM-0.1.0-arm64.dmg`（约 50 MB）；`packaging/安装说明.txt` 中文安装说明；已实测打包后的 app 首次启动弹出语言选择窗口
+- 文档：`README.md` 英文 + zh/ar/de/fr/es 五种翻译（带语言切换栏与 `docs/screenshot.png` 真机截图）；`LICENSE` Apache-2.0；`examples/quad_plate.dxf`（90×70 mm 四轴机架板）与 `examples/quad_plate_cf3.nc`（碳纤维 3 mm 预设生成）
+- 发布：GitHub 公开仓库 `Kboushi/fariscam`，tag `v0.1.0`，Release 附带 `FarisCAM-0.1.0-arm64.dmg`
 
 ## 3. 全局非功能需求
 
@@ -93,4 +100,4 @@ macOS 桌面 app（PySide6），核心目标：
 | Phase 3 | G-code 仿真器 | 已完成 |
 | Phase 4 | 联机加工（GRBL/FluidNC） | 已完成 |
 | Phase 5 | 排版与工艺库 | 已完成 |
-| Phase 6 | 打包发布 | 未开始 |
+| Phase 6 | 打包发布 | 已完成 |
