@@ -6,7 +6,7 @@
 
 FarisCAM es una aplicación de escritorio CAM 2D para macOS dedicada al corte de chapa en CNC, desarrollada con Python, PySide6, ezdxf, shapely y pyserial. Convierte un dibujo DXF —por ejemplo, una placa de chasis de dron de fibra de carbono— en G-code limpio y compatible con GRBL: importa y previsualiza el dibujo, clasifica los contornos, genera las trayectorias de herramienta, anida las piezas en una chapa, simula el programa y lo envía a un controlador GRBL / FluidNC por puerto serie USB. La interfaz está disponible en seis idiomas.
 
-![Ventana principal de FarisCAM](docs/screenshot.png)
+![Ventana principal de FarisCAM](https://github.com/user-attachments/assets/ce3b2cd6-e5ed-47d3-a762-1fec2a5d0c45)
 
 **Manual de usuario:** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) es una guía paso a paso con capturas, disponible en los seis idiomas.
 

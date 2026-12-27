@@ -6,7 +6,7 @@
 
 FarisCAM 是一款 macOS 桌面 2D CAM 应用，用于 CNC 板材切割，使用 Python、PySide6、ezdxf、shapely 和 pyserial 构建。它把 DXF 图纸（例如碳纤维无人机机架板）变成干净、兼容 GRBL 的 G 代码：导入并预览图纸、识别轮廓、生成刀路、在板材上排版、仿真程序，并通过 USB 串口把程序发送给 GRBL / FluidNC 控制器。界面支持六种语言。
 
-![FarisCAM 主窗口](docs/screenshot.png)
+![FarisCAM 主窗口](https://github.com/user-attachments/assets/ce3b2cd6-e5ed-47d3-a762-1fec2a5d0c45)
 
 **操作文档：** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) 是带截图的分步教程，支持六种语言。
 
