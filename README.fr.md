@@ -2,11 +2,11 @@
 
 [English](README.md) | [简体中文](README.zh.md) | [العربية](README.ar.md) | [Deutsch](README.de.md) | **Français** | [Español](README.es.md)
 
-<img src="src/fariscam/assets/icon.png" width="120" alt="Icône FarisCAM">
+<img src="https://kboushi.github.io/fariscam/images/icon.png" width="120" alt="Icône FarisCAM">
 
 FarisCAM est une application de bureau CAO/FAO 2D (CAM) pour macOS dédiée à la découpe de tôles sur CNC, développée avec Python, PySide6, ezdxf, shapely et pyserial. Elle transforme un dessin DXF — par exemple une platine de châssis de drone en fibre de carbone — en G-code propre et compatible GRBL : import et aperçu du dessin, classification des contours, génération des trajectoires d'outil, imbrication des pièces sur une tôle, simulation du programme, puis envoi vers un contrôleur GRBL / FluidNC via un port série USB. L'interface est disponible en six langues.
 
-![Fenêtre principale de FarisCAM](docs/screenshot.png)
+![Fenêtre principale de FarisCAM](https://kboushi.github.io/fariscam/screenshot.png)
 
 **Manuel d'utilisation :** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) est un guide pas à pas avec captures d'écran, disponible dans les six langues.
 

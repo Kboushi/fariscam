@@ -2,11 +2,11 @@
 
 [English](README.md) | [简体中文](README.zh.md) | [العربية](README.ar.md) | **Deutsch** | [Français](README.fr.md) | [Español](README.es.md)
 
-<img src="src/fariscam/assets/icon.png" width="120" alt="FarisCAM-Symbol">
+<img src="https://kboushi.github.io/fariscam/images/icon.png" width="120" alt="FarisCAM-Symbol">
 
 FarisCAM ist eine Desktop-2D-CAM-Anwendung für macOS zum CNC-Blechzuschnitt, entwickelt mit Python, PySide6, ezdxf, shapely und pyserial. Sie verwandelt eine DXF-Zeichnung — etwa eine Drohnenrahmenplatte aus Kohlefaser — in sauberen, GRBL-kompatiblen G-Code: Zeichnung importieren und anzeigen, Konturen klassifizieren, Werkzeugwege erzeugen, Teile auf einem Blech verschachteln, das Programm simulieren und es über die USB-Serienschnittstelle an einen GRBL-/FluidNC-Controller streamen. Die Oberfläche ist in sechs Sprachen verfügbar.
 
-![FarisCAM-Hauptfenster](docs/screenshot.png)
+![FarisCAM-Hauptfenster](https://kboushi.github.io/fariscam/screenshot.png)
 
 **Benutzerhandbuch:** [kboushi.github.io/fariscam](https://kboushi.github.io/fariscam/) ist eine Schritt-für-Schritt-Anleitung mit Screenshots, in allen sechs Sprachen.
 
