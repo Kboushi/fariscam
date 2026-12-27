@@ -64,6 +64,7 @@
       <li>Elige la <strong>velocidad (baudios)</strong>: 115200 es el valor predeterminado de GRBL y sirve para la mayoría de placas; FluidNC suele usar también 115200. Alternativas: 250000, 230400, 57600.</li>
       <li>Pulsa <strong>Connect</strong>. El botón pasa a «Disconnect» y las lecturas empiezan a actualizarse: <strong>State</strong> (Idle / Run / Hold / Alarm…), <strong>Position</strong> (X, Y, Z) y <strong>Feed / S</strong> (avance y husillo en vivo).</li>
     </ol>
+    <p>Nada más conectar, FarisCAM envía <code>$I</code> y <code>$$</code>. La versión del firmware y el recorrido real (<code>$130</code> X, <code>$131</code> Y, <code>$132</code> Z) aparecen en la fila <strong>Controller</strong>; mientras hay conexión, la comprobación de límites suaves del simulador usa esos valores reales en lugar de los 300 mm predeterminados.</p>
     <figure class="shot">
       <img src="../../images/machine-panel.png" alt="Pestaña Machine del inspector de FarisCAM">
       <figcaption><b>Fig. 8-1</b>　Pestaña Machine: lista de puertos y actualización, velocidad y Connect, lecturas en vivo, progreso del trabajo y botones de ejecutar / origen / puestas a cero / emergencia</figcaption>

@@ -595,6 +595,7 @@ CHAPTERS["machine"] = {
       <li>اختر <strong>سرعة البود</strong>: 115200 هي افتراضي GRBL وتصلح لمعظم اللوحات؛ وFluidNC يستخدم 115200 أيضاً عادة. والخيارات الأخرى 250000 و230400 و57600.</li>
       <li>اضغط <strong>Connect</strong>. يتحول الزر إلى «Disconnect» وتبدأ القراءات بالتحديث: <strong>State</strong> (Idle / Run / Hold / Alarm...) و<strong>Position</strong> (X وY وZ) و<strong>Feed / S</strong> (التغذية وسرعة المغزل الحيّتان).</li>
     </ol>
+    <p>بعد الاتصال مباشرة يرسل FarisCAM الأمرين <code>$I</code> و<code>$$</code>، فيعرض إصدار البرنامج الثابت ومدى الحركة الحقيقي (<code>$130</code> لـ X و<code>$131</code> لـ Y و<code>$132</code> لـ Z) في صف <strong>Controller</strong>؛ وأثناء الاتصال يستخدم فحص الحدود اللينة في المحاكاة هذه القيم الحقيقية بدلاً من القيمة الافتراضية 300 مم.</p>
     <figure class="shot">
       <img src="{{P}}images/machine-panel.png" alt="علامة تبويب Machine في مفتش FarisCAM">
       <figcaption><b>شكل 8-1</b>　علامة تبويب Machine: قائمة المنفذ والتحديث، وسرعة البود وConnect، والقراءات الحيّة، وتقدم المهمة، وأزرار التشغيل والتصفير والطوارئ</figcaption>

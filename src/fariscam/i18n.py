@@ -350,6 +350,22 @@ _STRINGS: dict[str, tuple[str, str, str, str, str, str]] = {
         "Avance / S",
         "Avance / S",
     ),
+    "machine.controller": (
+        "控制器",
+        "Controller",
+        "المتحكم",
+        "Steuerung",
+        "Contrôleur",
+        "Controlador",
+    ),
+    "machine.info": (
+        "{ver} · 行程 {x} × {y} × {z} mm",
+        "{ver} · travel {x} × {y} × {z} mm",
+        "{ver} · المدى {x} × {y} × {z} مم",
+        "{ver} · Verfahrweg {x} × {y} × {z} mm",
+        "{ver} · course {x} × {y} × {z} mm",
+        "{ver} · recorrido {x} × {y} × {z} mm",
+    ),
     "machine.no_program": (
         "无程序",
         "No program",

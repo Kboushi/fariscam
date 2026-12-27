@@ -64,6 +64,7 @@
       <li><strong>Baudrate</strong> wählen: 115200 ist GRBL-Standard und passt zu den meisten Boards; FluidNC nutzt meist ebenfalls 115200. Alternativen: 250000, 230400, 57600.</li>
       <li>Auf <strong>Connect</strong> klicken. Die Schaltfläche wird zu „Disconnect“, die Anzeigen aktualisieren sich: <strong>State</strong> (Idle / Run / Hold / Alarm …), <strong>Position</strong> (X, Y, Z) und <strong>Feed / S</strong> (Vorschub und Spindeldrehzahl live).</li>
     </ol>
+    <p>Direkt nach dem Verbinden sendet FarisCAM <code>$I</code> und <code>$$</code>. Firmware-Version und echter Verfahrweg (<code>$130</code> X, <code>$131</code> Y, <code>$132</code> Z) erscheinen in der Zeile <strong>Controller</strong>; solange die Verbindung besteht, nutzt die Soft-Limit-Prüfung des Simulators diese echten Werte statt der Standard-300 mm.</p>
     <figure class="shot">
       <img src="../../images/machine-panel.png" alt="Register Machine im FarisCAM-Inspektor">
       <figcaption><b>Abb. 8-1</b>　Machine-Register: Portauswahl und Aktualisieren, Baudrate und Connect, Live-Werte, Job-Fortschritt sowie Ausführen, Referenzfahrt, Nullung, E-STOP usw.</figcaption>

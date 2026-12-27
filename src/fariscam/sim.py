@@ -296,16 +296,23 @@ def check_program(
     limit_xy: float = 300.0,
     z_min: float = -50.0,
     z_max: float = 100.0,
+    travel: tuple[float, float, float] | None = None,
 ) -> list[Issue]:
     from shapely.geometry import LineString
 
+    if travel is not None:
+        limit_x, limit_y, limit_z = (float(v) for v in travel)
+        z_lo, z_hi = -limit_z, limit_z
+    else:
+        limit_x = limit_y = limit_xy
+        z_lo, z_hi = z_min, z_max
     issues: list[Issue] = []
     material = build_material(part) if part is not None and part.loops else None
     air_count = 0
     air_first = 0
     for st in prog.steps:
         for fx, fy, fz in ((st.x0, st.y0, st.z0), (st.x1, st.y1, st.z1)):
-            if abs(fx) > limit_xy or abs(fy) > limit_xy or fz < z_min or fz > z_max:
+            if abs(fx) > limit_x or abs(fy) > limit_y or fz < z_lo or fz > z_hi:
                 issues.append(Issue(st.line_no, "error", "exceeds soft limits", "issue.limits"))
                 break
         if st.kind == "rapid":

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
@@ -16,6 +16,21 @@ class MachineStatus:
 
     def pos(self) -> tuple[float, float, float] | None:
         return self.wpos if self.wpos is not None else self.mpos
+
+
+@dataclass
+class ControllerInfo:
+    version: str = ""
+    options: str = ""
+    settings: dict[str, float] = field(default_factory=dict)
+
+    def travel(self) -> tuple[float, float, float] | None:
+        keys = ("$130", "$131", "$132")
+        if all(k in self.settings for k in keys):
+            vals = (self.settings["$130"], self.settings["$131"], self.settings["$132"])
+            if all(v > 0 for v in vals):
+                return vals
+        return None
 
 
 def list_serial_ports() -> list[str]:
@@ -85,6 +100,7 @@ class SerialTransport:
 class GrblController(QObject):
     connectedChanged = Signal(bool)
     statusChanged = Signal(object)  # MachineStatus
+    infoChanged = Signal(object)  # ControllerInfo
     logLine = Signal(str)
     errorOccurred = Signal(str)
     progress = Signal(int, int)  # acked lines, total lines
@@ -97,6 +113,7 @@ class GrblController(QObject):
         self._transport = None
         self._rxbuf = ""
         self.status = MachineStatus()
+        self.info = ControllerInfo()
         self._cmd_queue: deque = deque()
         self._job_lines: list[str] = []
         self._job_total = 0
@@ -129,10 +146,17 @@ class GrblController(QObject):
     def attach(self, transport, describe: str = "") -> None:
         self._transport = transport
         self._rxbuf = ""
+        self.info = ControllerInfo()
         self._read_timer.start()
         self._status_timer.start()
+        self.infoChanged.emit(self.info)
         self.logLine.emit(f"Connected {describe}".strip())
         self.connectedChanged.emit(True)
+        self.query_info()
+
+    def query_info(self) -> None:
+        self.send_command("$I")
+        self.send_command("$$")
 
     def disconnect(self) -> None:
         if self._transport is None:
@@ -143,6 +167,8 @@ class GrblController(QObject):
         self._abort_local_job()
         self._transport.close()
         self._transport = None
+        self.info = ControllerInfo()
+        self.infoChanged.emit(self.info)
         self.connectedChanged.emit(False)
         if was_job:
             self.jobState.emit("reset")
@@ -245,7 +271,25 @@ class GrblController(QObject):
         if line.startswith("ALARM:"):
             self.errorOccurred.emit(line)
             return
+        if self._parse_info_line(line):
+            return
         self.logLine.emit(line)
+
+    def _parse_info_line(self, line: str) -> bool:
+        if line.startswith("[VER:"):
+            self.info.version = line[5:].rstrip("]").rstrip(":").strip()
+        elif line.startswith("[OPT:"):
+            self.info.options = line[5:].rstrip("]").strip()
+        elif line.startswith("$") and "=" in line:
+            key, _, value = line.partition("=")
+            try:
+                self.info.settings[key.strip()] = float(value.strip())
+            except ValueError:
+                return False
+        else:
+            return False
+        self.infoChanged.emit(self.info)
+        return True
 
     def _on_ok(self) -> None:
         if self._cmd_queue:

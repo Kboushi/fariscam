@@ -64,6 +64,7 @@
       <li>Choose the <strong>baud rate</strong>: 115200 is the GRBL default and works for most boards; FluidNC usually uses 115200 as well. Other choices are 250000, 230400 and 57600.</li>
       <li>Click <strong>Connect</strong>. The button turns into "Disconnect" and the readouts start updating: <strong>State</strong> (Idle / Run / Hold / Alarm …), <strong>Position</strong> (X, Y, Z), and <strong>Feed / S</strong> (live feed rate and spindle speed).</li>
     </ol>
+    <p>Right after connecting, FarisCAM sends <code>$I</code> and <code>$$</code>. The controller's firmware version and its real travel limits (<code>$130</code> X, <code>$131</code> Y, <code>$132</code> Z) appear in the <strong>Controller</strong> row; while connected, the simulator's soft-limit check uses those travel values instead of the default 300 mm.</p>
     <figure class="shot">
       <img src="../images/machine-panel.png" alt="FarisCAM Inspector Machine tab">
       <figcaption><b>Figure 8-1</b>　The Machine tab: port selector and refresh, baud rate and Connect, live readouts, job progress, and the job / homing / zero / E-STOP buttons</figcaption>

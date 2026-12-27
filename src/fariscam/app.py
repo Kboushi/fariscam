@@ -44,7 +44,7 @@ from .i18n import (
     system_language,
     t,
 )
-from .machine import GrblController, MachineStatus, list_serial_ports
+from .machine import ControllerInfo, GrblController, MachineStatus, list_serial_ports
 from .nest import NestParams, nest, split_part
 from .presets import all_presets, save_custom_presets
 from .sim import GProgram, Issue, check_program, parse_gcode
@@ -148,6 +148,7 @@ class MainWindow(QMainWindow):
         self._sim_t = 0.0
         self._job_sent = 0
         self._job_total = 0
+        self._controller_info = ControllerInfo()
         self._timer = QTimer(self)
         self._timer.setInterval(33)
         self._timer.timeout.connect(self._on_tick)
@@ -239,6 +240,7 @@ class MainWindow(QMainWindow):
         )
         for key, label in self._machine_labels:
             label.setText(t(key))
+        self._render_machine_info()
         if self.port_combo.count() == 1 and self.port_combo.itemData(0) == "":
             self.port_combo.setItemText(0, t("machine.no_ports"))
         self.run_btn.setText(t("machine.run"))
@@ -494,7 +496,7 @@ class MainWindow(QMainWindow):
         self.slider.blockSignals(False)
         self._set_sim_enabled(True)
         self._apply_sim(0.0)
-        issues = check_program(prog, self.part, self.params().cut_depth)
+        issues = check_program(prog, self.part, self.params().cut_depth, travel=self.controller.info.travel())
         self._show_issues(issues)
         self.statusBar().showMessage(
             t(
@@ -652,6 +654,12 @@ class MainWindow(QMainWindow):
             label = QLabel()
             self._machine_labels.append((key, label))
             form.addRow(label, widget)
+        self.m_info = QLabel("—")
+        self.m_info.setWordWrap(True)
+        self.m_info.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        label = QLabel()
+        self._machine_labels.append(("machine.controller", label))
+        form.addRow(label, self.m_info)
         v.addLayout(form)
 
         self.job_bar = QProgressBar()
@@ -719,6 +727,7 @@ class MainWindow(QMainWindow):
     def _wire_controller(self) -> None:
         self.controller.connectedChanged.connect(self._on_connected_changed)
         self.controller.statusChanged.connect(self._on_machine_status)
+        self.controller.infoChanged.connect(self._on_controller_info)
         self.controller.progress.connect(self._on_progress)
         self.controller.jobState.connect(self._on_job_state)
         self.controller.logLine.connect(lambda msg: self.statusBar().showMessage(msg, 4000))
@@ -766,6 +775,24 @@ class MainWindow(QMainWindow):
             self.job_bar.setValue(0)
             self._set_job_status("machine.no_program")
         self._update_machine_ui()
+
+    def _on_controller_info(self, info: ControllerInfo) -> None:
+        self._controller_info = info
+        self._render_machine_info()
+        if self.prog is not None and self._last_issues is not None:
+            issues = check_program(
+                self.prog, self.part, self.params().cut_depth, travel=info.travel()
+            )
+            self._show_issues(issues)
+
+    def _render_machine_info(self) -> None:
+        info = self._controller_info
+        travel = info.travel()
+        if travel is None:
+            self.m_info.setText(info.version or "—")
+            return
+        x, y, z = (f"{v:g}" for v in travel)
+        self.m_info.setText(t("machine.info", ver=info.version or "GRBL", x=x, y=y, z=z))
 
     def _on_machine_status(self, st: MachineStatus) -> None:
         self.m_state.setText(st.state)

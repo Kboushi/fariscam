@@ -596,6 +596,7 @@ CHAPTERS["machine"] = {
       <li>选择<strong>波特率</strong>：115200 是 GRBL 默认值，适用于大多数控制板；FluidNC 一般也用 115200。其他可选 250000、230400、57600。</li>
       <li>点击 <strong>Connect</strong>。按钮会变成 \"Disconnect\"，读数开始刷新：<strong>State</strong>（Idle / Run / Hold / Alarm 等）、<strong>Position</strong>（X、Y、Z）和 <strong>Feed / S</strong>（实时进给和主轴转速）。</li>
     </ol>
+    <p>连接成功后，FarisCAM 会自动发送 <code>$I</code> 和 <code>$$</code>，把控制器的固件版本和真实行程（<code>$130</code> X、<code>$131</code> Y、<code>$132</code> Z）显示在 <strong>Controller</strong>（控制器）一行里；连接期间，仿真的软限位检查也会改用这台机器的真实行程，而不是默认的 300 mm。</p>
     <figure class="shot">
       <img src="{{P}}images/machine-panel.png" alt="FarisCAM 检查器 Machine 标签页">
       <figcaption><b>图 8-1</b>　Machine 标签页：端口选择和刷新、波特率与 Connect、实时读数、任务进度，以及运行 / 回零 / 清零 / 急停等按钮</figcaption>

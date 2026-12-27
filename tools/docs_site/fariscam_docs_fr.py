@@ -596,6 +596,7 @@ CHAPTERS["machine"] = {
       <li>Choisissez le <strong>débit (baud)</strong> : 115200 est le défaut de GRBL et convient à la plupart des cartes ; FluidNC utilise généralement 115200 aussi. Autres choix : 250000, 230400, 57600.</li>
       <li>Cliquez sur <strong>Connect</strong>. Le bouton devient « Disconnect » et les lectures s'actualisent : <strong>State</strong> (Idle / Run / Hold / Alarm…), <strong>Position</strong> (X, Y, Z) et <strong>Feed / S</strong> (avance et broche en direct).</li>
     </ol>
+    <p>Dès la connexion, FarisCAM envoie <code>$I</code> et <code>$$</code>. La version du firmware et la course réelle (<code>$130</code> X, <code>$131</code> Y, <code>$132</code> Z) s'affichent dans la ligne <strong>Controller</strong> ; pendant la connexion, le contrôle des limites logicielles du simulateur utilise ces valeurs réelles au lieu des 300 mm par défaut.</p>
     <figure class="shot">
       <img src="{{P}}images/machine-panel.png" alt="Onglet Machine de l'inspecteur FarisCAM">
       <figcaption><b>Fig. 8-1</b>　Onglet Machine : choix du port et rafraîchissement, débit et Connect, lectures en direct, progression du travail, puis boutons lancer / origine / remises à zéro / arrêt d'urgence</figcaption>
