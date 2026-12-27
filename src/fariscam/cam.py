@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import dataclass, field
-from math import ceil, hypot
+from math import atan2, ceil, hypot, pi, radians, tan
+
+from .geometry import loop_role
 
 Point = tuple[float, float]
 
@@ -18,6 +21,13 @@ class CamParams:
     tab_count: int = 4
     tab_width: float = 6.0
     tab_thickness: float = 0.8
+    entry: str = "ramp"  # "ramp" | "plunge"
+    ramp_angle: float = 5.0
+    lead_length: float = 1.0
+    pocket_depth: float = 2.0
+    pocket_stepover: float = 0.45
+    drill_peck: float = 1.0
+    arc_tolerance: float = 0.02
 
 
 @dataclass
@@ -27,6 +37,8 @@ class Move:
     y: float
     z: float
     f: float | None = None
+    arc: tuple[float, float] | None = None  # (I, J) offsets from start point
+    cw: bool = False
 
 
 @dataclass
@@ -86,6 +98,48 @@ def _tab_intervals(pts: list[Point], count: int, width: float) -> list[tuple[flo
     return [((k + 0.5) * spacing - half, (k + 0.5) * spacing + half) for k in range(count)]
 
 
+def _depths(total: float, step: float) -> list[float]:
+    step = max(step, 1e-6)
+    return [-min(total, i * step) for i in range(1, ceil(total / step - 1e-9) + 1)]
+
+
+def _dedupe(points: list[Point]) -> list[Point]:
+    out: list[Point] = []
+    for p in points:
+        if not out or hypot(p[0] - out[-1][0], p[1] - out[-1][1]) > 1e-9:
+            out.append(p)
+    return out
+
+
+def _closed_path(pts: list[Point], lead: float) -> tuple[list[Point], float, float, list[Point]]:
+    """Rotate a closed loop to start inside its longest segment.
+
+    Returns (path, loop_s0, loop_len, ref): path is the open polyline to trace
+    (with tangent lead-in/out of at most 45% of the longest segment), loop_s0 is
+    the arclength along path where the loop starts, loop_len its perimeter, and
+    ref the loop vertices ordered from the loop start (for tab placement).
+    """
+    n = len(pts)
+    best = max(
+        range(n),
+        key=lambda k: hypot(pts[(k + 1) % n][0] - pts[k][0], pts[(k + 1) % n][1] - pts[k][1]),
+    )
+    a, b = pts[best], pts[(best + 1) % n]
+    seg = hypot(b[0] - a[0], b[1] - a[1])
+    mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
+    rot = pts[best + 1 :] + pts[: best + 1]  # b ... a
+    loop_len = _perimeter(rot)
+    eff = min(max(lead, 0.0), 0.45 * seg)
+    if eff > 1e-9 and seg > 1e-9:
+        ux, uy = (b[0] - a[0]) / seg, (b[1] - a[1]) / seg
+        lead_in = (mx - ux * eff, my - uy * eff)
+        lead_out = (mx + ux * eff, my + uy * eff)
+        path = _dedupe([lead_in, (mx, my)] + rot + [(mx, my), lead_out])
+        return path, eff + seg / 2.0, loop_len, [(mx, my)] + rot
+    path = _dedupe(rot + [rot[0]])
+    return path, 0.0, loop_len, rot
+
+
 def _order_features(
     feats: list[tuple[str, list[Point], bool]],
 ) -> list[tuple[str, list[Point], bool]]:
@@ -109,71 +163,241 @@ def _order_features(
     return ordered
 
 
-def _emit_cut(
+def _rapid(moves: list[Move], st: list[float], x: float, y: float, z: float, safe_z: float) -> None:
+    """Move to (x, y, z) keeping any XY travel at safe height, then Z vertically."""
+    cx, cy, cz = st
+    if abs(cz - safe_z) > 1e-9:
+        moves.append(Move(True, cx, cy, safe_z))
+        cz = safe_z
+    if abs(cx - x) > 1e-9 or abs(cy - y) > 1e-9:
+        moves.append(Move(True, x, y, safe_z))
+        cx, cy = x, y
+    if abs(cz - z) > 1e-9:
+        moves.append(Move(True, x, y, z))
+        cz = z
+    st[:] = [cx, cy, cz]
+
+
+def _emit_path(
     moves: list[Move],
-    pts: list[Point],
-    closed: bool,
-    z: float,
-    plunge_f: float,
+    path: list[Point],
+    z_target: float,
+    z_start: float,
+    params: CamParams,
+    loop_s0: float,
     tabs: list[tuple[float, float]] | None,
     tab_z: float | None,
-    cur_xy: Point,
     cur_z: float,
-) -> tuple[Point, float]:
-    n = len(pts)
-    if not closed:
-        for p in pts[1:]:
-            moves.append(Move(False, p[0], p[1], cur_z))
-            cur_xy = p
-        return cur_xy, cur_z
-
-    seg_count = n
+) -> float:
+    """Trace path at depth z_target, entering from z_start (plunge or ramp)."""
+    total = 0.0
     cum = [0.0]
-    for i in range(seg_count):
-        a, b = pts[i], pts[(i + 1) % n]
-        cum.append(cum[-1] + hypot(b[0] - a[0], b[1] - a[1]))
-    bounds = sorted(v for iv in (tabs or []) for v in iv)
+    for a, b in zip(path, path[1:]):
+        total += hypot(b[0] - a[0], b[1] - a[1])
+        cum.append(total)
+    if total <= 1e-12:
+        return cur_z
+    ramp_len = 0.0
+    drop = z_start - z_target
+    if params.entry == "ramp" and drop > 1e-9:
+        ang = radians(max(params.ramp_angle, 0.5))
+        ramp_len = min(drop / tan(ang), total)
+    feed = params.feed_rate
+    plunge_f = params.plunge_rate
+    bounds: list[tuple[float, float]] = []
+    crit = set(cum)
+    if ramp_len > 0:
+        crit.add(ramp_len)
+    if tabs and tab_z is not None:
+        for t0, t1 in tabs:
+            s0 = min(max(loop_s0 + t0, 0.0), total)
+            s1 = min(max(loop_s0 + t1, 0.0), total)
+            if s1 > s0:
+                bounds.append((s0, s1))
+                crit.add(s0)
+                crit.add(s1)
+    cs = sorted(crit)
 
-    def z_at(sv: float) -> float:
-        if tabs and tab_z is not None:
-            for s0, s1 in tabs:
-                if s0 <= sv <= s1:
-                    return max(z, tab_z)
-        return z
+    def z_descent(s: float) -> float:
+        if ramp_len <= 0:
+            return z_target
+        return z_start + (z_target - z_start) * min(1.0, s / ramp_len)
 
-    for i in range(seg_count):
-        a, b = pts[i], pts[(i + 1) % n]
-        s0, s1 = cum[i], cum[i + 1]
-        seg_len = s1 - s0
-        if seg_len <= 1e-12:
+    def point_at(s: float) -> Point:
+        k = bisect_right(cum, s) - 1
+        if k >= len(path) - 1:
+            return path[-1]
+        a, b = path[k], path[k + 1]
+        span = cum[k + 1] - cum[k]
+        t = 0.0 if span <= 1e-12 else (s - cum[k]) / span
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+    cz = cur_z
+    for i in range(len(cs) - 1):
+        sa, sb = cs[i], cs[i + 1]
+        if sb - sa < 1e-12:
             continue
-        cuts = [s0] + [bv for bv in bounds if s0 < bv < s1] + [s1]
-        for j in range(len(cuts) - 1):
-            sa, sb = cuts[j], cuts[j + 1]
-            zn = z_at((sa + sb) / 2.0)
-            t = (sb - s0) / seg_len
-            px = a[0] + (b[0] - a[0]) * t
-            py = a[1] + (b[1] - a[1]) * t
-            if abs(zn - cur_z) > 1e-9:
-                moves.append(Move(False, px, py, cur_z))
-                moves.append(Move(False, px, py, zn, plunge_f))
-                cur_z = zn
-            else:
-                moves.append(Move(False, px, py, cur_z))
-            cur_xy = (px, py)
-    return cur_xy, cur_z
+        za = z_descent(sa)
+        zb = z_descent(sb)
+        if bounds and tab_z is not None and any(a <= (sa + sb) / 2.0 <= b for a, b in bounds):
+            za = max(za, tab_z)
+            zb = max(zb, tab_z)
+        pa, pb = point_at(sa), point_at(sb)
+        if abs(za - cz) > 1e-9:
+            moves.append(Move(False, pa[0], pa[1], za, plunge_f))
+            cz = za
+        moves.append(Move(False, pb[0], pb[1], zb, feed))
+        cz = zb
+    return cz
+
+
+def _cut_path(
+    moves: list[Move],
+    st: list[float],
+    path: list[Point],
+    loop_s0: float,
+    params: CamParams,
+    depths: list[float],
+    tabs: list[tuple[float, float]] | None = None,
+    tab_z: float | None = None,
+) -> None:
+    z_prev = 0.0
+    for z in depths:
+        _rapid(moves, st, path[0][0], path[0][1], z_prev, params.safe_z)
+        pass_tabs = tabs if (tabs and tab_z is not None and z <= tab_z + 1e-9) else None
+        cz = _emit_path(moves, path, z, z_prev, params, loop_s0, pass_tabs, tab_z, st[2])
+        st[:] = [path[-1][0], path[-1][1], cz]
+        moves.append(Move(True, path[-1][0], path[-1][1], params.safe_z))
+        st[2] = params.safe_z
+        z_prev = z
+
+
+def _emit_drill(moves: list[Move], st: list[float], x: float, y: float, depth: float, params: CamParams) -> None:
+    safe = params.safe_z
+    _rapid(moves, st, x, y, 0.0, safe)
+    peck = max(params.drill_peck, 0.1)
+    z = 0.0
+    while z > -depth + 1e-9:
+        nz = max(z - peck, -depth)
+        moves.append(Move(False, x, y, nz, params.plunge_rate))
+        st[2] = nz
+        if nz > -depth + 1e-9:
+            moves.append(Move(True, x, y, 0.0))
+            st[2] = 0.0
+        z = nz
+    moves.append(Move(True, x, y, safe))
+    st[2] = safe
+
+
+def _pocket_region(part):
+    """Return (region, island_ids): pocket area minus islands, plus ids of loops kept standing."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+
+    pockets = []
+    for loop in part.loops:
+        if loop.closed and loop_role(loop) == "pocket" and len(loop.points) >= 3:
+            poly = Polygon(loop.points)
+            pockets.append(poly if poly.is_valid else poly.buffer(0))
+    if not pockets:
+        return None, set()
+    region = unary_union(pockets)
+    islands = []
+    island_ids = set()
+    for loop in part.loops:
+        if loop.closed and loop_role(loop) != "pocket" and len(loop.points) >= 3:
+            poly = Polygon(loop.points)
+            poly = poly if poly.is_valid else poly.buffer(0)
+            if not poly.is_empty and region.contains(poly.representative_point()):
+                islands.append(poly)
+                island_ids.add(id(loop))
+    if islands:
+        region = region.difference(unary_union(islands))
+    return region, island_ids
+
+
+def _rings(geom) -> list[list[Point]]:
+    if geom.geom_type == "Polygon":
+        polys = [geom]
+    elif geom.geom_type in ("MultiPolygon", "GeometryCollection"):
+        polys = [g for g in geom.geoms if g.geom_type == "Polygon"]
+    else:
+        return []
+    out: list[list[Point]] = []
+    for p in polys:
+        out.append([(x, y) for x, y in p.exterior.coords[:-1]])
+        for it in p.interiors:
+            out.append([(x, y) for x, y in it.coords[:-1]])
+    return out
+
+
+def _drill_centers(part) -> list[Point]:
+    from shapely.geometry import Polygon
+
+    out: list[Point] = []
+    for loop in part.loops:
+        if loop.closed and loop_role(loop) == "drill" and len(loop.points) >= 3:
+            poly = Polygon(loop.points)
+            if not poly.is_valid:
+                poly = poly.buffer(0)
+            if poly.is_empty:
+                continue
+            c = poly.centroid
+            if not poly.contains(c):
+                c = poly.representative_point()
+            out.append((c.x, c.y))
+    return out
 
 
 def generate_toolpath(part, params: CamParams) -> Toolpath:
     r = params.tool_diameter / 2.0
-    step = max(params.step_down, 1e-6)
-    depths = [-min(params.cut_depth, i * step) for i in range(1, ceil(params.cut_depth / step - 1e-9) + 1)]
-
     tp = Toolpath()
+    moves = tp.moves
+    st: list[float] = [0.0, 0.0, params.safe_z]
+    safe = params.safe_z
+
+    # 1. drills (nearest-neighbour order)
+    remaining = list(_drill_centers(part))
+    while remaining:
+        idx = min(
+            range(len(remaining)),
+            key=lambda k: hypot(remaining[k][0] - st[0], remaining[k][1] - st[1]),
+        )
+        x, y = remaining.pop(idx)
+        _emit_drill(moves, st, x, y, params.cut_depth, params)
+
+    # 2. pockets: concentric rings from the inside out
+    region, island_ids = _pocket_region(part)
+    if region is not None and not region.is_empty:
+        stepover = max(params.pocket_stepover, 0.05) * params.tool_diameter
+        levels = []
+        g = region.buffer(-r, quad_segs=8)
+        guard = 0
+        while not g.is_empty and guard < 500:
+            levels.append(g)
+            g = g.buffer(-stepover, quad_segs=8)
+            guard += 1
+        if not levels:
+            tp.warnings.append(f"pocket skipped: too small for ⌀{params.tool_diameter:g} mm tool")
+        else:
+            rings: list[list[Point]] = []
+            for g in reversed(levels):
+                for ring in _rings(g):
+                    if len(ring) >= 3:
+                        rings.append(ring)
+            depths = _depths(params.pocket_depth, params.step_down)
+            for ring in rings:
+                path, loop_s0, _len, _ref = _closed_path(ring, params.lead_length)
+                # rotate ring so the nearest point to the tool is not required; keep deterministic
+                _cut_path(moves, st, path, loop_s0, params, depths)
+
+    # 3. through-cuts and open lines
     feats: list[tuple[str, list[Point], bool]] = []
     for loop in part.loops:
-        if loop.kind == "open":
+        if not loop.closed:
             feats.append(("open", list(loop.points), False))
+            continue
+        if loop_role(loop) in ("pocket", "drill") or id(loop) in island_ids:
             continue
         pts = _offset_loop(loop.kind, loop.points, r)
         if len(pts) < 3:
@@ -182,45 +406,189 @@ def generate_toolpath(part, params: CamParams) -> Toolpath:
         feats.append((loop.kind, pts, True))
 
     ordered = _order_features(feats)
-    moves = tp.moves
-    cur_xy: Point = (0.0, 0.0)
-    cur_z = params.safe_z
     tab_z = -(params.cut_depth - params.tab_thickness) if params.tab_thickness > 0 else None
-
+    depths = _depths(params.cut_depth, params.step_down)
     for kind, pts, closed in ordered:
         if closed:
-            idx = min(range(len(pts)), key=lambda i: hypot(pts[i][0] - cur_xy[0], pts[i][1] - cur_xy[1]))
-            pts = pts[idx:] + pts[:idx]
-        elif hypot(pts[-1][0] - cur_xy[0], pts[-1][1] - cur_xy[1]) < hypot(
-            pts[0][0] - cur_xy[0], pts[0][1] - cur_xy[1]
-        ):
+            path, loop_s0, _len, ref = _closed_path(pts, params.lead_length)
+            tabs = None
+            if kind == "outer" and tab_z is not None and params.tab_count > 0 and params.tab_width > 0:
+                tabs = _tab_intervals(ref, params.tab_count, params.tab_width)
+            _cut_path(moves, st, path, loop_s0, params, depths, tabs, tab_z)
+            continue
+        if len(pts) < 2:
+            continue
+        if hypot(pts[-1][0] - st[0], pts[-1][1] - st[1]) < hypot(pts[0][0] - st[0], pts[0][1] - st[1]):
             pts = pts[::-1]
-
-        tabs = None
-        if closed and kind == "outer" and tab_z is not None and params.tab_count > 0 and params.tab_width > 0:
-            tabs = _tab_intervals(pts, params.tab_count, params.tab_width)
-
-        for z in depths:
-            x0, y0 = pts[0]
-            if cur_z < params.safe_z - 1e-9:
-                moves.append(Move(True, cur_xy[0], cur_xy[1], params.safe_z))
-                cur_z = params.safe_z
-            moves.append(Move(True, x0, y0, cur_z))
-            cur_xy = (x0, y0)
-            moves.append(Move(False, x0, y0, z, params.plunge_rate))
-            cur_z = z
-            pass_tabs = tabs if (tabs and tab_z is not None and z <= tab_z + 1e-9) else None
-            cur_xy, cur_z = _emit_cut(
-                moves, pts, closed, z, params.plunge_rate, pass_tabs, tab_z, cur_xy, cur_z
+        path = _dedupe(list(pts))
+        if len(path) < 2:
+            continue
+        lead = min(max(params.lead_length, 0.0), 0.45 * hypot(path[1][0] - path[0][0], path[1][1] - path[0][1]))
+        if lead > 1e-9:
+            d0 = hypot(path[1][0] - path[0][0], path[1][1] - path[0][1])
+            u0x, u0y = (path[1][0] - path[0][0]) / d0, (path[1][1] - path[0][1]) / d0
+            d1 = hypot(path[-1][0] - path[-2][0], path[-1][1] - path[-2][1])
+            u1x, u1y = (path[-1][0] - path[-2][0]) / d1, (path[-1][1] - path[-2][1]) / d1
+            path = _dedupe(
+                [(path[0][0] - u0x * lead, path[0][1] - u0y * lead)]
+                + path
+                + [(path[-1][0] + u1x * lead, path[-1][1] + u1y * lead)]
             )
-        moves.append(Move(True, cur_xy[0], cur_xy[1], params.safe_z))
-        cur_z = params.safe_z
-
+        _cut_path(moves, st, path, 0.0, params, depths)
     return tp
 
 
 def _sanitize_comment(text: str) -> str:
     return "".join(ch if ch not in "()\r\n" else " " for ch in text)
+
+
+def _circumcircle(a: Point, b: Point, c: Point) -> tuple[float, float, float] | None:
+    ax, ay = a
+    bx, by = b
+    cx, cy = c
+    d = 2.0 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(d) < 1e-12:
+        return None
+    a2 = ax * ax + ay * ay
+    b2 = bx * bx + by * by
+    c2 = cx * cx + cy * cy
+    ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d
+    uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d
+    return ux, uy, hypot(ax - ux, ay - uy)
+
+
+def _lsq_circle(pts: list[Point]) -> tuple[float, float, float] | None:
+    """Least-squares circle fit (Kasa) through pts."""
+    n = len(pts)
+    sx = sy = sxx = syy = sxy = sxz = syz = sz = 0.0
+    for x, y in pts:
+        z = x * x + y * y
+        sx += x
+        sy += y
+        sxx += x * x
+        syy += y * y
+        sxy += x * y
+        sxz += x * z
+        syz += y * z
+        sz += z
+    # solve [sxx sxy sx; sxy syy sy; sx sy n] * [a b c]^T = [sxz syz sz]^T
+    m = [[sxx, sxy, sx, -sxz], [sxy, syy, sy, -syz], [sx, sy, float(n), -sz]]
+    for col in range(3):
+        piv = max(range(col, 3), key=lambda r: abs(m[r][col]))
+        if abs(m[piv][col]) < 1e-12:
+            return None
+        m[col], m[piv] = m[piv], m[col]
+        pv = m[col][col]
+        m[col] = [v / pv for v in m[col]]
+        for r in range(3):
+            if r != col and abs(m[r][col]) > 0.0:
+                f = m[r][col]
+                m[r] = [v - f * w for v, w in zip(m[r], m[col])]
+    a, b, c = m[0][3], m[1][3], m[2][3]
+    cx, cy = -a / 2.0, -b / 2.0
+    r2 = cx * cx + cy * cy - c
+    if r2 <= 0:
+        return None
+    return cx, cy, r2**0.5
+
+
+def _fit_arcs(moves: list[Move], tol: float) -> list[Move]:
+    """Replace runs of straight cutting moves lying on a circle by G2/G3 arcs."""
+    out: list[Move] = []
+    n = len(moves)
+    i = 0
+    while i < n:
+        mv = moves[i]
+        if (
+            i == 0
+            or mv.travel
+            or mv.arc is not None
+            or mv.f is None
+            or hypot(mv.x - moves[i - 1].x, mv.y - moves[i - 1].y) <= 1e-9
+        ):
+            out.append(mv)
+            i += 1
+            continue
+        f0, z0 = mv.f, mv.z
+        pts: list[Point] = [(moves[i - 1].x, moves[i - 1].y)]
+        k = i
+        while k < n:
+            m = moves[k]
+            if m.travel or m.arc is not None or m.f != f0 or abs(m.z - z0) > 1e-9:
+                break
+            if hypot(m.x - pts[-1][0], m.y - pts[-1][1]) <= 1e-9:
+                break
+            pts.append((m.x, m.y))
+            k += 1
+        if len(pts) < 3:
+            out.extend(moves[i:k])
+            i = k
+            continue
+        a = 0
+        while a < len(pts) - 1:
+            best: tuple[int, float, float, bool] | None = None
+            if a + 3 < len(pts):
+                circ = _circumcircle(pts[a], pts[a + 1], pts[a + 2])
+                if circ is not None and circ[2] <= 5000.0:
+                    cx, cy, r = circ
+                    cr = (pts[a + 1][0] - pts[a][0]) * (pts[a + 2][1] - pts[a + 1][1]) - (
+                        pts[a + 1][1] - pts[a][1]
+                    ) * (pts[a + 2][0] - pts[a + 1][0])
+                    if abs(cr) > 1e-9:
+                        ccw = cr > 0
+                        ang_prev = atan2(pts[a][1] - cy, pts[a][0] - cx)
+                        total = 0.0
+                        b = a
+                        while b + 1 < len(pts):
+                            p = pts[b + 1]
+                            if abs(hypot(p[0] - cx, p[1] - cy) - r) > tol:
+                                break
+                            ang = atan2(p[1] - cy, p[0] - cx)
+                            dlt = ang - ang_prev
+                            while dlt > pi:
+                                dlt -= 2 * pi
+                            while dlt < -pi:
+                                dlt += 2 * pi
+                            if ccw:
+                                if dlt <= 1e-7:
+                                    break
+                                step = dlt
+                            else:
+                                if dlt >= -1e-7:
+                                    break
+                                step = -dlt
+                            if total + step > 2 * pi - 0.05:
+                                break
+                            total += step
+                            ang_prev = ang
+                            b += 1
+                        if b >= a + 3:
+                            refit = _lsq_circle(pts[a : b + 1])
+                            if refit is not None and all(
+                                abs(hypot(q[0] - refit[0], q[1] - refit[1]) - refit[2]) <= tol
+                                for q in pts[a : b + 1]
+                            ):
+                                cx, cy = refit[0], refit[1]
+                                best = (b, cx, cy, not ccw)
+            if best is None:
+                out.append(Move(False, pts[a + 1][0], pts[a + 1][1], z0, f0))
+                a += 1
+            else:
+                b, cx, cy, cw = best
+                out.append(
+                    Move(
+                        False,
+                        pts[b][0],
+                        pts[b][1],
+                        z0,
+                        f0,
+                        (cx - pts[a][0], cy - pts[a][1]),
+                        cw,
+                    )
+                )
+                a = b
+        i = k
+    return out
 
 
 def to_gcode(tp: Toolpath, params: CamParams, title: str = "") -> str:
@@ -239,13 +607,29 @@ def to_gcode(tp: Toolpath, params: CamParams, title: str = "") -> str:
         f"M3 S{params.spindle_rpm}",
         f"G0 Z{params.safe_z + 0.0:.3f}",
     ]
+    moves = tp.moves
+    if params.arc_tolerance and params.arc_tolerance > 0:
+        moves = _fit_arcs(moves, params.arc_tolerance)
     cx = cy = cz = None
     cf = None
-    for mv in tp.moves:
+    for mv in moves:
         x = round(mv.x, 3) + 0.0
         y = round(mv.y, 3) + 0.0
         z = round(mv.z, 3) + 0.0
         words: list[str] = []
+        if mv.arc is not None and not mv.travel:
+            i_off = round(mv.arc[0], 3) + 0.0
+            j_off = round(mv.arc[1], 3) + 0.0
+            words.append(f"X{x:.3f}")
+            words.append(f"Y{y:.3f}")
+            words.append(f"I{i_off:.3f}")
+            words.append(f"J{j_off:.3f}")
+            if mv.f is not None and (cf is None or abs(mv.f - cf) > 1e-9):
+                words.append(f"F{mv.f:g}")
+                cf = mv.f
+            lines.append(("G2 " if mv.cw else "G3 ") + " ".join(words))
+            cx, cy, cz = x, y, z
+            continue
         if cx is None or abs(x - cx) > 1e-9:
             words.append(f"X{x:.3f}")
         if cy is None or abs(y - cy) > 1e-9:

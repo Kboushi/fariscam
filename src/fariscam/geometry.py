@@ -9,6 +9,16 @@ class Loop:
     points: list[tuple[float, float]]
     closed: bool
     kind: str = "open"  # outer | hole | island | open
+    layer: str = "0"
+
+
+def loop_role(loop: Loop) -> str:
+    up = loop.layer.upper()
+    if up.startswith("POCKET"):
+        return "pocket"
+    if up.startswith("DRILL"):
+        return "drill"
+    return "cut"
 
 
 @dataclass
@@ -74,7 +84,8 @@ def load_dxf(filename: str, chord_tol: float = 0.05) -> Part:
             closed = sp.is_closed
             if closed and len(pts) > 1 and _near(pts[0], pts[-1]):
                 pts.pop()
-            loops.append(Loop(pts, closed))
+            layer = str(entity.dxf.get("layer", "0"))
+            loops.append(Loop(pts, closed, layer=layer))
     _classify(loops)
     return Part(loops, source=filename)
 

@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QProgressBar,
     QPushButton,
+    QScrollArea,
     QSlider,
     QSpinBox,
     QTabWidget,
@@ -226,6 +227,10 @@ class MainWindow(QMainWindow):
         self.del_preset_btn.setToolTip(t("cam.delete_tip"))
         for key, label in self._spin_labels:
             label.setText(t(key))
+        self.entry_label.setText(t("cam.entry"))
+        self.entry_combo.setItemText(0, t("cam.entry.ramp"))
+        self.entry_combo.setItemText(1, t("cam.entry.plunge"))
+        self.layer_hint.setText(t("cam.layer_hint"))
         self.show_path_cb.setText(t("cam.show_preview"))
         self.export_btn.setText(t("toolbar.export"))
 
@@ -386,6 +391,12 @@ class MainWindow(QMainWindow):
         form.setVerticalSpacing(7)
         self._spins: dict[str, QDoubleSpinBox | QSpinBox] = {}
         self._spin_labels: list[tuple[str, QLabel]] = []
+        self.entry_label = QLabel()
+        self.entry_combo = QComboBox()
+        self.entry_combo.addItem("", "ramp")
+        self.entry_combo.addItem("", "plunge")
+        self.entry_combo.currentIndexChanged.connect(self._refresh_toolpath)
+        form.addRow(self.entry_label, self.entry_combo)
         specs = [
             ("tool_diameter", "cam.tool_diameter", 3.0, 0.5, 12.0, 0.5, 2),
             ("cut_depth", "cam.cut_depth", 3.0, 0.5, 50.0, 0.5, 2),
@@ -397,6 +408,12 @@ class MainWindow(QMainWindow):
             ("tab_count", "cam.tabs", 4, 0, 12, 1, 0),
             ("tab_width", "cam.tab_width", 6.0, 1.0, 30.0, 0.5, 1),
             ("tab_thickness", "cam.tab_thickness", 0.8, 0.0, 5.0, 0.1, 2),
+            ("ramp_angle", "cam.ramp_angle", 5.0, 0.5, 45.0, 0.5, 1),
+            ("lead_length", "cam.lead_length", 1.0, 0.0, 10.0, 0.5, 1),
+            ("arc_tolerance", "cam.arc_tolerance", 0.02, 0.0, 0.2, 0.01, 2),
+            ("pocket_depth", "cam.pocket_depth", 2.0, 0.5, 50.0, 0.5, 2),
+            ("pocket_stepover_pct", "cam.pocket_stepover", 45, 5, 95, 5, 0),
+            ("drill_peck", "cam.drill_peck", 1.0, 0.2, 10.0, 0.2, 1),
         ]
         for key, label_key, val, lo, hi, step, dec in specs:
             if isinstance(val, int):
@@ -417,6 +434,10 @@ class MainWindow(QMainWindow):
             self._spin_labels.append((label_key, label))
             form.addRow(label, sb)
         layout.addLayout(form)
+        self.layer_hint = QLabel()
+        self.layer_hint.setWordWrap(True)
+        self.layer_hint.setObjectName("hintLabel")
+        layout.addWidget(self.layer_hint)
         self._reload_presets()
 
         self.show_path_cb = QCheckBox()
@@ -429,8 +450,12 @@ class MainWindow(QMainWindow):
         self.export_btn.clicked.connect(self.export_gcode)
         layout.addWidget(self.export_btn)
         layout.addStretch(1)
-
-        self._cam_panel = panel
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(panel)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._cam_panel = scroll
 
     def _build_sim_bar(self) -> None:
         bar = QWidget()
@@ -882,6 +907,13 @@ class MainWindow(QMainWindow):
             tab_count=int(s["tab_count"].value()),
             tab_width=s["tab_width"].value(),
             tab_thickness=s["tab_thickness"].value(),
+            entry=self.entry_combo.currentData() or "ramp",
+            ramp_angle=s["ramp_angle"].value(),
+            lead_length=s["lead_length"].value(),
+            pocket_depth=s["pocket_depth"].value(),
+            pocket_stepover=s["pocket_stepover_pct"].value() / 100.0,
+            drill_peck=s["drill_peck"].value(),
+            arc_tolerance=s["arc_tolerance"].value(),
         )
 
     def _reload_presets(self, select: str | None = None) -> None:
@@ -912,10 +944,16 @@ class MainWindow(QMainWindow):
         if params is None:
             return
         for key, sb in self._spins.items():
-            val = getattr(params, key)
+            if key == "pocket_stepover_pct":
+                val = params.pocket_stepover * 100.0
+            else:
+                val = getattr(params, key)
             sb.blockSignals(True)
             sb.setValue(val)
             sb.blockSignals(False)
+        self.entry_combo.blockSignals(True)
+        self.entry_combo.setCurrentIndex(max(0, self.entry_combo.findData(params.entry)))
+        self.entry_combo.blockSignals(False)
         self._refresh_toolpath()
 
     def _save_preset(self) -> None:

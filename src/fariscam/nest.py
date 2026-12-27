@@ -68,14 +68,14 @@ def split_part(part: Part) -> list[Part]:
 
     outers = [l for l in part.loops if l.kind == "outer"]
     if not outers:
-        return [Part([Loop(list(l.points), l.closed, l.kind) for l in part.loops], part.source)]
+        return [Part([Loop(list(l.points), l.closed, l.kind, l.layer) for l in part.loops], part.source)]
     if len(outers) == 1:
-        return [Part([Loop(list(l.points), l.closed, l.kind) for l in part.loops], part.source)]
+        return [Part([Loop(list(l.points), l.closed, l.kind, l.layer) for l in part.loops], part.source)]
     polys = []
     for loop in outers:
         poly = Polygon(loop.points)
         polys.append(poly if poly.is_valid else poly.buffer(0))
-    units = [Part([Loop(list(o.points), o.closed, "outer")], part.source) for o in outers]
+    units = [Part([Loop(list(o.points), o.closed, "outer", o.layer)], part.source) for o in outers]
     order = sorted(range(len(outers)), key=lambda i: polys[i].area)
     for loop in part.loops:
         if loop.kind == "outer":
@@ -84,7 +84,7 @@ def split_part(part: Part) -> list[Part]:
         owner = next((i for i in order if polys[i].contains(pt)), None)
         if owner is None:
             owner = min(range(len(outers)), key=lambda i: polys[i].distance(pt))
-        units[owner].loops.append(Loop(list(loop.points), loop.closed, loop.kind))
+        units[owner].loops.append(Loop(list(loop.points), loop.closed, loop.kind, loop.layer))
     return units
 
 
@@ -102,12 +102,12 @@ def _transform(
     if not rotate:
         dx, dy = px - x0, py - y0
         for loop in unit.loops:
-            loops.append(Loop([(x + dx, y + dy) for x, y in loop.points], loop.closed, loop.kind))
+            loops.append(Loop([(x + dx, y + dy) for x, y in loop.points], loop.closed, loop.kind, loop.layer))
     else:
         # 90° CCW: (x, y) -> (-y, x), bbox min becomes (-y1, x0)
         dx, dy = px + y1, py - x0
         for loop in unit.loops:
-            loops.append(Loop([(-y + dx, x + dy) for x, y in loop.points], loop.closed, loop.kind))
+            loops.append(Loop([(-y + dx, x + dy) for x, y in loop.points], loop.closed, loop.kind, loop.layer))
     return Part(loops, unit.source)
 
 
