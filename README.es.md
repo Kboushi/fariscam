@@ -18,7 +18,7 @@ FarisCAM es una aplicación de escritorio CAM 2D para macOS dedicada al corte de
 - **Simulador y comprobaciones:** reproducción con play, pausa, paso a paso, desplazamiento del deslizador, velocidad de 1× a 300× y marcador de herramienta en vivo. Las comprobaciones detectan excesos de límites suaves, movimientos rápidos que cruzan la pieza, cortes por debajo de la chapa, cortes al aire y corte antes de encender el husillo.
 - **Control de máquina GRBL / FluidNC:** conexión por USB serie, envío de trabajos con control de flujo por conteo de caracteres de GRBL 1.1, estado, posición, avance y progreso en vivo, pausa / reanudar, origen ($H), puesta a cero de XY y Z, parada de emergencia E-STOP (reinicio por software) y desbloqueo ($X).
 - **Aspecto macOS:** los modos claro y oscuro siguen al sistema, con una paleta refinada de crema, burdeos y dorado y una barra de menús nativa.
-- **Interfaz en seis idiomas:** 简体中文, English, العربية (de derecha a izquierda), Deutsch, Français y Español. En el primer inicio, FarisCAM usa el idioma de macOS si está disponible; si no, usa inglés. El idioma elegido manualmente se recuerda.
+- **Interfaz en seis idiomas:** 简体中文, English, العربية (de derecha a izquierda), Deutsch, Français y Español. FarisCAM sigue de forma predeterminada el idioma de macOS y usa inglés si no es uno de los seis admitidos; puedes cambiar de idioma en cualquier momento en Ver → Idioma y tu elección manual se recuerda.
 
 ## Descarga e instalación
 
@@ -28,7 +28,7 @@ Hay un único DMG de instalación, con el texto de ayuda en inglés en la ventan
 
 1. Abre `FarisCAM-0.1.0-arm64.dmg`.
 2. Arrastra **FarisCAM** a la carpeta **Applications** y expulsa la imagen de disco.
-3. Abre FarisCAM desde Launchpad o Aplicaciones. En el primer inicio elige el idioma y pulsa **Continue**.
+3. Abre FarisCAM desde Launchpad o Aplicaciones. La interfaz sigue el idioma de macOS (inglés si no es compatible); cámbialo en cualquier momento en Ver → Idioma.
 
 Si macOS muestra un aviso como **«Apple could not verify ‘FarisCAM’ is free of malware…»**, pulsa **Done** (no pulses **Move to Trash**). Ocurre porque la aplicación tiene firma ad hoc y no está notarizada por Apple, no porque se haya detectado malware. Con FarisCAM en Applications, ejecuta en Terminal el siguiente comando para quitar la marca de cuarentena y vuelve a abrir la aplicación:
 

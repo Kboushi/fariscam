@@ -18,7 +18,7 @@ FarisCAM est une application de bureau CAO/FAO 2D (CAM) pour macOS dédiée à l
 - **Simulateur et vérifications :** lecture avec lecture, pause, pas à pas, déplacement du curseur, vitesse de 1× à 300× et marqueur d'outil en direct. Les vérifications signalent les dépassements de limites logicielles, les déplacements rapides traversant la pièce, les coupes sous la tôle, les coupes dans le vide et la découpe avant mise en marche de la broche.
 - **Contrôle machine GRBL / FluidNC :** connexion via USB série, envoi des programmes avec le contrôle de flux par comptage de caractères GRBL 1.1, suivi en direct de l'état, de la position, de l'avance et de la progression, puis pause / reprise, prise d'origine ($H), remise à zéro XY et Z, arrêt d'urgence E-STOP (réinitialisation logicielle) et déverrouillage ($X).
 - **Apparence macOS :** les thèmes clair et sombre suivent le système, avec une palette raffinée crème, bordeaux et or, et une barre de menus native.
-- **Interface en six langues :** 简体中文, English, العربية (de droite à gauche), Deutsch, Français et Español. Au premier lancement, FarisCAM utilise la langue de macOS si elle est prise en charge, sinon l'anglais ; la langue choisie manuellement est mémorisée.
+- **Interface en six langues :** 简体中文, English, العربية (de droite à gauche), Deutsch, Français et Español. Par défaut, FarisCAM suit la langue de macOS et utilise l'anglais si elle ne fait pas partie des six langues prises en charge ; vous pouvez changer de langue à tout moment dans Affichage → Langue, et votre choix manuel est mémorisé.
 
 ## Téléchargement et installation
 
@@ -28,7 +28,7 @@ Il n'y a qu'un seul DMG d'installation, avec un texte d'aide en anglais dans la 
 
 1. Ouvrez `FarisCAM-0.1.0-arm64.dmg`.
 2. Glissez **FarisCAM** dans le dossier **Applications**, puis éjectez l'image disque.
-3. Lancez FarisCAM depuis Launchpad ou Applications. Au premier lancement, choisissez la langue puis cliquez sur **Continue**.
+3. Lancez FarisCAM depuis Launchpad ou Applications. L'interface suit la langue de macOS (l'anglais si elle n'est pas prise en charge) ; changez-la à tout moment dans Affichage → Langue.
 
 Si macOS affiche un avertissement du type **« Apple could not verify ‘FarisCAM’ is free of malware… »**, cliquez sur **Done** (sans cliquer sur **Move to Trash**). Cela vient du fait que l'application est signée de façon ad hoc et non notariée par Apple, et non d'une détection de logiciel malveillant. Une fois FarisCAM placé dans Applications, exécutez la commande suivante dans le Terminal pour retirer l'attribut de quarantaine, puis rouvrez l'application :
 

@@ -18,7 +18,7 @@ FarisCAM ist eine Desktop-2D-CAM-Anwendung für macOS zum CNC-Blechzuschnitt, en
 - **Simulator und Prüfungen:** Wiedergabe mit Abspielen, Pause, Einzelschritt, Scrubben, 1×–300× Geschwindigkeit und Live-Werkzeugmarker. Prüfungen melden Soft-Limit-Überschreitungen, Eilgänge durch das Werkstück, Schnitte unterhalb des Blechs, Schnitte in der Luft und Schneiden bei ausgeschalteter Spindel.
 - **GRBL-/FluidNC-Maschinensteuerung:** Verbindung über USB-Serie, Job-Streaming mit GRBL-1.1-Zeichenzähl-Flusskontrolle, Live-Anzeige von Maschinenstatus, Position, Vorschub und Fortschritt sowie Pause / Fortsetzen, Referenzfahrt ($H), XY- und Z-Nullung, E-STOP-Soft-Reset und Entriegeln ($X).
 - **macOS-Optik:** Helles und dunkles Erscheinungsbild folgen dem System, mit einer edlen Palette aus Creme, Burgunder und Gold und einer nativen Menüleiste.
-- **Oberfläche in sechs Sprachen:** 简体中文, English, العربية (von rechts nach links), Deutsch, Français und Español. Beim ersten Start übernimmt FarisCAM die macOS-Systemsprache, wenn sie unterstützt wird, sonst Englisch; eine manuell gewählte Sprache wird gespeichert.
+- **Oberfläche in sechs Sprachen:** 简体中文, English, العربية (von rechts nach links), Deutsch, Français und Español. FarisCAM folgt standardmäßig Ihrer macOS-Systemsprache und verwendet Englisch, wenn sie keine dieser sechs Sprachen ist; Sie können die Sprache jederzeit unter Darstellung → Sprache wechseln — eine manuelle Auswahl wird gespeichert.
 
 ## Download und Installation
 
@@ -28,7 +28,7 @@ Es gibt ein Installations-DMG; der Hinweistext im Installationsfenster ist engli
 
 1. Öffnen Sie `FarisCAM-0.1.0-arm64.dmg`.
 2. Ziehen Sie **FarisCAM** in den Ordner **Applications** und werfen Sie das Disk-Image aus.
-3. Starten Sie FarisCAM über Launchpad oder Programme. Beim ersten Start wählen Sie die Sprache und klicken auf **Continue**.
+3. Starten Sie FarisCAM über Launchpad oder Programme. Die Oberfläche folgt Ihrer macOS-Sprache (Englisch bei nicht unterstützter Sprache); ändern Sie sie jederzeit unter Darstellung → Sprache.
 
 Wenn macOS eine Warnung wie **„Apple could not verify ‘FarisCAM’ is free of malware…“** anzeigt, klicken Sie auf **Done** (nicht auf **Move to Trash**). Das liegt daran, dass die App nur ad-hoc signiert und nicht von Apple notarisiert ist — es wurde keine Malware gefunden. Führen Sie mit FarisCAM in Applications im Terminal den folgenden Befehl aus, um das Quarantäne-Flag zu entfernen, und öffnen Sie die App danach erneut:
 

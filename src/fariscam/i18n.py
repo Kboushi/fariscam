@@ -624,24 +624,6 @@ _STRINGS: dict[str, tuple[str, str, str, str, str, str]] = {
         "Nom du préréglage :",
         "Nombre del preajuste:",
     ),
-    # Language dialog
-    "lang.title": (
-        "选择界面语言",
-        "Choose language",
-        "اختر اللغة",
-        "Sprache wählen",
-        "Choisir la langue",
-        "Elegir idioma",
-    ),
-    "lang.hint": (
-        "选择界面语言，之后可在「视图 → 语言」中随时更改。",
-        "Choose your interface language. You can change it anytime in View → Language.",
-        "اختر لغة الواجهة. يمكنك تغييرها في أي وقت من عرض → اللغة.",
-        "Wählen Sie die Sprache der Oberfläche. Sie können sie jederzeit unter Darstellung → Sprache ändern.",
-        "Choisissez la langue de l'interface. Vous pourrez la changer à tout moment dans Affichage → Langue.",
-        "Elige el idioma de la interfaz. Puedes cambiarlo en cualquier momento en Ver → Idioma.",
-    ),
-    "lang.continue": ("继续", "Continue", "متابعة", "Weiter", "Continuer", "Continuar"),
     # Simulation issues
     "issue.limits": (
         "超出软限位",

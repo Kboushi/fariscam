@@ -18,7 +18,7 @@ FarisCAM is a macOS desktop 2D CAM application for CNC plate cutting, built with
 - **Simulator and checks:** playback with play, pause, step, scrub, 1×–300× speed, and a live tool marker. Checks flag soft-limit violations, rapid moves crossing the workpiece, cuts below the plate, cuts in the air, and cutting before the spindle is on.
 - **GRBL / FluidNC machine control:** connect over USB serial, stream jobs with GRBL 1.1 character-count flow control, follow live machine state, position, feed, and progress, and use pause / resume, homing ($H), XY and Z zeroing, E-STOP soft reset, and unlock ($X).
 - **macOS look and feel:** light and dark appearance follow the system, with a refined cream, burgundy, and gold palette and a native menu bar.
-- **Six-language interface:** 简体中文, English, العربية (right-to-left), Deutsch, Français, and Español. On first launch FarisCAM matches your macOS system language when supported, otherwise it uses English; any language you pick manually is remembered.
+- **Six-language interface:** 简体中文, English, العربية (right-to-left), Deutsch, Français, and Español. FarisCAM follows your macOS system language by default, falling back to English when it is not one of the six; you can switch anytime in View → Language and your manual choice is remembered.
 
 ## Download and install
 
@@ -28,7 +28,7 @@ There is one installer DMG, with an English prompt in the installation window. T
 
 1. Open `FarisCAM-0.1.0-arm64.dmg`.
 2. Drag **FarisCAM** into the **Applications** folder, then eject the disk image.
-3. Launch FarisCAM from Launchpad or Applications. On first launch, choose your interface language and click **Continue**.
+3. Launch FarisCAM from Launchpad or Applications. The interface follows your macOS language (English if unsupported); change it anytime in View → Language.
 
 If macOS shows a warning such as **“Apple could not verify ‘FarisCAM’ is free of malware…”**, click **Done** (do not click **Move to Trash**). This happens because the app is ad-hoc signed and not notarized by Apple, not because malware was detected. With FarisCAM in Applications, run the following command in Terminal to remove the quarantine flag, then open the app again:
 

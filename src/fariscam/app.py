@@ -9,7 +9,6 @@ from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
-    QButtonGroup,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -18,7 +17,6 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
-    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -26,7 +24,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QProgressBar,
     QPushButton,
-    QRadioButton,
     QSlider,
     QSpinBox,
     QTabWidget,
@@ -39,7 +36,6 @@ from .cam import CamParams, Toolpath, generate_toolpath, to_gcode
 from .canvas import Canvas
 from .geometry import Part, demo_part, load_dxf
 from .i18n import (
-    DEFAULT_LANGUAGE,
     LANGUAGE_ORDER,
     LANGUAGES,
     get_language,
@@ -77,62 +73,6 @@ def _fmt_time(t_: float) -> str:
 
 def _direction(language: str | None) -> Qt.LayoutDirection:
     return Qt.LayoutDirection.RightToLeft if is_rtl(language) else Qt.LayoutDirection.LeftToRight
-
-
-class LanguageDialog(QDialog):
-    def __init__(self, current: str, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self._selected = current if current in LANGUAGES else DEFAULT_LANGUAGE
-        self._buttons: dict[str, QRadioButton] = {}
-        self._group = QButtonGroup(self)
-        self._group.setExclusive(True)
-        self._title = QLabel()
-        self._title.setStyleSheet("font-size: 18px; font-weight: 700;")
-        self._hint = QLabel()
-        self._hint.setWordWrap(True)
-        self._continue = QPushButton()
-        self._continue.setDefault(True)
-        self._continue.clicked.connect(self.accept)
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(22)
-        grid.setVerticalSpacing(10)
-        for i, code in enumerate(LANGUAGE_ORDER):
-            rb = QRadioButton(LANGUAGES[code])
-            rb.setChecked(code == self._selected)
-            rb.toggled.connect(lambda checked, c=code: self._on_pick(checked, c))
-            self._group.addButton(rb)
-            self._buttons[code] = rb
-            grid.addWidget(rb, i // 2, i % 2)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(26, 22, 26, 20)
-        layout.setSpacing(10)
-        layout.addWidget(self._title)
-        layout.addWidget(self._hint)
-        layout.addSpacing(6)
-        layout.addLayout(grid)
-        layout.addSpacing(10)
-        row = QHBoxLayout()
-        row.addStretch(1)
-        row.addWidget(self._continue)
-        layout.addLayout(row)
-        self.setFixedWidth(460)
-        self._retranslate()
-
-    def _retranslate(self) -> None:
-        self.setWindowTitle(f"FarisCAM — {t('lang.title')}")
-        self._title.setText(t("lang.title"))
-        self._hint.setText(t("lang.hint"))
-        self._continue.setText(t("lang.continue"))
-        self.setLayoutDirection(_direction(self._selected))
-
-    def _on_pick(self, checked: bool, code: str) -> None:
-        if not checked:
-            return
-        self._selected = set_language(code)
-        self._retranslate()
-
-    def selected_language(self) -> str:
-        return self._selected
 
 
 class NestDialog(QDialog):
@@ -1081,15 +1021,7 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     settings = QSettings("FarisCAM", "FarisCAM")
     saved = settings.value("ui/language", "")
-    if saved in LANGUAGES:
-        set_language(str(saved))
-    else:
-        current = system_language()
-        set_language(current)
-        dlg = LanguageDialog(current)
-        code = dlg.selected_language() if dlg.exec() else current
-        set_language(code)
-        settings.setValue("ui/language", code)
+    set_language(str(saved) if saved in LANGUAGES else system_language())
     win = MainWindow()
     win.show()
     return app.exec()
