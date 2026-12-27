@@ -28,6 +28,8 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSlider,
     QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
     QTabWidget,
     QToolButton,
     QVBoxLayout,
@@ -38,7 +40,7 @@ from . import __version__
 from .cam import CamParams, Toolpath, generate_toolpath, to_gcode
 from .canvas import Canvas
 from .examples import EXAMPLE_IDS, example_id, example_part
-from .geometry import Part, demo_part, load_dxf
+from .geometry import ImportReport, Part, demo_part, load_dxf
 from .i18n import (
     LANGUAGE_ORDER,
     LANGUAGES,
@@ -132,6 +134,99 @@ class NestDialog(QDialog):
             copies=self.copies.value(),
             allow_rotate=self.rotate.isChecked(),
         )
+
+
+class ImportDialog(QDialog):
+    def __init__(self, report: ImportReport, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("import.title"))
+        self.setMinimumWidth(540)
+        layout = QVBoxLayout(self)
+        code, scale = report.units_code, report.unit_scale
+        if code == 4:
+            units_text = t("import.units_mm")
+        elif code == 0:
+            units_text = t("import.units_missing")
+        elif code in (1, 2, 5, 6):
+            units_text = t("import.units_converted", code=code, scale=f"{scale:g}")
+        else:
+            units_text = t("import.units_unsupported", code=code)
+        units_label = QLabel(units_text)
+        units_label.setObjectName("hintLabel")
+        layout.addWidget(units_label)
+
+        table = QTableWidget(len(report.layers), 5)
+        table.setHorizontalHeaderLabels(
+            [
+                t("import.col_layer"),
+                t("import.col_role"),
+                t("import.col_closed"),
+                t("import.col_open"),
+                t("import.col_fix"),
+            ]
+        )
+        table.verticalHeader().setVisible(False)
+        table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
+        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        for row, info in enumerate(report.layers):
+            layer_item = QTableWidgetItem(info.name)
+            layer_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable)
+            layer_item.setCheckState(
+                Qt.CheckState.Unchecked if info.role == "ignore" else Qt.CheckState.Checked
+            )
+            table.setItem(row, 0, layer_item)
+            table.setItem(row, 1, QTableWidgetItem(t(f"import.role.{info.role}")))
+            table.setItem(row, 2, QTableWidgetItem(str(info.closed)))
+            table.setItem(row, 3, QTableWidgetItem(str(info.open)))
+            table.setItem(row, 4, QTableWidgetItem(str(info.self_intersections)))
+        table.resizeColumnsToContents()
+        table.horizontalHeader().setStretchLastSection(True)
+        table.setMinimumHeight(min(260, 56 + 26 * max(1, len(report.layers))))
+        layout.addWidget(table)
+        self._table = table
+
+        layout.addWidget(
+            QLabel(
+                t(
+                    "import.summary",
+                    blocks=report.blocks_expanded,
+                    repaired=report.repaired,
+                    closed=report.auto_closed,
+                )
+            )
+        )
+        if any(report.ignored.values()):
+            ig = report.ignored
+            layout.addWidget(
+                QLabel(
+                    t(
+                        "import.ignored",
+                        text=ig.get("text", 0),
+                        hatch=ig.get("hatch", 0),
+                        d3=ig.get("3d", 0),
+                        other=ig.get("other", 0),
+                    )
+                )
+            )
+        for warning in report.warnings[:3]:
+            warn_label = QLabel(warning)
+            warn_label.setWordWrap(True)
+            layout.addWidget(warn_label)
+
+        btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        btns.button(QDialogButtonBox.Ok).setText(t("import.import_btn"))
+        btns.button(QDialogButtonBox.Cancel).setText(t("common.cancel"))
+        btns.accepted.connect(self.accept)
+        btns.rejected.connect(self.reject)
+        layout.addWidget(btns)
+
+    def selected_layers(self) -> set[str]:
+        names: set[str] = set()
+        for row in range(self._table.rowCount()):
+            item = self._table.item(row, 0)
+            if item is not None and item.checkState() == Qt.CheckState.Checked:
+                names.add(item.text())
+        return names
 
 
 class MainWindow(QMainWindow):
@@ -1004,8 +1099,21 @@ class MainWindow(QMainWindow):
         )
         if not filename:
             return
+        report = ImportReport()
         try:
-            part = load_dxf(filename)
+            load_dxf(filename, layers=set(), report=report)
+        except Exception as exc:
+            QMessageBox.warning(self, "FarisCAM", t("msg.could_not_load", filename=filename, exc=exc))
+            return
+        dialog = ImportDialog(report, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        chosen = dialog.selected_layers()
+        if not chosen:
+            QMessageBox.information(self, "FarisCAM", t("msg.no_layers"))
+            return
+        try:
+            part = load_dxf(filename, layers=chosen)
         except Exception as exc:
             QMessageBox.warning(self, "FarisCAM", t("msg.could_not_load", filename=filename, exc=exc))
             return
