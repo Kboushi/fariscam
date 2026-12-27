@@ -58,6 +58,13 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 
 - `examples/quad_plate.dxf` —— 90 × 70 mm 四轴机架板（1 个外轮廓、7 个孔）。
 - `examples/quad_plate_cf3.nc` —— 用「Carbon fibre 3 mm · ⌀3」预设从该 DXF 生成的 G 代码。
+- `examples/honeycomb.dxf` —— 160 × 100 mm 蜂窝减重板（90 个六边形减重孔）。
+- `examples/gear.dxf` —— 14 齿直齿轮，带中心孔和 5 个减重孔。
+- `examples/robot_arm.dxf` —— 180 × 44 mm 机械臂连杆，两端大孔 + 螺栓孔圈。
+- `examples/truss.dxf` —— 147 × 170 mm 六角桁架支架，6 个圆角三角减重孔。
+- `examples/wrench.dxf` —— 187 × 46 mm 开口扳手。
+
+工具栏的「示例零件 ▾」按钮可以直接在内置的 6 个示例之间切换（四轴机架板、蜂窝减重板、齿轮、机械臂连杆、六角桁架支架、开口扳手），不用自己找文件。
 
 发送到真实机床前，请先预览刀路并运行仿真。
 
@@ -66,6 +73,7 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 ```text
 src/fariscam/app.py        主窗口、对话框、菜单、语言切换
 src/fariscam/geometry.py   DXF 读取、轮廓分类、示例零件
+src/fariscam/examples.py   内置示例零件（6 个零件，可导出 DXF）
 src/fariscam/cam.py        刀路引擎与 G 代码生成
 src/fariscam/nest.py       板材排版
 src/fariscam/presets.py    内置与自定义工艺预设
@@ -79,6 +87,7 @@ packaging/                 DMG 构建脚本与安装说明
 examples/                  示例 DXF 与 G 代码
 docs/                      操作文档网站（GitHub Pages；英文首页为 docs/index.html）
 docs/requirements.md       分阶段需求文档
+tools/export_examples.py   把内置示例导出为 examples/*.dxf
 tools/docs_site/           操作文档网站生成脚本
 ```
 

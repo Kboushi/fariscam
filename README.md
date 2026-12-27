@@ -58,6 +58,13 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 
 - `examples/quad_plate.dxf` — 90 × 70 mm quadcopter frame plate (one outer contour, seven holes).
 - `examples/quad_plate_cf3.nc` — G-code generated from that DXF with the *Carbon fibre 3 mm · ⌀3* preset.
+- `examples/honeycomb.dxf` — 160 × 100 mm honeycomb lightening panel (90 hexagonal pockets).
+- `examples/gear.dxf` — 14-tooth spur gear with bore and five lightening holes.
+- `examples/robot_arm.dxf` — 180 × 44 mm robot arm link with two bores and bolt circles.
+- `examples/truss.dxf` — 147 × 170 mm hexagonal truss bracket with six triangular pockets.
+- `examples/wrench.dxf` — 187 × 46 mm open-end wrench.
+
+The toolbar's *Demo part ▾* button switches between all six built-in examples (quad plate, honeycomb panel, gear wheel, robot arm link, hex truss bracket, open-end wrench) without opening a file.
 
 Always preview the toolpath and run the simulator before sending a program to a real machine.
 
@@ -66,6 +73,7 @@ Always preview the toolpath and run the simulator before sending a program to a 
 ```text
 src/fariscam/app.py        Main window, dialogs, menus, language switching
 src/fariscam/geometry.py   DXF loading, contour classification, demo part
+src/fariscam/examples.py   Built-in example parts (6 parts, DXF export)
 src/fariscam/cam.py        Toolpath engine and G-code writer
 src/fariscam/nest.py       Sheet nesting
 src/fariscam/presets.py    Built-in and custom process presets
@@ -79,6 +87,7 @@ packaging/                 DMG build scripts and installation notes
 examples/                  Sample DXF and G-code
 docs/                      User guide website (GitHub Pages; English home is docs/index.html)
 docs/requirements.md       Phased requirements (Chinese)
+tools/export_examples.py   Export the example parts to examples/*.dxf
 tools/docs_site/           Generator for the user guide website
 ```
 

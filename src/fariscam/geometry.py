@@ -109,14 +109,6 @@ def rounded_rect(
 
 
 def demo_part() -> Part:
-    loops = [
-        Loop(rounded_rect(0, 0, 90, 70, 11), True),
-        Loop(circle(0, 0, 10), True),
-    ]
-    for sx in (-15, 15):
-        for sy in (-15, 15):
-            loops.append(Loop(circle(sx, sy, 1.7), True))
-    for sx in (-31, 31):
-        loops.append(Loop(rounded_rect(sx, 0, 20, 10, 5), True))
-    _classify(loops)
-    return Part(loops, source="Demo: 90 × 70 mm quad plate")
+    from .examples import quad_plate
+
+    return quad_plate()

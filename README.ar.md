@@ -58,6 +58,13 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 
 - `examples/quad_plate.dxf` — لوحة هيكل رباعية الأذرع بقياس 90 × 70 مم (خط خارجي واحد وسبعة فتحات).
 - `examples/quad_plate_cf3.nc` — ملف G-code مُولّد من هذا الملف بإعداد *Carbon fibre 3 mm · ⌀3*.
+- `examples/honeycomb.dxf` — لوحة تخفيف بخلية النحل 160 × 100 مم (90 تجويفًا سداسيًا).
+- `examples/gear.dxf` — ترس مسنن بـ 14 سنًّا مع تجويف مركزي وخمسة تجاويف تخفيف.
+- `examples/robot_arm.dxf` — وصلة ذراع روبوت 180 × 44 مم بتجويفين ودائرتي براغي.
+- `examples/truss.dxf` — دعامة جمالون سداسية 147 × 170 مم بستة تجاويف مثلثية.
+- `examples/wrench.dxf` — مفتاح ربط 187 × 46 مم.
+
+زر *Demo part ▾* في شريط الأدوات يبدّل مباشرة بين الأمثلة الستة المدمجة (اللوحة الرباعية، لوحة خلايا النحل، الترس، وصلة ذراع الروبوت، دعامة الجمالون السداسية، مفتاح الربط) دون فتح أي ملف.
 
 عاين مسار الأداة وشغّل المحاكاة دائمًا قبل إرسال البرنامج إلى آلة حقيقية.
 
@@ -66,6 +73,7 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 ```text
 src/fariscam/app.py        النافذة الرئيسية والحوارات والقوائم وتبديل اللغة
 src/fariscam/geometry.py   قراءة DXF وتصنيف الخطوط والقطعة التجريبية
+src/fariscam/examples.py   القطع التجريبية المدمجة (6 قطع، تصدير DXF)
 src/fariscam/cam.py        محرك مسار الأداة وكاتب G-code
 src/fariscam/nest.py       ترتيب القطع على الصفيحة
 src/fariscam/presets.py    الإعدادات المسبقة المدمجة والمخصصة
@@ -79,6 +87,7 @@ packaging/                 سكربتات بناء DMG وتعليمات التث
 examples/                  نماذج DXF وG-code
 docs/                      موقع دليل الاستخدام (GitHub Pages؛ الصفحة الرئيسية الإنجليزية في docs/index.html)
 docs/requirements.md       وثيقة المتطلبات المرحلية (بالصينية)
+tools/export_examples.py   تصدير القطع التجريبية إلى examples/*.dxf
 tools/docs_site/           مولّد موقع دليل الاستخدام
 ```
 

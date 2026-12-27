@@ -58,6 +58,13 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 
 - `examples/quad_plate.dxf` — placa de chasis de cuadricóptero de 90 × 70 mm (un contorno exterior, siete agujeros).
 - `examples/quad_plate_cf3.nc` — G-code generado a partir de ese DXF con el preajuste *Carbon fibre 3 mm · ⌀3*.
+- `examples/honeycomb.dxf` — panel aligerado en panal de abeja de 160 × 100 mm (90 cavidades hexagonales).
+- `examples/gear.dxf` — engranaje recto de 14 dientes con taladro central y cinco agujeros de aligeramiento.
+- `examples/robot_arm.dxf` — eslabón de brazo robótico de 180 × 44 mm con dos taladros y círculos de tornillos.
+- `examples/truss.dxf` — soporte de celosía hexagonal de 147 × 170 mm con seis cavidades triangulares.
+- `examples/wrench.dxf` — llave fija de 187 × 46 mm.
+
+El botón *Demo part ▾* de la barra de herramientas cambia directamente entre los seis ejemplos integrados (placa quad, panel panal de abeja, engranaje, eslabón de brazo robótico, soporte de celosía hexagonal, llave fija) sin abrir ningún archivo.
 
 Previsualiza siempre la trayectoria y ejecuta la simulación antes de enviar un programa a una máquina real.
 
@@ -66,6 +73,7 @@ Previsualiza siempre la trayectoria y ejecuta la simulación antes de enviar un 
 ```text
 src/fariscam/app.py        Ventana principal, diálogos, menús, cambio de idioma
 src/fariscam/geometry.py   Lectura de DXF, clasificación de contornos, pieza de demo
+src/fariscam/examples.py   Piezas de ejemplo integradas (6 piezas, exportación DXF)
 src/fariscam/cam.py        Motor de trayectorias y escritura de G-code
 src/fariscam/nest.py       Anidado en chapa
 src/fariscam/presets.py    Preajustes integrados y personalizados
@@ -79,6 +87,7 @@ packaging/                 Scripts de compilación del DMG y notas de instalaci�
 examples/                  Ejemplos de DXF y G-code
 docs/                      Sitio del manual (GitHub Pages; inicio en inglés en docs/index.html)
 docs/requirements.md       Requisitos por fases (chino)
+tools/export_examples.py   Exportar las piezas de ejemplo a examples/*.dxf
 tools/docs_site/           Generador del sitio del manual
 ```
 

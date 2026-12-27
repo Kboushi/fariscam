@@ -58,6 +58,13 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 
 - `examples/quad_plate.dxf` — 90 × 70 mm Quadrokopter-Rahmenplatte (eine Außenkontur, sieben Bohrungen).
 - `examples/quad_plate_cf3.nc` — aus dieser DXF erzeugter G-Code mit der Voreinstellung *Carbon fibre 3 mm · ⌀3*.
+- `examples/honeycomb.dxf` — 160 × 100 mm Waben-Leichtbauplatte (90 sechseckige Taschen).
+- `examples/gear.dxf` — 14-zahniges Stirnrad mit Bohrung und fünf Leichtbaulöchern.
+- `examples/robot_arm.dxf` — 180 × 44 mm Roboterarm-Glied mit zwei Bohrungen und Schraubenkreisen.
+- `examples/truss.dxf` — 147 × 170 mm Sechskant-Fachwerkträger mit sechs dreieckigen Taschen.
+- `examples/wrench.dxf` — 187 × 46 mm Gabelschlüssel.
+
+Die Schaltfläche *Demo part ▾* in der Werkzeugleiste wechselt direkt zwischen allen sechs eingebauten Beispielen (Quad-Platte, Wabenplatte, Zahnrad, Roboterarm-Glied, Sechskant-Fachwerkträger, Gabelschlüssel), ohne eine Datei zu öffnen.
 
 Prüfen Sie immer die Werkzeugweg-Vorschau und lassen Sie die Simulation laufen, bevor Sie ein Programm an eine echte Maschine senden.
 
@@ -66,6 +73,7 @@ Prüfen Sie immer die Werkzeugweg-Vorschau und lassen Sie die Simulation laufen,
 ```text
 src/fariscam/app.py        Hauptfenster, Dialoge, Menüs, Sprachumschaltung
 src/fariscam/geometry.py   DXF-Import, Konturklassifizierung, Demo-Teil
+src/fariscam/examples.py   Eingebaute Beispielteile (6 Teile, DXF-Export)
 src/fariscam/cam.py        Werkzeugweg-Engine und G-Code-Schreiber
 src/fariscam/nest.py       Blech-Verschachtelung
 src/fariscam/presets.py    Integrierte und eigene Voreinstellungen
@@ -79,6 +87,7 @@ packaging/                 DMG-Build-Skripte und Installationshinweise
 examples/                  Beispiel-DXF und G-Code
 docs/                      Handbuch-Website (GitHub Pages; englische Startseite unter docs/index.html)
 docs/requirements.md       Phasenweise Anforderungen (Chinesisch)
+tools/export_examples.py   Beispielteile nach examples/*.dxf exportieren
 tools/docs_site/           Generator der Handbuch-Website
 ```
 

@@ -58,6 +58,13 @@ QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py
 
 - `examples/quad_plate.dxf` — platine de châssis quadrirotor de 90 × 70 mm (un contour extérieur, sept trous).
 - `examples/quad_plate_cf3.nc` — G-code généré à partir de ce DXF avec le préréglage *Carbon fibre 3 mm · ⌀3*.
+- `examples/honeycomb.dxf` — panneau allégé en nid d'abeille de 160 × 100 mm (90 alvéoles hexagonales).
+- `examples/gear.dxf` — engrenage droit à 14 dents avec alésage et cinq trous d'allègement.
+- `examples/robot_arm.dxf` — biellette de bras robot de 180 × 44 mm avec deux alésages et cercles de vis.
+- `examples/truss.dxf` — support treillis hexagonal de 147 × 170 mm avec six alvéoles triangulaires.
+- `examples/wrench.dxf` — clé plate de 187 × 46 mm.
+
+Le bouton *Demo part ▾* de la barre d'outils permute directement entre les six exemples intégrés (plaque quadri, panneau nid d'abeille, engrenage, biellette de bras robot, support treillis hexagonal, clé plate) sans ouvrir de fichier.
 
 Affichez toujours l'aperçu des trajectoires et lancez la simulation avant d'envoyer un programme à une machine réelle.
 
@@ -66,6 +73,7 @@ Affichez toujours l'aperçu des trajectoires et lancez la simulation avant d'env
 ```text
 src/fariscam/app.py        Fenêtre principale, boîtes de dialogue, menus, changement de langue
 src/fariscam/geometry.py   Lecture DXF, classification des contours, pièce de démo
+src/fariscam/examples.py   Pièces d'exemple intégrées (6 pièces, export DXF)
 src/fariscam/cam.py        Moteur de trajectoires et écriture du G-code
 src/fariscam/nest.py       Imbrication sur tôle
 src/fariscam/presets.py    Préréglages intégrés et personnalisés
@@ -79,6 +87,7 @@ packaging/                 Scripts de build DMG et notes d'installation
 examples/                  Exemples DXF et G-code
 docs/                      Site du manuel (GitHub Pages ; accueil anglais dans docs/index.html)
 docs/requirements.md       Cahier des charges par phases (chinois)
+tools/export_examples.py   Exporter les pièces d'exemple vers examples/*.dxf
 tools/docs_site/           Générateur du site du manuel
 ```
 

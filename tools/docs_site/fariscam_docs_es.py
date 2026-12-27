@@ -185,7 +185,7 @@ uv run fariscam
           <tr><td>La aplicación</td><td><code>/Applications/FarisCAM.app</code></td><td>Un único paquete autónomo; para desinstalar, arrástralo a la papelera.</td></tr>
           <tr><td>Preferencias de interfaz</td><td><code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code></td><td>Guarda el idioma elegido manualmente en View → Language (clave <code>ui/language</code>).</td></tr>
           <tr><td>Preajustes personalizados</td><td><code>~/Library/Application Support/FarisCAM/presets.json</code></td><td>Se crea al pulsar <strong>Save…</strong> en el panel CAM; borrarlo restaura los preajustes de fábrica.</td></tr>
-          <tr><td>Archivos de ejemplo</td><td><code>examples/quad_plate.dxf</code>, <code>examples/quad_plate_cf3.nc</code></td><td>En el repositorio: la placa de cuadricóptero de 90 × 70 mm y su G-code.</td></tr>
+          <tr><td>Archivos de ejemplo</td><td><code>examples/quad_plate.dxf</code>, <code>examples/quad_plate_cf3.nc</code>, <code>honeycomb.dxf</code>, <code>gear.dxf</code>, <code>robot_arm.dxf</code>, <code>truss.dxf</code>, <code>wrench.dxf</code></td><td>En el repositorio: la placa de cuadricóptero con su G-code y otras cinco piezas de ejemplo (panel panal de abeja, engranaje, eslabón de brazo robótico, soporte de celosía hexagonal, llave fija). El botón <strong>Demo part ▾</strong> de la barra de herramientas carga directamente los seis ejemplos integrados, sin abrir ningún archivo.</td></tr>
           <tr><td>G-code exportado</td><td>el lugar que elijas en el diálogo de guardado</td><td>Nombres predeterminados: <code>quad_plate.nc</code> (del DXF), <code>demo_plate.nc</code> o <code>nested.nc</code>.</td></tr>
         </tbody>
       </table>

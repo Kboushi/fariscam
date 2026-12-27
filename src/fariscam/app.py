@@ -21,12 +21,14 @@ from PySide6.QtWidgets import (
     QInputDialog,
     QLabel,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QProgressBar,
     QPushButton,
     QSlider,
     QSpinBox,
     QTabWidget,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -34,6 +36,7 @@ from PySide6.QtWidgets import (
 from . import __version__
 from .cam import CamParams, Toolpath, generate_toolpath, to_gcode
 from .canvas import Canvas
+from .examples import EXAMPLE_IDS, example_id, example_part
 from .geometry import Part, demo_part, load_dxf
 from .i18n import (
     LANGUAGE_ORDER,
@@ -198,6 +201,9 @@ class MainWindow(QMainWindow):
     def _retranslate(self) -> None:
         self.act_open.setText(t("toolbar.open"))
         self.act_demo.setText(t("toolbar.demo"))
+        self.act_demo.setToolTip(t("toolbar.demo_tip"))
+        for eid, action in self._example_actions.items():
+            action.setText(t(f"example.{eid}"))
         self.act_fit.setText(t("toolbar.fit"))
         self.act_nest.setText(t("toolbar.nest"))
         self.act_export.setText(t("toolbar.export"))
@@ -271,6 +277,14 @@ class MainWindow(QMainWindow):
         self.act_demo = QAction(self)
         self.act_demo.triggered.connect(lambda: self.set_part(demo_part()))
 
+        self._examples_menu = QMenu(self)
+        self._example_actions: dict[str, QAction] = {}
+        for eid in EXAMPLE_IDS:
+            action = QAction(self)
+            action.triggered.connect(lambda checked=False, e=eid: self.load_example(e))
+            self._examples_menu.addAction(action)
+            self._example_actions[eid] = action
+
         self.act_fit = QAction(self)
         self.act_fit.setShortcut("F")
         self.act_fit.triggered.connect(self.canvas.fit)
@@ -300,8 +314,13 @@ class MainWindow(QMainWindow):
     def _build_toolbar(self) -> None:
         tb = self.addToolBar("Main")
         tb.setMovable(False)
-        for action in (self.act_open, self.act_demo, self.act_fit):
-            tb.addAction(action)
+        tb.addAction(self.act_open)
+        demo_btn = QToolButton()
+        demo_btn.setDefaultAction(self.act_demo)
+        demo_btn.setMenu(self._examples_menu)
+        demo_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        tb.addWidget(demo_btn)
+        tb.addAction(self.act_fit)
         tb.addSeparator()
         tb.addAction(self.act_nest)
         tb.addSeparator()
@@ -957,6 +976,9 @@ class MainWindow(QMainWindow):
             return
         self.set_part(part)
 
+    def load_example(self, example_id_: str) -> None:
+        self.set_part(example_part(example_id_))
+
     def set_part(self, part: Part) -> None:
         self._clear_program()
         if not self.show_path_cb.isChecked():
@@ -965,6 +987,7 @@ class MainWindow(QMainWindow):
             self.show_path_cb.blockSignals(False)
         self.part = part
         self.canvas.set_part(part)
+        self.canvas.fit()
         self._refresh_toolpath()
 
     def _refresh_toolpath(self, *_args) -> None:
@@ -983,7 +1006,8 @@ class MainWindow(QMainWindow):
 
     def _source_label(self, source: str) -> str:
         if source.startswith("Demo:"):
-            return t("source.demo")
+            eid = example_id(source)
+            return t(f"example.{eid}") if eid else t("source.demo")
         m = re.match(r"^Nested: (\d+) parts? on (.+?) mm · utilization ([\d.]+)%$", source)
         if m:
             return t("source.nested", n=m.group(1), sheet=m.group(2), util=m.group(3))
@@ -1019,7 +1043,8 @@ class MainWindow(QMainWindow):
         self.toolpath = tp
         stem = Path(self.part.source).stem
         if not self.part.source.lower().endswith(".dxf"):
-            stem = "nested" if self.part.source.startswith("Nested") else "demo_plate"
+            eid = example_id(self.part.source)
+            stem = "nested" if self.part.source.startswith("Nested") else (eid or "demo_plate")
         stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_") or "part"
         filename, _ = QFileDialog.getSaveFileName(
             self, t("dialog.export_gcode"), stem + ".nc", t("filter.gcode_save")

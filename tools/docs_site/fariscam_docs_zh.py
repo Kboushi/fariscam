@@ -185,7 +185,7 @@ uv run fariscam
           <tr><td>应用本体</td><td><code>/Applications/FarisCAM.app</code></td><td>单个自包含的应用包；把它拖进废纸篓即可卸载。</td></tr>
           <tr><td>界面偏好设置</td><td><code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code></td><td>通过 View → Language 手动选择语言后，记录在这里（<code>ui/language</code>）。</td></tr>
           <tr><td>自定义预设</td><td><code>~/Library/Application Support/FarisCAM/presets.json</code></td><td>在 CAM 面板点击 <strong>Save…</strong> 时创建；删除该文件即恢复出厂预设。</td></tr>
-          <tr><td>示例文件</td><td><code>examples/quad_plate.dxf</code>、<code>examples/quad_plate_cf3.nc</code></td><td>位于代码仓库：90 × 70 mm 四轴机架板及对应的 G 代码文件。</td></tr>
+          <tr><td>示例文件</td><td><code>examples/quad_plate.dxf</code>、<code>examples/quad_plate_cf3.nc</code>、<code>honeycomb.dxf</code>、<code>gear.dxf</code>、<code>robot_arm.dxf</code>、<code>truss.dxf</code>、<code>wrench.dxf</code></td><td>位于代码仓库：四轴机架板及对应的 G 代码，以及另外 5 个示例零件（蜂窝减重板、齿轮、机械臂连杆、六角桁架支架、开口扳手）。工具栏的「示例零件 ▾」按钮可以直接载入全部 6 个内置示例，无需打开文件。</td></tr>
           <tr><td>导出的 G 代码</td><td>保存对话框中你选择的任意位置</td><td>默认文件名：<code>quad_plate.nc</code>（取自 DXF 文件名）、<code>demo_plate.nc</code> 或 <code>nested.nc</code>。</td></tr>
         </tbody>
       </table>
