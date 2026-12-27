@@ -10,11 +10,11 @@ UI = {
         "threed": "CAD y CAM 3D",
         "reference": "Ajustes y referencia",
     },
-    "footer": "Manual de FarisCAM · para FarisCAM v0.2.0 · capturas en interfaz inglesa",
+    "footer": "Manual de FarisCAM · para FarisCAM v0.3.0 · capturas en interfaz inglesa",
     "back": "← Anterior",
     "next": "Siguiente →",
     "home": "Inicio del manual",
-    "hero_eyebrow": "FARISCAM v0.2.0 · MANUAL DE USUARIO",
+    "hero_eyebrow": "FARISCAM v0.3.0 · MANUAL DE USUARIO",
     "hero_title": "Manual de usuario de FarisCAM",
     "hero_p": "FarisCAM es una aplicación de escritorio macOS de CAD y CAM 2D/3D para cortar chapa y fresar en 3D con CNC. Este manual tiene 11 capítulos independientes e ilustrados que te llevan paso a paso de un dibujo DXF a una máquina: qué hacer primero y qué hacer después, incluido el envío directo a tu fresadora GRBL / FluidNC.",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "Este capítulo explica cómo instalar FarisCAM en tu Mac, qué hacer en el primer arranque y dónde están los archivos que lee, escribe y guarda, útil para desinstalar por completo o trabajar desde el código fuente.",
     "body": """
     <h2 id="download">1. Instalar desde el DMG</h2>
-    <p>Descarga la última versión en <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Hay un único DMG de instalación: <code>FarisCAM-0.2.0-arm64.dmg</code>, con texto de ayuda en inglés en la ventana de instalación. Requiere un <strong>Mac con Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
+    <p>Descarga la última versión en <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Hay un único DMG de instalación: <code>FarisCAM-0.3.0-arm64.dmg</code>, con texto de ayuda en inglés en la ventana de instalación. Requiere un <strong>Mac con Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
     <ol class="steps">
-      <li>Haz doble clic en <code>FarisCAM-0.2.0-arm64.dmg</code> para abrir la ventana de instalación.</li>
+      <li>Haz doble clic en <code>FarisCAM-0.3.0-arm64.dmg</code> para abrir la ventana de instalación.</li>
       <li>Arrastra <strong>FarisCAM</strong> al icono de la carpeta <strong>Applications</strong> de la derecha; macOS copia la app a <code>/Applications/FarisCAM.app</code>.</li>
       <li>Expulsa la imagen de disco con ⌘E y abre FarisCAM desde Launchpad o Aplicaciones.</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> instala las dependencias con la versión de Python fijada en <code>.python-version</code> (3.15); <code>uv run fariscam</code> inicia la app directamente; <code>./packaging/build_dmg.sh</code> construye <code>dist/FarisCAM-0.2.0-arm64.dmg</code> con PyInstaller. Para regenerar el icono:</p>
+    <p><code>uv sync</code> instala las dependencias con la versión de Python fijada en <code>.python-version</code> (3.15); <code>uv run fariscam</code> inicia la app directamente; <code>./packaging/build_dmg.sh</code> construye <code>dist/FarisCAM-0.3.0-arm64.dmg</code> con PyInstaller. Para regenerar el icono:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Dónde están los archivos</h2>
@@ -354,7 +354,10 @@ CHAPTERS["toolpath"] = {
         <tbody>
           <tr><td>Material</td><td>Carbon fibre (valor), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Lo usa la sugerencia de carga por filo: cada material tiene un rango recomendado por filo.</td></tr>
           <tr><td>Flutes</td><td>1 – 6, valor 2</td><td>Número de filos. Carga por filo = avance ÷ (husillo × filos).</td></tr>
-          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, valor 15.0</td><td>Cuánto sobresale la herramienta de la pinza. Cortar más profundo que voladizo − 2 mm da error / aviso.</td></tr>
+          <tr><td>Stick-out (mm)</td><td>3.0 – 100.0, valor 15.0</td><td>Cuánto sobresale la herramienta de la pinza (de la punta a la línea de referencia). Cortar más profundo que voladizo − 2 mm da error / aviso; en 3D el perfil del portaherramientas empieza a esta altura.</td></tr>
+          <tr><td>Flute length (mm)</td><td>1.0 – 100.0, valor 12.0</td><td>Longitud de corte. Mayor que el voladizo es un error (el portaherramientas sujetaría los filos); el mango empieza por encima.</td></tr>
+          <tr><td>Shank ⌀ (0 = cutter)</td><td>0.0 – 50.0, valor 0.00</td><td>Diámetro del mango; 0 = igual que la fresa. Si es mayor que la fresa, las comprobaciones 3D prueban el roce del mango sobre los filos.</td></tr>
+          <tr><td>Holder</td><td>ER11 (valor) / ER16 / ER20 / ER25 / None</td><td>Perfil del portaherramientas (tuerca + cuerpo) que usa la comprobación de colisión 3D; None solo comprueba la herramienta.</td></tr>
           <tr><td>Entry</td><td>Ramp (valor) / Plunge</td><td>Cómo entra la herramienta en cada pasada: Ramp desciende siguiendo el contorno según Ramp angle; Plunge baja en vertical a la velocidad Plunge.</td></tr>
           <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, valor 5.0</td><td>Pendiente de la entrada en rampa; ángulos menores tratan mejor la fresa.</td></tr>
           <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, valor 1.0</td><td>Línea tangencial de entrada y salida antes y después de cada contorno cerrado (limitada al 45 % del segmento contiguo para no chocar con la pared).</td></tr>
@@ -412,7 +415,7 @@ CHAPTERS["toolpath"] = {
     </ul>
 
     <h2 id="tools">7. Herramientas, fijaciones y sugerencias de proceso</h2>
-    <p><strong>Asignación de herramientas.</strong> La herramienta editada arriba del panel CAM es siempre T1 (herramienta principal). Bajo los campos numéricos, tres listas — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — eligen la herramienta de cada operación; «T1 primary» usa los campos principales. Pulsa <strong>Tools…</strong> para abrir la tabla de herramientas y añadir T2, T3, … con nombre, diámetro, filos y tipo (Flat, Ball, Drill). T1 no aparece allí; edita su diámetro y filos en los campos principales. Asignar otra herramienta regenera la trayectoria en secciones separadas y exporta el programa agrupado por herramienta.</p>
+    <p><strong>Asignación de herramientas.</strong> La herramienta editada arriba del panel CAM es siempre T1 (herramienta principal). Bajo los campos numéricos, tres listas — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — eligen la herramienta de cada operación; «T1 primary» usa los campos principales. Pulsa <strong>Tools…</strong> para abrir la tabla de herramientas y añadir T2, T3, … con nombre, diámetro, filos y tipo (Flat, Ball, Drill). T1 no aparece allí; edita su diámetro y filos en los campos principales. Asignar otra herramienta regenera la trayectoria en secciones separadas y exporta el programa  Cada herramienta — T1 en los campos principales y cada fila T2+ — tiene su propio voladizo, longitud de corte, ⌀ de mango y portaherramientas.agrupado por herramienta.</p>
     <p><strong>Fijaciones / bridas.</strong> Pulsa <strong>Fixtures…</strong> para añadir zonas rectangulares prohibidas (X0, Y0, X1, Y1, Height). Cualquier movimiento de corte que baje por debajo de la altura de una fijación y entre en el rectángulo ampliado por el radio de herramienta — o un rápido que pase por él por debajo de esa altura — se señala como error de colisión con su número de línea. Deja la lista vacía si nada sobresale de la placa.</p>
     <p><strong>Sugerencias de proceso.</strong> Una barra bajo los campos se actualiza mientras escribes:</p>
     <div class="table-wrap">
@@ -420,6 +423,7 @@ CHAPTERS["toolpath"] = {
         <thead><tr><th>Icono</th><th>Significado</th><th>Qué hacer</th></tr></thead>
         <tbody>
           <tr><td>✖ error</td><td>El voladizo no es mayor que la profundidad de corte — la pinza tocaría el material</td><td>Aumenta Stick-out o reduce Cut depth / step-down.</td></tr>
+          <tr><td>✖ error</td><td>La longitud de corte supera el voladizo — el portaherramientas sujetaría los filos</td><td>Ajusta Flute length a no más que el voladizo, o aumenta Stick-out.</td></tr>
           <tr><td>⚠ aviso</td><td>La profundidad de corte está a menos de 2 mm del voladizo</td><td>Deja más voladizo para evacuar bien la viruta.</td></tr>
           <tr><td>ℹ sugerencia</td><td>Carga por filo = avance ÷ (husillo × filos) fuera del rango del material elegido</td><td>El mensaje indica el material, la carga actual y el avance sugerido en el límite bajo o alto — usa ese valor en Feed.</td></tr>
         </tbody>
@@ -795,7 +799,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. Acerca de y privacidad</h2>
-    <p><strong>Help → About FarisCAM</strong> muestra el nombre y la versión (<code>0.2.0</code>). FarisCAM funciona por completo en local: solo abre un puerto serie al pulsar Connect y no sube nada a ningún sitio. Las preferencias de interfaz están en <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code> y los preajustes personalizados en <code>~/Library/Application Support/FarisCAM/presets.json</code>. Los dibujos DXF y el G-code exportado solo se guardan en los lugares que elijas.</p>
+    <p><strong>Help → About FarisCAM</strong> muestra el nombre y la versión (<code>0.3.0</code>). FarisCAM funciona por completo en local: solo abre un puerto serie al pulsar Connect y no sube nada a ningún sitio. Las preferencias de interfaz están en <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code> y los preajustes personalizados en <code>~/Library/Application Support/FarisCAM/presets.json</code>. Los dibujos DXF y el G-code exportado solo se guardan en los lugares que elijas.</p>
 
     <h2 id="next">5. Siguiente paso</h2>
     <ul class="checks">

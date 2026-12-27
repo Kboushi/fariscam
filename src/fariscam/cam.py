@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 from math import atan2, ceil, hypot, pi, radians, tan
 
 from .geometry import loop_role
-from .tools import Tool, normalize_tools, resolve_tools
+from .tools import Tool, normalize_holder, normalize_tools, resolve_tools
 
 Point = tuple[float, float]
 
@@ -31,6 +31,9 @@ class CamParams:
     arc_tolerance: float = 0.02
     flutes: int = 2
     stickout: float = 15.0
+    flute_length: float = 12.0
+    shank_diameter: float = 0.0  # 0 = same as the cutter diameter
+    holder: str = "er11"
     material: str = "carbon"
     tools: list[Tool] = field(default_factory=list)
     tool_cut: int = 0  # 0 = primary T1 (tool_diameter / flutes above)
@@ -40,6 +43,7 @@ class CamParams:
     def __post_init__(self) -> None:
         if self.tools:
             self.tools = normalize_tools(self.tools)
+        self.holder = normalize_holder(self.holder)
 
 
 @dataclass

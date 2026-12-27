@@ -10,11 +10,11 @@ UI = {
         "threed": "3D CAD & CAM",
         "reference": "Settings & Reference",
     },
-    "footer": "FarisCAM User Guide · Applies to FarisCAM v0.2.0 · Screenshots use the English UI",
+    "footer": "FarisCAM User Guide · Applies to FarisCAM v0.3.0 · Screenshots use the English UI",
     "back": "← Back",
     "next": "Next →",
     "home": "Docs Home",
-    "hero_eyebrow": "FARISCAM v0.2.0 · USER GUIDE",
+    "hero_eyebrow": "FARISCAM v0.3.0 · USER GUIDE",
     "hero_title": "FarisCAM User Guide",
     "hero_p": "FarisCAM is a desktop 2D/3D CAD & CAM app for macOS for CNC plate cutting and 3D milling. This manual is split into 11 chapters, each with its own page and detailed sections. Together with interface screenshots, it guides you from a DXF drawing to a verified G-code file — and, if you have one, onto a GRBL / FluidNC machine — step by step: what to do first, and what to do next.",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "This chapter covers getting FarisCAM onto a Mac, opening it for the first time, and understanding which files it reads, writes and stores — so you can also uninstall it cleanly or run it from source.",
     "body": """
     <h2 id="download">1. Install from the DMG</h2>
-    <p>Download the latest release from <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. There is one installer DMG, <code>FarisCAM-0.2.0-arm64.dmg</code>, and the helper text in the installer window is in English. A Mac with <strong>Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64) is required.</p>
+    <p>Download the latest release from <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. There is one installer DMG, <code>FarisCAM-0.3.0-arm64.dmg</code>, and the helper text in the installer window is in English. A Mac with <strong>Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64) is required.</p>
     <ol class="steps">
-      <li>Double-click <code>FarisCAM-0.2.0-arm64.dmg</code> to open the installer window.</li>
+      <li>Double-click <code>FarisCAM-0.3.0-arm64.dmg</code> to open the installer window.</li>
       <li>Drag <strong>FarisCAM</strong> onto the <strong>Applications</strong> folder icon. macOS copies the app to <code>/Applications/FarisCAM.app</code>.</li>
       <li>Eject the disk image (⌘E) and launch FarisCAM from Launchpad or Applications.</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> installs the dependencies using the Python version pinned in <code>.python-version</code> (3.15). <code>uv run fariscam</code> starts the app directly; <code>./packaging/build_dmg.sh</code> builds <code>dist/FarisCAM-0.2.0-arm64.dmg</code> with PyInstaller. To regenerate the application icon:</p>
+    <p><code>uv sync</code> installs the dependencies using the Python version pinned in <code>.python-version</code> (3.15). <code>uv run fariscam</code> starts the app directly; <code>./packaging/build_dmg.sh</code> builds <code>dist/FarisCAM-0.3.0-arm64.dmg</code> with PyInstaller. To regenerate the application icon:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Where Your Files Live</h2>
@@ -354,7 +354,10 @@ CHAPTERS["toolpath"] = {
         <tbody>
           <tr><td>Material</td><td>Carbon fibre (default), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Used by the chip-load hint: each material has a recommended chip-load range per flute.</td></tr>
           <tr><td>Flutes</td><td>1 – 6, default 2</td><td>Number of cutting edges. Chip load = feed ÷ (spindle × flutes).</td></tr>
-          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, default 15.0</td><td>How far the tool protrudes from the collet. Cutting deeper than stick-out − 2 mm gives an error / warning.</td></tr>
+          <tr><td>Stick-out (mm)</td><td>3.0 – 100.0, default 15.0</td><td>How far the tool protrudes from the collet (tool tip to the gauge line). Cutting deeper than stick-out − 2 mm gives an error / warning; in 3D the holder profile starts at this height.</td></tr>
+          <tr><td>Flute length (mm)</td><td>1.0 – 100.0, default 12.0</td><td>Cutting length of the flutes. Longer than the stick-out is an error (the holder would grip the flutes); the shank starts above it.</td></tr>
+          <tr><td>Shank ⌀ (0 = cutter)</td><td>0.0 – 50.0, default 0.00</td><td>Shank diameter; 0 means the same as the cutter. When larger than the cutter, 3D checks test the shank above the flutes for rubbing.</td></tr>
+          <tr><td>Holder</td><td>ER11 (default) / ER16 / ER20 / ER25 / None</td><td>Collet chuck profile (nut + body segments) used by the 3D holder collision check; None checks the cutter only.</td></tr>
           <tr><td>Entry</td><td>Ramp (default) / Plunge</td><td>How the tool enters each depth pass: Ramp descends along the contour at Ramp angle; Plunge goes straight down at the Plunge rate.</td></tr>
           <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, default 5.0</td><td>Slope of the ramp entry; smaller angles are gentler on the bit.</td></tr>
           <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, default 1.0</td><td>Tangential approach and exit line before and after each closed contour (capped at 45% of the adjacent segment so it cannot hit a wall).</td></tr>
@@ -412,7 +415,7 @@ CHAPTERS["toolpath"] = {
     </ul>
 
     <h2 id="tools">7. Tools, Fixtures &amp; Process Hints</h2>
-    <p><strong>Tool assignment.</strong> The tool edited at the top of the CAM panel is always T1 (the primary tool). Below the numeric fields, three dropdowns — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — choose which tool performs each operation; "T1 primary" uses the main fields. Click <strong>Tools…</strong> to open the tool table and add T2, T3, … with a name, diameter, flutes and type (Flat, Ball, Drill). T1 itself is not listed there; edit its diameter and flutes with the main fields. Assigning a different tool regenerates the toolpath in separate sections and exports the program grouped by tool.</p>
+    <p><strong>Tool assignment.</strong> The tool edited at the top of the CAM panel is always T1 (the primary tool). Below the numeric fields, three dropdowns — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — choose which tool performs each operation; "T1 primary" uses the main fields. Click <strong>Tools…</strong> to open the tool table and add T2, T3, … with a name, diameter, flutes and type (Flat, Ball, Drill). T1 itself is not listed there; edit its diameter and flutes with the main fields. Assigning a different tool regenerates the toolpath in separate sections and exports the program  Each tool — T1 in the main fields and every T2+ row — has its own Stick-out, Flute length, Shank ⌀ and Holder.grouped by tool.</p>
     <p><strong>Fixtures / clamps.</strong> Click <strong>Fixtures…</strong> to add rectangular keep-out zones (X0, Y0, X1, Y1, Height). Any cutting move that drops below a fixture's height and comes within the tool radius of the rectangle — or a rapid below its height passing through it — is reported as a collision error with its line number. Leave the list empty if nothing stands above the plate.</p>
     <p><strong>Process hints.</strong> A hint bar under the fields updates as you type:</p>
     <div class="table-wrap">
@@ -420,6 +423,7 @@ CHAPTERS["toolpath"] = {
         <thead><tr><th>Icon</th><th>Meaning</th><th>What to do</th></tr></thead>
         <tbody>
           <tr><td>✖ error</td><td>Stick-out is not greater than Cut depth — the collet would touch the stock</td><td>Increase Stick-out or reduce Cut depth / step-down.</td></tr>
+          <tr><td>✖ error</td><td>Flute length exceeds Stick-out — the holder would grip the flutes</td><td>Set Flute length to at most the stick-out, or increase Stick-out.</td></tr>
           <tr><td>⚠ warning</td><td>Cut depth is within 2 mm of the stick-out</td><td>Leave more stick-out for safe chip clearing.</td></tr>
           <tr><td>ℹ hint</td><td>Chip load = feed ÷ (spindle × flutes) is outside the range for the selected material</td><td>The message names the material, the current chip load and the suggested feed at the low or high boundary — use that value in the Feed field.</td></tr>
         </tbody>
@@ -795,7 +799,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. About and Privacy</h2>
-    <p><strong>Help → About FarisCAM</strong> shows the application name and version (<code>0.2.0</code>). FarisCAM works completely locally: it opens a serial port only when you click Connect, and nothing is uploaded anywhere. Interface preferences live in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>; custom presets live in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF drawings and exported G-code stay exactly where you save them.</p>
+    <p><strong>Help → About FarisCAM</strong> shows the application name and version (<code>0.3.0</code>). FarisCAM works completely locally: it opens a serial port only when you click Connect, and nothing is uploaded anywhere. Interface preferences live in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>; custom presets live in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF drawings and exported G-code stay exactly where you save them.</p>
 
     <h2 id="next">5. Next Steps</h2>
     <ul class="checks">

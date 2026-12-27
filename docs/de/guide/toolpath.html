@@ -87,7 +87,10 @@
         <tbody>
           <tr><td>Material</td><td>Carbon fibre (Standard), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Wird für den Zerspanungslast-Hinweis genutzt: jedes Material hat einen empfohlenen Bereich pro Schneide.</td></tr>
           <tr><td>Flutes</td><td>1 – 6, Standard 2</td><td>Anzahl der Schneiden. Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden).</td></tr>
-          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, Standard 15.0</td><td>Wie weit das Werkzeug aus der Spannzange ragt. Schnitttiefe über Ausspannlänge − 2 mm ergibt Fehler / Warnung.</td></tr>
+          <tr><td>Stick-out (mm)</td><td>3.0 – 100.0, Standard 15.0</td><td>Wie weit das Werkzeug aus der Spannzange ragt (Werkzeugspitze bis zur Spannkante). Schnitttiefe über Ausspannlänge − 2 mm ergibt Fehler / Warnung; in 3D beginnt hier das Halterprofil.</td></tr>
+          <tr><td>Flute length (mm)</td><td>1.0 – 100.0, Standard 12.0</td><td>Schneidenlänge. Länger als die Ausspannlänge ist ein Fehler (der Halter würde die Schneiden spannen); darüber beginnt der Schaft.</td></tr>
+          <tr><td>Shank ⌀ (0 = cutter)</td><td>0.0 – 50.0, Standard 0.00</td><td>Schaftdurchmesser; 0 = wie der Fräser. Ist er größer als der Fräser, prüfen die 3D-Checks den Schaft über den Schneiden auf Reiben.</td></tr>
+          <tr><td>Holder</td><td>ER11 (Standard) / ER16 / ER20 / ER25 / None</td><td>Spannzangenfutter-Profil (Mutter + Körper) für die 3D-Halterkollision; None prüft nur das Werkzeug.</td></tr>
           <tr><td>Entry</td><td>Ramp (Standard) / Plunge</td><td>Eintauchart je Tiefenzustellung: Ramp fährt mit Ramp angle schräg entlang der Kontur ein; Plunge taucht mit dem Plunge-Vorschub senkrecht ein.</td></tr>
           <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, Standard 5.0</td><td>Neigung der Rampe; kleinere Winkel sind schonender für den Fräser.</td></tr>
           <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, Standard 1.0</td><td>Tangentiales An- und Ausfahren vor bzw. nach jeder geschlossenen Kontur (auf 45% des angrenzenden Segments begrenzt, damit es nicht an die Wand stößt).</td></tr>
@@ -145,7 +148,7 @@
     </ul>
 
     <h2 id="tools">7. Werkzeuge, Vorrichtungen &amp; Prozesshinweise</h2>
-    <p><strong>Werkzeugzuordnung.</strong> Das oben im CAM-Bereich bearbeitete Werkzeug ist immer T1 (das Hauptwerkzeug). Unter den Zahlenfeldern wählen drei Auswahlfelder — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — das Werkzeug jeder Operation; „T1 primary“ verwendet die Hauptfelder. Mit <strong>Tools…</strong> öffnen Sie die Werkzeugtabelle und legen T2, T3, … mit Name, Durchmesser, Schneiden und Typ (Flat, Ball, Drill) an. T1 steht nicht in der Tabelle; Durchmesser und Schneiden ändern Sie in den Hauptfeldern. Ein anderes Werkzeug erzeugt den Werkzeugweg in getrennten Abschnitten und exportiert das Programm nach Werkzeug gruppiert.</p>
+    <p><strong>Werkzeugzuordnung.</strong> Das oben im CAM-Bereich bearbeitete Werkzeug ist immer T1 (das Hauptwerkzeug). Unter den Zahlenfeldern wählen drei Auswahlfelder — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — das Werkzeug jeder Operation; „T1 primary“ verwendet die Hauptfelder. Mit <strong>Tools…</strong> öffnen Sie die Werkzeugtabelle und legen T2, T3, … mit Name, Durchmesser, Schneiden und Typ (Flat, Ball, Drill) an. T1 steht nicht in der Tabelle; Durchmesser und Schneiden ändern Sie in den Hauptfeldern. Ein anderes Werkzeug erzeugt den Werkzeugweg in getrennten Abschnitten und exportiert das Programm  Jedes Werkzeug — T1 in den Hauptfeldern und jede T2+-Zeile — hat eigene Ausspannlänge, Schneidenlänge, Schaft-⌀ und Halter.nach Werkzeug gruppiert.</p>
     <p><strong>Vorrichtungen / Klemmen.</strong> Mit <strong>Fixtures…</strong> legen Sie rechteckige Sperrzonen an (X0, Y0, X1, Y1, Height). Jede Schneidbewegung, die unter die Höhe einer Vorrichtung taucht und dabei in den um den Werkzeugradius erweiterten Rechteckbereich gerät — oder ein Eilgang unterhalb dieser Höhe durch das Rechteck — wird als Kollisionsfehler mit Zeilennummer gemeldet. Lassen Sie die Liste leer, wenn nichts über die Platte ragt.</p>
     <p><strong>Prozesshinweise.</strong> Eine Hinweiszeile unter den Feldern aktualisiert sich beim Tippen:</p>
     <div class="table-wrap">
@@ -153,6 +156,7 @@
         <thead><tr><th>Symbol</th><th>Bedeutung</th><th>Was tun</th></tr></thead>
         <tbody>
           <tr><td>✖ Fehler</td><td>Ausspannlänge ist nicht größer als die Schnitttiefe — die Spannzange würde das Material berühren</td><td>Ausspannlänge erhöhen oder Cut depth / Step-down verringern.</td></tr>
+          <tr><td>✖ Fehler</td><td>Schneidenlänge überschreitet die Ausspannlänge — der Halter würde die Schneiden spannen</td><td>Flute length auf höchstens die Ausspannlänge setzen oder Stick-out erhöhen.</td></tr>
           <tr><td>⚠ Warnung</td><td>Schnitttiefe liegt weniger als 2 mm unter der Ausspannlänge</td><td>Mehr Ausspannlänge für sauberen Spanauswurf lassen.</td></tr>
           <tr><td>ℹ Hinweis</td><td>Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden) liegt außerhalb des Bereichs für das gewählte Material</td><td>Die Meldung nennt Material, aktuelle Last und den vorgeschlagenen Vorschub an der Unter- oder Obergrenze — diesen Wert ins Feld Feed übernehmen.</td></tr>
         </tbody>
@@ -171,7 +175,7 @@
       <a class="prev" href="dxf.html"><span class="lbl">← Zurück</span><span class="ttl">DXF-Import &amp; Konturerkennung</span></a>
       <a class="next" href="nest.html"><span class="lbl">Weiter →</span><span class="ttl">Verschachtelung auf dem Blech</span></a>
     </nav>
-<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.2.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.3.0 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

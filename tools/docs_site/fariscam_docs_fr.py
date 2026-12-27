@@ -10,11 +10,11 @@ UI = {
         "threed": "CAO et FAO 3D",
         "reference": "Réglages et référence",
     },
-    "footer": "Manuel de FarisCAM · pour FarisCAM v0.2.0 · captures en interface anglaise",
+    "footer": "Manuel de FarisCAM · pour FarisCAM v0.3.0 · captures en interface anglaise",
     "back": "← Précédent",
     "next": "Suivant →",
     "home": "Accueil du manuel",
-    "hero_eyebrow": "FARISCAM v0.2.0 · MANUEL D'UTILISATION",
+    "hero_eyebrow": "FARISCAM v0.3.0 · MANUEL D'UTILISATION",
     "hero_title": "Manuel d'utilisation de FarisCAM",
     "hero_p": "FarisCAM est une application de bureau macOS de CAO et FAO 2D/3D pour la découpe de tôles et le fraisage 3D sur CNC. Ce manuel est composé de 11 chapitres indépendants et illustrés qui vous mènent, étape par étape, d'un dessin DXF à une machine : quoi faire d'abord, quoi faire ensuite — jusqu'à l'envoi direct vers votre fraiseuse GRBL / FluidNC.",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "Ce chapitre explique comment installer FarisCAM sur votre Mac, ce qu'il faut faire au premier lancement, et où se trouvent les fichiers qu'il lit, écrit et enregistre — utile pour désinstaller proprement ou travailler depuis les sources.",
     "body": """
     <h2 id="download">1. Installer depuis le DMG</h2>
-    <p>Téléchargez la dernière version sur <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Il n'y a qu'un seul DMG d'installation : <code>FarisCAM-0.2.0-arm64.dmg</code>, avec un texte d'aide en anglais dans la fenêtre d'installation. Nécessite un <strong>Mac avec puce Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
+    <p>Téléchargez la dernière version sur <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Il n'y a qu'un seul DMG d'installation : <code>FarisCAM-0.3.0-arm64.dmg</code>, avec un texte d'aide en anglais dans la fenêtre d'installation. Nécessite un <strong>Mac avec puce Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
     <ol class="steps">
-      <li>Double-cliquez sur <code>FarisCAM-0.2.0-arm64.dmg</code> pour afficher la fenêtre d'installation.</li>
+      <li>Double-cliquez sur <code>FarisCAM-0.3.0-arm64.dmg</code> pour afficher la fenêtre d'installation.</li>
       <li>Glissez <strong>FarisCAM</strong> sur l'icône du dossier <strong>Applications</strong> à droite ; macOS copie l'application dans <code>/Applications/FarisCAM.app</code>.</li>
       <li>Éjectez l'image disque avec ⌘E, puis ouvrez FarisCAM depuis Launchpad ou Applications.</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> installe les dépendances avec la version de Python fixée dans <code>.python-version</code> (3.15) ; <code>uv run fariscam</code> lance l'application directement ; <code>./packaging/build_dmg.sh</code> construit <code>dist/FarisCAM-0.2.0-arm64.dmg</code> avec PyInstaller. Pour régénérer l'icône :</p>
+    <p><code>uv sync</code> installe les dépendances avec la version de Python fixée dans <code>.python-version</code> (3.15) ; <code>uv run fariscam</code> lance l'application directement ; <code>./packaging/build_dmg.sh</code> construit <code>dist/FarisCAM-0.3.0-arm64.dmg</code> avec PyInstaller. Pour régénérer l'icône :</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Où sont les fichiers</h2>
@@ -354,7 +354,10 @@ CHAPTERS["toolpath"] = {
         <tbody>
           <tr><td>Material</td><td>Carbon fibre (défaut), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Utilisé par l'indication de charge par dent : chaque matière a une plage recommandée par dent.</td></tr>
           <tr><td>Flutes</td><td>1 – 6, défaut 2</td><td>Nombre d'arêtes coupantes. Charge par dent = avance ÷ (broche × dents).</td></tr>
-          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, défaut 15.0</td><td>Longueur de l'outil sortant du porte-pince. Une profondeur supérieure à saillie − 2 mm donne une erreur / alerte.</td></tr>
+          <tr><td>Stick-out (mm)</td><td>3.0 – 100.0, défaut 15.0</td><td>Longueur de l'outil sortant du porte-pince (de la pointe à la ligne de référence). Une profondeur supérieure à saillie − 2 mm donne une erreur / alerte ; en 3D le profil du porte-outil commence à cette hauteur.</td></tr>
+          <tr><td>Flute length (mm)</td><td>1.0 – 100.0, défaut 12.0</td><td>Longueur de coupe. Supérieure à la saillie, c'est une erreur (le porte-outil serrerait les arêtes) ; la tige commence au-dessus.</td></tr>
+          <tr><td>Shank ⌀ (0 = cutter)</td><td>0.0 – 50.0, défaut 0.00</td><td>Diamètre de tige ; 0 = identique à la fraise. S'il dépasse la fraise, les contrôles 3D testent le frottement de la tige au-dessus des arêtes.</td></tr>
+          <tr><td>Holder</td><td>ER11 (défaut) / ER16 / ER20 / ER25 / None</td><td>Profil du porte-outil (écrou + corps) utilisé par le contrôle de collision 3D ; None ne vérifie que l'outil.</td></tr>
           <tr><td>Entry</td><td>Ramp (défaut) / Plunge</td><td>Mode d'entrée à chaque passe : Ramp descend le long du contour selon Ramp angle ; Plunge descend verticalement à l'avance Plunge.</td></tr>
           <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, défaut 5.0</td><td>Pente de la rampe ; des angles plus faibles ménagent la fraise.</td></tr>
           <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, défaut 1.0</td><td>Ligne d'approche et de sortie tangentielle avant et après chaque contour fermé (limitée à 45 % du segment voisin pour ne pas toucher la paroi).</td></tr>
@@ -412,7 +415,7 @@ CHAPTERS["toolpath"] = {
     </ul>
 
     <h2 id="tools">7. Outils, fixations et conseils de procédé</h2>
-    <p><strong>Affectation des outils.</strong> L'outil modifié en haut du panneau CAM est toujours T1 (outil principal). Sous les champs numériques, trois listes — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — choisissent l'outil de chaque opération ; « T1 primary » utilise les champs principaux. Cliquez sur <strong>Tools…</strong> pour ouvrir la table des outils et ajouter T2, T3, … avec nom, diamètre, dents et type (Flat, Ball, Drill). T1 n'y figure pas ; modifiez son diamètre et ses dents dans les champs principaux. Une autre affectation régénère la trajectoire en sections distinctes et exporte le programme regroupé par outil.</p>
+    <p><strong>Affectation des outils.</strong> L'outil modifié en haut du panneau CAM est toujours T1 (outil principal). Sous les champs numériques, trois listes — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — choisissent l'outil de chaque opération ; « T1 primary » utilise les champs principaux. Cliquez sur <strong>Tools…</strong> pour ouvrir la table des outils et ajouter T2, T3, … avec nom, diamètre, dents et type (Flat, Ball, Drill). T1 n'y figure pas ; modifiez son diamètre et ses dents dans les champs principaux. Une autre affectation régénère la trajectoire en sections distinctes et exporte le programme  Chaque outil — T1 dans les champs principaux et chaque ligne T2+ — a sa propre saillie, longueur de coupe, ⌀ de tige et porte-outil.regroupé par outil.</p>
     <p><strong>Fixations / brides.</strong> Cliquez sur <strong>Fixtures…</strong> pour ajouter des zones rectangulaires interdites (X0, Y0, X1, Y1, Height). Tout mouvement de coupe qui descend sous la hauteur d'une fixation en pénétrant dans le rectangle élargi du rayon d'outil — ou un déplacement rapide sous cette hauteur qui le traverse — est signalé comme collision avec son numéro de ligne. Laissez la liste vide si rien ne dépasse de la plaque.</p>
     <p><strong>Conseils de procédé.</strong> Une barre de conseils sous les champs se met à jour à la saisie :</p>
     <div class="table-wrap">
@@ -420,6 +423,7 @@ CHAPTERS["toolpath"] = {
         <thead><tr><th>Icône</th><th>Signification</th><th>Que faire</th></tr></thead>
         <tbody>
           <tr><td>✖ erreur</td><td>La saillie n'est pas supérieure à la profondeur de coupe — le porte-pince toucherait la matière</td><td>Augmenter Stick-out ou réduire Cut depth / step-down.</td></tr>
+          <tr><td>✖ erreur</td><td>La longueur de coupe dépasse la saillie — le porte-outil serrerait les arêtes</td><td>Réglez Flute length au plus égal à la saillie, ou augmentez Stick-out.</td></tr>
           <tr><td>⚠ alerte</td><td>La profondeur de coupe est à moins de 2 mm de la saillie</td><td>Laisser plus de saillie pour l'évacuation des copeaux.</td></tr>
           <tr><td>ℹ conseil</td><td>Charge par dent = avance ÷ (broche × dents) hors plage pour la matière choisie</td><td>Le message nomme la matière, la charge actuelle et l'avance suggérée à la borne basse ou haute — reportez cette valeur dans Feed.</td></tr>
         </tbody>
@@ -795,7 +799,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. À propos et vie privée</h2>
-    <p><strong>Help → About FarisCAM</strong> affiche le nom et la version (<code>0.2.0</code>). FarisCAM fonctionne entièrement en local : le port série n'est ouvert qu'au clic sur Connect et rien n'est envoyé sur Internet. Les préférences d'interface se trouvent dans <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, les préréglages personnalisés dans <code>~/Library/Application Support/FarisCAM/presets.json</code>. Les dessins DXF et G-code exportés restent uniquement aux emplacements que vous choisissez.</p>
+    <p><strong>Help → About FarisCAM</strong> affiche le nom et la version (<code>0.3.0</code>). FarisCAM fonctionne entièrement en local : le port série n'est ouvert qu'au clic sur Connect et rien n'est envoyé sur Internet. Les préférences d'interface se trouvent dans <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, les préréglages personnalisés dans <code>~/Library/Application Support/FarisCAM/presets.json</code>. Les dessins DXF et G-code exportés restent uniquement aux emplacements que vous choisissez.</p>
 
     <h2 id="next">5. Étape suivante</h2>
     <ul class="checks">

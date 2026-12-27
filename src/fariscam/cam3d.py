@@ -34,7 +34,7 @@ from .cam import (
 )
 from .sim import Fixture, GProgram, Issue, _below_geom, point_on_step
 from .solid import ZMap, Point, contour_loops, sample_field
-from .tools import Tool
+from .tools import HOLDER_MARGIN, AssemblySegment, Tool
 
 MODES3D = (
     "layers",
@@ -633,6 +633,7 @@ def check_3d(
     holder_radius: float = 10.0,
     travel: tuple[float, float, float] | None = None,
     overcut_tol: float = 0.05,
+    assembly: list[AssemblySegment] | None = None,
 ) -> list[Issue]:
     if travel is not None:
         limit_x, limit_y, limit_z = (float(v) for v in travel)
@@ -648,12 +649,22 @@ def check_3d(
     tol = max(float(overcut_tol), 0.3 * cell)
     bottom = zmap.zmin() if zmap is not None and np.isfinite(zmap.bot).any() else 0.0
     air = _air_level(zmap) if zmap is not None else 0.0
-    holder_on = zmap is not None and holder_radius > 1e-6 and stickout > 0
+    if zmap is None or stickout <= 0:
+        segs: list[AssemblySegment] = []
+    elif assembly is not None:
+        segs = [s for s in assembly if s.radius > 1e-6]
+    else:
+        segs = (
+            [AssemblySegment(float(holder_radius), float(stickout), float(stickout) + 1000.0, "holder")]
+            if holder_radius > 1e-6
+            else []
+        )
     gouge = _field(offset_surface(zmap, cutter, 0.0)) if zmap is not None else None
-    holder_clear = (
-        _field(offset_surface(zmap, Cutter(float(holder_radius), "flat", 0.0), 0.0)) if holder_on else None
-    )
-    holder_top = float(holder_clear.max()) if holder_clear is not None else air
+    clear_fields: dict[float, np.ndarray] = {}
+    for seg in segs:
+        key = round(seg.radius, 4)
+        if key not in clear_fields:
+            clear_fields[key] = _field(offset_surface(zmap, Cutter(float(seg.radius), "flat", 0.0), 0.0))
 
     fix_polys = []
     for idx, fx in enumerate(fixtures or []):
@@ -694,29 +705,32 @@ def check_3d(
             & (allc[:, 1] <= stock_y1 + cell)
         )
         gs_all = np.full(len(allc), air)
-        hc_all = np.full(len(allc), air)
+        cs_all = {key: np.full(len(allc), air) for key in clear_fields}
         if inside.any():
             gs_all[inside] = sample_field(gouge, stock_x0, stock_y0, cell, allc[inside, 0], allc[inside, 1], fill=air)
-            if holder_on:
-                hc_all[inside] = sample_field(
-                    holder_clear, stock_x0, stock_y0, cell, allc[inside, 0], allc[inside, 1], fill=air
+            for key, arr in clear_fields.items():
+                cs_all[key][inside] = sample_field(
+                    arr, stock_x0, stock_y0, cell, allc[inside, 0], allc[inside, 1], fill=air
                 )
         pos = 0
         for i in idxs:
             n = len(cut_cols[i])
             gouge_vals[i] = gs_all[pos : pos + n]
-            if holder_on:
-                holder_vals[i] = hc_all[pos : pos + n]
+            if segs:
+                holder_vals[i] = [(seg, cs_all[round(seg.radius, 4)][pos : pos + n]) for seg in segs]
             pos += n
 
     overcut_reported = 0
-    holder_reported = False
     rapid_reported = 0
     below_reported = 0
     last_overcut_line = -1
     last_holder_line = -1
+    last_shank_line = -1
     last_rapid_line = -1
     last_below_line = -1
+    need_stickout = 0.0
+    need_flute = 0.0
+    shank_flute = 0.0
     for idx, st in enumerate(steps):
         for fx, fy, fz in ((st.x0, st.y0, st.z0), (st.x1, st.y1, st.z1)):
             if abs(fx) > limit_x or abs(fy) > limit_y or fz < z_lo or fz > z_hi:
@@ -779,14 +793,26 @@ def check_3d(
         gs = gouge_vals[idx]
         hold = holder_vals.get(idx)
         n = len(gs)
+        if hold:
+            zmodel = st.z0 + (st.z1 - st.z0) * np.linspace(0.0, 1.0, n) + H
+            for seg, vals in hold:
+                mask = (vals > air + 1e-6) & (vals > zmodel + seg.bottom + tol)
+                if not mask.any():
+                    continue
+                if seg.part == "shank":
+                    need = float(np.max(vals[mask] - zmodel[mask]))
+                    if need > need_flute:
+                        need_flute = need
+                        shank_flute = seg.bottom
+                        last_shank_line = st.line_no
+                else:
+                    need = float(np.max(vals[mask] - zmodel[mask] - (seg.bottom - stickout)))
+                    if need > need_stickout:
+                        need_stickout = need
+                        last_holder_line = st.line_no
         worst = 0.0
-        hit_holder = False
         for k in range(n):
             z = st.z0 + (st.z1 - st.z0) * (k / (n - 1))
-            if hold is not None and not hit_holder and z + H + stickout < holder_top - tol:
-                hc = float(hold[k])
-                if hc > air + 1e-6 and hc > z + H + stickout + tol:
-                    hit_holder = True
             g = float(gs[k])
             if g <= air + 1e-6:
                 continue
@@ -805,18 +831,32 @@ def check_3d(
                     {"depth": f"{worst:.2f}"},
                 )
             )
-        if hit_holder and not holder_reported:
-            holder_reported = True
-            last_holder_line = st.line_no
-            issues.append(
-                Issue(
-                    st.line_no,
-                    "error",
-                    f"collet/holder hits the part - stick-out {stickout:g} mm is too short",
-                    "issue3d.holder",
-                    {"stickout": f"{stickout:g}"},
-                )
+    if need_stickout > 0:
+        need = float(math.ceil(need_stickout + HOLDER_MARGIN - 1e-9))
+        if need <= stickout:
+            need = float(math.floor(stickout)) + 1.0
+        issues.append(
+            Issue(
+                last_holder_line,
+                "error",
+                f"holder hits the part - stick-out {stickout:g} mm is too short, use at least {need:g} mm",
+                "issue3d.holder",
+                {"stickout": f"{stickout:g}", "need": f"{need:g}"},
             )
+        )
+    if need_flute > 0:
+        need_fl = float(math.ceil(need_flute + HOLDER_MARGIN - 1e-9))
+        if need_fl <= shank_flute:
+            need_fl = float(math.floor(shank_flute)) + 1.0
+        issues.append(
+            Issue(
+                last_shank_line,
+                "error",
+                f"shank rubs the part - flute length {shank_flute:g} mm is too short, use at least {need_fl:g} mm",
+                "issue3d.shank",
+                {"flute": f"{shank_flute:g}", "need": f"{need_fl:g}"},
+            )
+        )
     if overcut_reported > 1:
         issues.append(
             Issue(

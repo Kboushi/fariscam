@@ -10,11 +10,11 @@ UI = {
         "threed": "3D CAD 与 CAM",
         "reference": "设置与参考",
     },
-    "footer": "FarisCAM 操作文档 · 适用于 FarisCAM v0.2.0 · 截图使用英文界面",
+    "footer": "FarisCAM 操作文档 · 适用于 FarisCAM v0.3.0 · 截图使用英文界面",
     "back": "← 返回",
     "next": "下一章 →",
     "home": "文档首页",
-    "hero_eyebrow": "FARISCAM v0.2.0 · 操作文档",
+    "hero_eyebrow": "FARISCAM v0.3.0 · 操作文档",
     "hero_title": "FarisCAM 操作文档",
     "hero_p": "FarisCAM 是一款 macOS 桌面 2D/3D CAD & CAM 应用，用于 CNC 板材切割与三维加工。本手册分为 11 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "本章介绍如何把 FarisCAM 装到 Mac 上、第一次打开时需要做什么，以及它读取、写入和保存的文件都在哪里——方便你彻底卸载或从源码运行。",
     "body": """
     <h2 id="download">1. 从 DMG 安装</h2>
-    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.2.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
+    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.3.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
     <ol class="steps">
-      <li>双击打开 <code>FarisCAM-0.2.0-arm64.dmg</code>，出现安装窗口。</li>
+      <li>双击打开 <code>FarisCAM-0.3.0-arm64.dmg</code>，出现安装窗口。</li>
       <li>把 <strong>FarisCAM</strong> 拖到右边的 <strong>Applications</strong> 文件夹图标上，系统会自动把应用复制到 <code>/Applications/FarisCAM.app</code>。</li>
       <li>按 ⌘E 推出磁盘映像，然后从「启动台」或「应用程序」打开 FarisCAM。</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.2.0-arm64.dmg</code>。重新生成应用图标：</p>
+    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.3.0-arm64.dmg</code>。重新生成应用图标：</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. 文件都在哪里</h2>
@@ -354,7 +354,10 @@ CHAPTERS["toolpath"] = {
         <tbody>
           <tr><td>Material</td><td>Carbon fibre（默认）、Aluminium、Acrylic、Wood、PCB、Generic</td><td>用于切屑负载提示：每种材料都有推荐的每刃进给区间。</td></tr>
           <tr><td>Flutes</td><td>1 – 6，默认 2</td><td>刃数。每刃进给 = 进给 ÷（转速 × 刃数）。</td></tr>
-          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0，默认 15.0</td><td>刀具伸出夹头的长度；切深超过伸出 − 2 mm 会给出错误 / 告警。</td></tr>
+          <tr><td>Stick-out (mm)</td><td>3.0 – 100.0，默认 15.0</td><td>刀具伸出长度（刀尖到夹头端面的距离）；切深超过伸出 − 2 mm 会给出错误 / 告警；3D 中夹头轮廓从这个高度开始检查碰撞。</td></tr>
+          <tr><td>Flute length (mm)</td><td>1.0 – 100.0，默认 12.0</td><td>刃长（切削刃长度）。超过伸出会报错（夹头会夹到刀刃）；刃长以上是刀柄。</td></tr>
+          <tr><td>Shank ⌀ (0 = cutter)</td><td>0.0 – 50.0，默认 0.00</td><td>刀柄直径；0 表示与刃径相同。大于刃径时 3D 检查会判断刀柄是否蹭到工件。</td></tr>
+          <tr><td>Holder</td><td>ER11（默认）/ ER16 / ER20 / ER25 / None</td><td>夹头型号（螺母 + 本体两段轮廓）。3D 碰撞检查按该轮廓判断；None 只检查刀具本身。</td></tr>
           <tr><td>Entry</td><td>Ramp（默认）/ Plunge</td><td>每层的下刀方式：Ramp 按 Ramp angle 沿轮廓斜降；Plunge 以 Plunge 进给垂直扎下。</td></tr>
           <tr><td>Ramp angle (°)</td><td>0.5 – 30.0，默认 5.0</td><td>斜插角度，角度越小下刀越缓和。</td></tr>
           <tr><td>Lead-in (mm)</td><td>0.0 – 10.0，默认 1.0</td><td>每个闭合轮廓切入 / 切出的切线长度（最长不超过相邻直线段的 45%，避免碰壁）。</td></tr>
@@ -412,7 +415,7 @@ CHAPTERS["toolpath"] = {
     </ul>
 
     <h2 id="tools">7. 刀具、夹具与工艺提示</h2>
-    <p><strong>刀具分配。</strong>CAM 面板顶部编辑的刀具始终是 T1（主刀）。在数值字段下方有三个下拉框——<strong>Cut tool</strong>、<strong>Pocket tool</strong>、<strong>Drill tool</strong>——分别为每道工序选择刀具；选择「T1 primary」时使用主刀字段。点击 <strong>Tools…</strong> 打开刀具表，可添加 T2、T3… 并设置名称、直径、刃数和类型（Flat、Ball、Drill）。T1 不列在刀具表中，它的直径和刃数用主字段修改。分配了不同刀具后，刀路会按刀具分段重新生成，导出时按刀具分组。</p>
+    <p><strong>刀具分配。</strong>CAM 面板顶部编辑的刀具始终是 T1（主刀）。在数值字段下方有三个下拉框——<strong>Cut tool</strong>、<strong>Pocket tool</strong>、<strong>Drill tool</strong>——分别为每道工序选择刀具；选择「T1 primary」时使用主刀字段。点击 <strong>Tools…</strong> 打开刀具表，可添加 T2、T3… 并设置名称、直径、刃数和类型（Flat、Ball、Drill）。T1 不列在刀具表中，它的直径和刃数用主字段修改。分配了不同刀具后，刀路会按刀具分段重新生成， 每把刀具（主面板的 T1 和刀具表里的 T2+）都有独立的 Stick-out、Flute length、Shank ⌀ 和 Holder。导出时按刀具分组。</p>
     <p><strong>夹具 / 压板。</strong>点击 <strong>Fixtures…</strong> 添加矩形禁区（X0、Y0、X1、Y1、Height）。任何低于夹具高度、且进入矩形（按刀半径外扩）的切削移动，或低于夹具高度穿过该矩形的快速移动，都会按行号报告碰撞错误。板上方没有障碍物时保持列表为空即可。</p>
     <p><strong>工艺提示。</strong>字段下方的提示条会随输入实时更新：</p>
     <div class="table-wrap">
@@ -420,6 +423,7 @@ CHAPTERS["toolpath"] = {
         <thead><tr><th>图标</th><th>含义</th><th>怎么处理</th></tr></thead>
         <tbody>
           <tr><td>✖ 错误</td><td>刀具伸出不大于切深——夹头会碰到材料</td><td>增大 Stick-out，或减小 Cut depth / step-down。</td></tr>
+          <tr><td>✖ 错误</td><td>刃长大于伸出——夹头会夹到刀刃</td><td>把 Flute length 调到不超过 Stick-out，或加大 Stick-out。</td></tr>
           <tr><td>⚠ 告警</td><td>切深距伸出长度不足 2 mm</td><td>多留一些伸出长度，便于排屑。</td></tr>
           <tr><td>ℹ 提示</td><td>每刃进给 = 进给 ÷（转速 × 刃数）超出所选材料的推荐区间</td><td>提示会写明材料、当前每刃进给以及建议的边界进给，把该值填入 Feed 即可。</td></tr>
         </tbody>
@@ -795,7 +799,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. 关于与隐私</h2>
-    <p><strong>Help → About FarisCAM</strong> 显示应用名称和版本号（<code>0.2.0</code>）。FarisCAM 完全在本地运行：只有点击 Connect 时才打开串口，不会向任何地方上传数据。界面偏好位于 <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>；自定义预设位于 <code>~/Library/Application Support/FarisCAM/presets.json</code>。DXF 图纸和导出的 G 代码只会保存在你选择的保存位置。</p>
+    <p><strong>Help → About FarisCAM</strong> 显示应用名称和版本号（<code>0.3.0</code>）。FarisCAM 完全在本地运行：只有点击 Connect 时才打开串口，不会向任何地方上传数据。界面偏好位于 <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>；自定义预设位于 <code>~/Library/Application Support/FarisCAM/presets.json</code>。DXF 图纸和导出的 G 代码只会保存在你选择的保存位置。</p>
 
     <h2 id="next">5. 下一步</h2>
     <ul class="checks">

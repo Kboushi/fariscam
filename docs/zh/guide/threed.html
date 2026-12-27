@@ -56,7 +56,7 @@
 
     <h2 id="open">1. 打开 3D 工作区</h2>
     <p>FarisCAM 在同一个窗口里有两个工作区：用于板材切割的 <strong>2D 工作区</strong> 和用于实体零件的 <strong>3D 工作区</strong>。通过 <strong>View → 3D Workspace</strong>（<kbd>⌘2</kbd>）切换过去，<strong>View → 2D Workspace</strong>（<kbd>⌘1</kbd>）切换回来。进入 3D 后，窗口中央变成可旋转的三维视图（取代 2D 画布），右侧检查器的第三个标签页 <strong>3D</strong> 自动选中；原有的 2D 零件、程序和参数都会保留。</p>
-    <p>第一次进入 3D 工作区时会自动载入内置示例件 <code>demo_plate</code>：一块 60 × 40 mm、厚 4 mm 的底板，带有矩形挖槽、通孔和一个旋转圆顶（总高约 9 mm）。随时可以点击 3D 标签页里的 <strong>Demo part</strong> 重新载入。</p>
+    <p>第一次进入 3D 工作区时会自动载入内置示例件 <code>demo_plate</code>：一块 60 × 40 mm、厚 4 mm 的底板，带有矩形挖槽、通孔和一个旋转圆顶（总高约 9 mm）。FarisCAM 内置 12 个 3D 示例：这块示例板、阶梯台、带 6 个螺栓孔的法兰盘、塔台、六角螺母、L 形支架、圆碗、线轴、散热片、腰形槽连接板、星形旋钮和带法兰圆盖。在 3D 工作区里，工具栏的示例按钮会变成 <strong>3D 示例 ▾</strong>，只列出这些 3D 模型（3D 标签页的 <strong>Demo part ▾</strong> 按钮提供同一份列表），点选后仍留在 3D 工作区，不会切回 2D；2D 工作区则只列出原来的 6 个 2D 示例。</p>
     <figure class="shot">
       <img src="../../images/3d-model.png" alt="3D 工作区，已载入示例件">
       <figcaption><b>图 11-1</b>　3D 工作区：左侧是三维视图，右侧 3D 标签页里是特征列表和添加特征表单</figcaption>
@@ -69,7 +69,7 @@
         <thead><tr><th>区域</th><th>位置</th><th>作用</th></tr></thead>
         <tbody>
           <tr><td>三维视图</td><td>窗口中央</td><td>显示实体、3D 刀路和仿真毛坯；旋转、平移、缩放、剖切、测距。</td></tr>
-          <tr><td>Model</td><td>检查器 → 3D → Model</td><td>特征列表（勾选启用）、上移 / 下移、删除、撤销 / 重做、<strong>Demo part</strong>、<strong>Import STL / OBJ…</strong>，以及尺寸 · 体积 · 三角面数信息。</td></tr>
+          <tr><td>Model</td><td>检查器 → 3D → Model</td><td>特征列表（勾选启用）、上移 / 下移、删除、撤销 / 重做、<strong>Demo part ▾</strong>（3D 示例列表）、<strong>Import STL / OBJ…</strong>，以及尺寸 · 体积 · 三角面数信息。</td></tr>
           <tr><td>Add feature</td><td>检查器 → 3D → Add feature</td><td>选择 Operation 并填写相关字段，然后点击 <strong>Add</strong>。</td></tr>
           <tr><td>Export model</td><td>检查器 → 3D → Export model</td><td>把当前实体导出为 <strong>STL</strong>、<strong>STEP</strong>、<strong>OBJ</strong> 或 <strong>Section DXF</strong>。</td></tr>
           <tr><td>View</td><td>检查器 → 3D → View</td><td>显示方式、剖切、测距模式、<strong>Fit view</strong>。</td></tr>
@@ -168,7 +168,7 @@
       </table>
     </div>
     <div class="note">
-      <span class="tag">说明</span>3D CAM 输出的 G 代码 Z = 模型 Z − 毛坯高度，因此毛坯顶面是 Z = 0，和 2D 里板材顶面为 Z = 0 一致。Safe Z、进给、下刀、主轴转速和后处理来自 CAM 标签页；刀具直径取自 CAM 标签页的 Tool diameter（或刀具表）。
+      <span class="tag">说明</span>3D CAM 输出的 G 代码 Z = 模型 Z − 毛坯高度，因此毛坯顶面是 Z = 0，和 2D 里板材顶面为 Z = 0 一致。Safe Z、进给、下刀、主轴转速和后处理来自 CAM 标签页；刀具直径取自 CAM 标签页的 Tool diameter（或刀具表）。 刀具连同它的装配参数（Stick-out、Flute length、Shank ⌀、Holder：ER11 / ER16 / ER20 / ER25 夹头轮廓，None 只检查刀具）取自 CAM 标签页（T1）或刀具表；仿真时会在刀具标记上方画出夹头轮廓。
     </div>
 
     <h2 id="sim">6. 仿真、检查与导出</h2>
@@ -186,7 +186,8 @@
           <tr><td>毛坯顶面以下的快速移动会穿过工件</td><td>✖ 错误</td><td>G0 快速移动在毛坯顶面以下穿过毛坯。</td></tr>
           <tr><td>切削低于毛坯底面 (Z &lt; −…)</td><td>⚠ 告警</td><td>切削进入毛坯底面以下。</td></tr>
           <tr><td>切削切入模型表面 … mm</td><td>✖ 错误</td><td>刀具切入零件并超过容差（max(0.05 mm, 0.3 × 网格单元)）。</td></tr>
-          <tr><td>夹头 / 刀杆碰到零件——伸出 … mm 太短</td><td>✖ 错误</td><td>夹头（半径 10 mm）碰到零件：请在 CAM 标签页加大 Stick-out 或换更长的刀。</td></tr>
+          <tr><td>夹头碰到零件——伸出 … mm 太短，至少需要 … mm</td><td>✖ 错误</td><td>所选 ER 夹头的轮廓（螺母 + 本体两段）在切削时碰到零件：提示会给出不碰所需的最小伸出，把 CAM 标签页（T1）或刀具表里的 Stick-out 改到该值或更大。</td></tr>
+          <tr><td>刀柄碰到零件——刃长 … mm 太短，至少需要 … mm</td><td>✖ 错误</td><td>仅当 Shank ⌀ 大于刀具直径时才会出现：刃长以上的刀柄蹭到槽壁——加长 Flute length 或换刀柄更细的刀。</td></tr>
           <tr><td>夹具、软限位、工艺提示</td><td>同 2D</td><td>Phase 9 的规则同样作用于 3D 程序。</td></tr>
         </tbody>
       </table>
@@ -208,7 +209,7 @@
       <a class="prev" href="machine.html"><span class="lbl">← 返回</span><span class="ttl">GRBL / FluidNC 联机控制</span></a>
       <a class="next" href="appearance.html"><span class="lbl">下一章 →</span><span class="ttl">外观、语言与快捷键</span></a>
     </nav>
-<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.2.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisCAM 操作文档 · 适用于 FarisCAM v0.3.0 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -10,11 +10,11 @@ UI = {
         "threed": "CAD وCAM ثلاثية الأبعاد",
         "reference": "الإعدادات والمراجع",
     },
-    "footer": "دليل FarisCAM · لإصدار FarisCAM v0.2.0 · اللقطات بواجهة إنجليزية",
+    "footer": "دليل FarisCAM · لإصدار FarisCAM v0.3.0 · اللقطات بواجهة إنجليزية",
     "back": "→ السابق",
     "next": "التالي ←",
     "home": "الصفحة الرئيسية للدليل",
-    "hero_eyebrow": "FARISCAM v0.2.0 · دليل الاستخدام",
+    "hero_eyebrow": "FARISCAM v0.3.0 · دليل الاستخدام",
     "hero_title": "دليل استخدام FarisCAM",
     "hero_p": "FarisCAM تطبيق مكتبي لـ CAD و CAM على macOS مخصّص لقطع الصفائح CNC والقطع ثلاثي الأبعاد. يقسّم هذا الدليل إلى 11 فصلاً، لكل فصل صفحة مستقلة تشرح كل قسم مع لقطات الشاشة، لتأخذك من ملف DXF واحد خطوة بخطوة إلى ملف G-code مُتحقَّق منه — وإذا كانت لديك آلة حفر GRBL / FluidNC فيمكنك أيضاً الإرسال إليها مباشرة: ماذا تفعل أولاً وما الخطوة التالية.",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "يعرض هذا الفصل كيف تثبّت FarisCAM على جهاز Mac، وما يلزم عند الفتح الأول، وأين تقرأ وتكتب وتحفظ الملفات — ليسهل عليك الإزالة الكاملة أو التشغيل من المصدر.",
     "body": """
     <h2 id="download">1. التثبيت من DMG</h2>
-    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.2.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
+    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.3.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
     <ol class="steps">
-      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.2.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
+      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.3.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
       <li>اسحب <strong>FarisCAM</strong> إلى أيقونة مجلد <strong>Applications</strong> على اليمين؛ ينسخ النظام التطبيق تلقائياً إلى <code>/Applications/FarisCAM.app</code>.</li>
       <li>اضغط ⌘E لإخراج صورة القرص، ثم افتح FarisCAM من Launchpad أو مجلد التطبيقات.</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.2.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
+    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.3.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. أين توجد الملفات</h2>
@@ -353,7 +353,10 @@ CHAPTERS["toolpath"] = {
         <tbody>
           <tr><td>Material</td><td>Carbon fibre (افتراضي)، Aluminium، Acrylic، Wood، PCB، Generic</td><td>يُستخدم في تنبيه حمل الرقاقة: لكل مادة نطاق موصى به للحمل لكل سن.</td></tr>
           <tr><td>Flutes</td><td>1 – 6، افتراضي 2</td><td>عدد حدود القطع. حمل الرقاقة = التغذية ÷ (المغزل × الأسنان).</td></tr>
-          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0، افتراضي 15.0</td><td>مقدار بروز الأداة من الظرف. القطع أعمق من البروز − 2 مم يعطي خطأً / تحذيراً.</td></tr>
+          <tr><td>Stick-out (mm)</td><td>3.0 – 100.0، افتراضي 15.0</td><td>مقدار بروز الأداة من الظرف (من طرف الأداة إلى خط القياس). القطع أعمق من البروز − 2 مم يعطي خطأً / تحذيراً؛ وفي 3D يبدأ ملف الحامل من هذا الارتفاع.</td></tr>
+          <tr><td>Flute length (mm)</td><td>1.0 – 100.0، افتراضي 12.0</td><td>طول الحدود القاطعة. تجاوزه للبروز خطأ (سيمسك الحامل بالحدود القاطعة)؛ ويبدأ العمود فوقه.</td></tr>
+          <tr><td>Shank ⌀ (0 = cutter)</td><td>0.0 – 50.0، افتراضي 0.00</td><td>قطر العمود؛ 0 يعني مماثلاً للقاطع. عندما يكون أكبر من القاطع تفحص عمليات 3D احتكاك العمود فوق الحدود القاطعة.</td></tr>
+          <tr><td>Holder</td><td>ER11 (افتراضي) / ER16 / ER20 / ER25 / None</td><td>ملف ظرف التثبيت (صامولة + جسم) المستخدم في فحص تصادم الحامل ثلاثي الأبعاد؛ None يفحص الأداة وحدها.</td></tr>
           <tr><td>Entry</td><td>Ramp (افتراضي) / Plunge</td><td>طريقة دخول الأداة في كل تمريرة عمق: Ramp ينزل على طول الكفاف بزاوية Ramp angle؛ وPlunge يغوص عمودياً بسرعة Plunge.</td></tr>
           <tr><td>Ramp angle (°)</td><td>0.5 – 30.0، افتراضي 5.0</td><td>ميل الدخول المنحدر؛ الزوايا الأصغر ألطف على ريشة القطع.</td></tr>
           <tr><td>Lead-in (mm)</td><td>0.0 – 10.0، افتراضي 1.0</td><td>خط اقتراب وخروج مماسي قبل وبعد كل كفاف مغلق (لا يتجاوز 45% من المقطع المجاور حتى لا يصطدم بالجدار).</td></tr>
@@ -411,7 +414,7 @@ CHAPTERS["toolpath"] = {
     </ul>
 
     <h2 id="tools">7. الأدوات والمشابك وتنبيهات العملية</h2>
-    <p><strong>تخصيص الأداة.</strong> الأداة المعروضة في أعلى لوحة CAM هي دائماً T1 (الأداة الأساسية). أسفل الحقول الرقمية ثلاثة قوائم — <strong>Cut tool</strong> و<strong>Pocket tool</strong> و<strong>Drill tool</strong> — لاختيار أداة كل عملية؛ واختيار «T1 primary» يستخدم الحقول الرئيسية. اضغط <strong>Tools…</strong> لفتح جدول الأدوات وإضافة T2 وT3… مع الاسم والقطر وعدد الأسنان والنوع (Flat وBall وDrill). لا تظهر T1 في الجدول؛ عدّل قطرها وأسنانها من الحقول الرئيسية. عند تعيين أداة مختلفة يُعاد توليد المسار في أقسام منفصلة ويُصدَّر البرنامج مجمّعاً حسب الأداة.</p>
+    <p><strong>تخصيص الأداة.</strong> الأداة المعروضة في أعلى لوحة CAM هي دائماً T1 (الأداة الأساسية). أسفل الحقول الرقمية ثلاثة قوائم — <strong>Cut tool</strong> و<strong>Pocket tool</strong> و<strong>Drill tool</strong> — لاختيار أداة كل عملية؛ واختيار «T1 primary» يستخدم الحقول الرئيسية. اضغط <strong>Tools…</strong> لفتح جدول الأدوات وإضافة T2 وT3… مع الاسم والقطر وعدد الأسنان والنوع (Flat وBall وDrill). لا تظهر T1 في الجدول؛ عدّل قطرها وأسنانها من الحقول الرئيسية. عند تعيين أداة مختلفة يُعاد توليد المسار في أقسام منفصلة ويُصدَّر البرنامج  لكل أداة — T1 في الحقول الرئيسية وكل صف T2+ — بروزها وطول حدودها وقطر عمودها وحاملها.مجمّعاً حسب الأداة.</p>
     <p><strong>المشابك / الملاقط.</strong> اضغط <strong>Fixtures…</strong> لإضافة مناطق مستطيلة محظورة (X0 وY0 وX1 وY1 وHeight). أي حركة قطع تنزل تحت ارتفاع المشبك وتدخل المستطيل (متوسعاً بنصف قطر الأداة)، أو حركة سريعة تحت ارتفاعه تعبره، تُبلَّغ كخطأ تصادم مع رقم السطر. اترك القائمة فارغة إن لم يكن هناك شيء مرتفع فوق الصفيحة.</p>
     <p><strong>تنبيهات العملية.</strong> يتحدث شريط التنبيهات أسفل الحقول أثناء الكتابة:</p>
     <div class="table-wrap">
@@ -419,6 +422,7 @@ CHAPTERS["toolpath"] = {
         <thead><tr><th>الرمز</th><th>المعنى</th><th>ماذا تفعل</th></tr></thead>
         <tbody>
           <tr><td>✖ خطأ</td><td>بروز الأداة ليس أكبر من عمق القطع — سيلمس الظرف المادة</td><td>زد Stick-out أو قلّل Cut depth / step-down.</td></tr>
+          <tr><td>✖ خطأ</td><td>طول الحدود القاطعة يتجاوز البروز — سيمسك الحامل بالحدود القاطعة</td><td>اضبط Flute length على ألا يتجاوز Stick-out، أو زد Stick-out.</td></tr>
           <tr><td>⚠ تحذير</td><td>عمق القطع أقرب من 2 مم إلى نهاية بروز الأداة</td><td>اترك بروزاً أطول لإخراج الرقائق بأمان.</td></tr>
           <tr><td>ℹ تنبيه</td><td>حمل الرقاقة = التغذية ÷ (المغزل × الأسنان) خارج نطاق المادة المختارة</td><td>تذكر الرسالة المادة والحمل الحالي والتغذية المقترحة عند الحد الأدنى أو الأعلى — ضع تلك القيمة في حقل Feed.</td></tr>
         </tbody>
@@ -794,7 +798,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. حول FarisCAM والخصوصية</h2>
-    <p>يعرض <strong>Help → About FarisCAM</strong> اسم التطبيق ورقم إصداره (<code>0.2.0</code>). يعمل FarisCAM محلياً بالكامل: فلا يفتح منفذًا تسلسلياً إلا عند النقر على Connect، ولا يرفع البيانات إلى أي مكان. تفضيلات الواجهة في <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>، والإعدادات المسبقة المخصصة في <code>~/Library/Application Support/FarisCAM/presets.json</code>. ورسومات DXF وملفات G-code المُصدَّرة تبقى فقط في أماكن الحفظ التي تختارها.</p>
+    <p>يعرض <strong>Help → About FarisCAM</strong> اسم التطبيق ورقم إصداره (<code>0.3.0</code>). يعمل FarisCAM محلياً بالكامل: فلا يفتح منفذًا تسلسلياً إلا عند النقر على Connect، ولا يرفع البيانات إلى أي مكان. تفضيلات الواجهة في <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>، والإعدادات المسبقة المخصصة في <code>~/Library/Application Support/FarisCAM/presets.json</code>. ورسومات DXF وملفات G-code المُصدَّرة تبقى فقط في أماكن الحفظ التي تختارها.</p>
 
     <h2 id="next">5. الخطوة التالية</h2>
     <ul class="checks">

@@ -56,7 +56,7 @@
 
     <h2 id="open">1. Opening the 3D Workspace</h2>
     <p>FarisCAM has two workspaces that share the same window: the <strong>2D Workspace</strong> for plate cutting and the <strong>3D Workspace</strong> for solid parts. Switch with <strong>View → 3D Workspace</strong> (<kbd>⌘2</kbd>) and come back with <strong>View → 2D Workspace</strong> (<kbd>⌘1</kbd>). In 3D the centre of the window shows a rotatable 3D view instead of the canvas, and the Inspector's third tab, <strong>3D</strong>, becomes active. Your 2D part, program and parameters are kept while you are away.</p>
-    <p>The first time you open the 3D workspace FarisCAM loads the built-in demo part <code>demo_plate</code>: a 60 × 40 mm plate, 4 mm thick, with a rectangular pocket, a through hole and a revolved dome (about 9 mm tall in total). Reload it at any time with <strong>Demo part</strong> in the 3D tab.</p>
+    <p>The first time you open the 3D workspace FarisCAM loads the built-in demo part <code>demo_plate</code>: a 60 × 40 mm plate, 4 mm thick, with a rectangular pocket, a through hole and a revolved dome (about 9 mm tall in total). FarisCAM ships twelve 3D examples: this demo plate, a stepped block, a flange with six bolt holes, a dome tower, a hex nut, an L-bracket, a bowl, a spool, a heat sink, a slot link plate, a star knob, and a flanged cover. In the 3D workspace the toolbar’s example button becomes <strong>3D example ▾</strong> and lists these 3D models only (the 3D tab’s <strong>Demo part ▾</strong> button offers the same list), so picking one keeps you in the 3D workspace instead of switching back to 2D; the 2D workspace keeps its own six 2D examples.</p>
     <figure class="shot">
       <img src="../images/3d-model.png" alt="3D workspace with the demo part loaded">
       <figcaption><b>Figure 11-1</b>　The 3D workspace: model view on the left, feature list and Add feature form in the Inspector's 3D tab on the right</figcaption>
@@ -69,7 +69,7 @@
         <thead><tr><th>Area</th><th>Where</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td>3D view</td><td>Centre of the window</td><td>Shows the solid, the 3D toolpath and the simulated stock. Orbit, pan, zoom, section, measure.</td></tr>
-          <tr><td>Model</td><td>Inspector → 3D → Model</td><td>Feature list (tick to include), move up / down, delete, undo / redo, <strong>Demo part</strong>, <strong>Import STL / OBJ…</strong>, and the size · volume · triangle readout.</td></tr>
+          <tr><td>Model</td><td>Inspector → 3D → Model</td><td>Feature list (tick to include), move up / down, delete, undo / redo, <strong>Demo part ▾</strong> (3D examples), <strong>Import STL / OBJ…</strong>, and the size · volume · triangle readout.</td></tr>
           <tr><td>Add feature</td><td>Inspector → 3D → Add feature</td><td>Pick an Operation, fill in the fields that apply, then press <strong>Add</strong>.</td></tr>
           <tr><td>Export model</td><td>Inspector → 3D → Export model</td><td><strong>STL</strong>, <strong>STEP</strong>, <strong>OBJ</strong> and <strong>Section DXF</strong> export of the current solid.</td></tr>
           <tr><td>View</td><td>Inspector → 3D → View</td><td>Display style, section cut, measure mode, <strong>Fit view</strong>.</td></tr>
@@ -168,7 +168,7 @@
       </table>
     </div>
     <div class="note">
-      <span class="tag">Note</span>3D CAM writes G-code with Z = model Z − stock height, so the top of the stock is Z = 0, just as the top of the sheet is Z = 0 in 2D. Safe Z, feed, plunge, spindle and the post-processor come from the CAM tab; the tool diameter comes from the CAM tab's Tool diameter (or the tool table).
+      <span class="tag">Note</span>3D CAM writes G-code with Z = model Z − stock height, so the top of the stock is Z = 0, just as the top of the sheet is Z = 0 in 2D. Safe Z, feed, plunge, spindle and the post-processor come from the CAM tab; the tool diameter comes from the CAM tab's Tool diameter (or the tool table). the tool comes from the CAM tab (T1) or the tool table, together with its assembly: Stick-out, Flute length, Shank ⌀ and Holder (ER11 / ER16 / ER20 / ER25 collet chuck profiles, None = cutter only). During simulation the holder profile is drawn above the tool marker.
     </div>
 
     <h2 id="sim">6. Simulation, Checks and Export</h2>
@@ -186,7 +186,8 @@
           <tr><td>rapid move below the stock top crosses the workpiece</td><td>✖ error</td><td>A G0 move passes through the stock below its top face.</td></tr>
           <tr><td>cuts below stock bottom (Z &lt; −…)</td><td>⚠ warning</td><td>A cut goes below the bottom of the stock.</td></tr>
           <tr><td>cuts below the model surface by … mm</td><td>✖ error</td><td>The cutter gouges the part beyond the tolerance (max(0.05 mm, 0.3 × grid cell)).</td></tr>
-          <tr><td>collet/holder hits the part — stick-out … mm is too short</td><td>✖ error</td><td>The holder (10 mm radius) reaches the part: increase Stick-out on the CAM tab or shorten the tool.</td></tr>
+          <tr><td>holder hits the part — stick-out … mm is too short, use at least … mm</td><td>✖ error</td><td>The holder profile (collet nut + body of the selected ER collet chuck) collides with the part during a cut: the message gives the smallest stick-out that clears it — set Stick-out on the CAM tab (T1) or in the tool table to that value or more.</td></tr>
+          <tr><td>shank rubs the part — flute length … mm is too short, use at least … mm</td><td>✖ error</td><td>Only when Shank ⌀ is larger than the cutter: the shank above the flutes rubs the pocket wall — lengthen Flute length or use a tool with a thinner shank.</td></tr>
           <tr><td>fixture, soft limits, process hints</td><td>as in 2D</td><td>The Phase 9 rules apply to the 3D program too.</td></tr>
         </tbody>
       </table>
@@ -208,7 +209,7 @@
       <a class="prev" href="machine.html"><span class="lbl">← Back</span><span class="ttl">GRBL / FluidNC Machine Control</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Next →</span><span class="ttl">Appearance, Language &amp; Shortcuts</span></a>
     </nav>
-<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.2.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisCAM User Guide · Applies to FarisCAM v0.3.0 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

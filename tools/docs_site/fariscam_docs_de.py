@@ -10,11 +10,11 @@ UI = {
         "threed": "3D-CAD & CAM",
         "reference": "Einstellungen & Nachschlagen",
     },
-    "footer": "FarisCAM-Handbuch · für FarisCAM v0.2.0 · Screenshots in englischer Oberfläche",
+    "footer": "FarisCAM-Handbuch · für FarisCAM v0.3.0 · Screenshots in englischer Oberfläche",
     "back": "← Zurück",
     "next": "Weiter →",
     "home": "Startseite des Handbuchs",
-    "hero_eyebrow": "FARISCAM v0.2.0 · BENUTZERHANDBUCH",
+    "hero_eyebrow": "FARISCAM v0.3.0 · BENUTZERHANDBUCH",
     "hero_title": "FarisCAM-Benutzerhandbuch",
     "hero_p": "FarisCAM ist eine macOS-Desktop-App für 2D/3D-CAD & CAM zum CNC-Plattenzuschnitt und 3D-Fräsen. Dieses Handbuch besteht aus 11 eigenständigen, bebilderten Kapiteln und führt dich von einer DXF-Zeichnung Schritt für Schritt zu einer geprüften G-Code-Datei — und mit einer GRBL-/FluidNC-Fräse direkt bis auf die Maschine: was zuerst zu tun ist und was als Nächstes kommt.",
     "hero_tags": [
@@ -156,9 +156,9 @@ CHAPTERS["install"] = {
     "lead": "Dieses Kapitel erklärt, wie du FarisCAM auf deinem Mac installierst, was beim ersten Öffnen zu tun ist und wo die Dateien liegen, die es liest, schreibt und speichert – praktisch für saubere Deinstallation oder Betrieb aus dem Quellcode.",
     "body": """
     <h2 id="download">1. Installation vom DMG</h2>
-    <p>Lade die neueste Version von <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Es gibt nur ein Installations-DMG: <code>FarisCAM-0.2.0-arm64.dmg</code>; der Hinweistext im Installationsfenster ist englisch. Benötigt wird ein <strong>Mac mit Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
+    <p>Lade die neueste Version von <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Es gibt nur ein Installations-DMG: <code>FarisCAM-0.3.0-arm64.dmg</code>; der Hinweistext im Installationsfenster ist englisch. Benötigt wird ein <strong>Mac mit Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
     <ol class="steps">
-      <li>Doppelklicke auf <code>FarisCAM-0.2.0-arm64.dmg</code>, um das Installationsfenster zu öffnen.</li>
+      <li>Doppelklicke auf <code>FarisCAM-0.3.0-arm64.dmg</code>, um das Installationsfenster zu öffnen.</li>
       <li>Ziehe <strong>FarisCAM</strong> auf das Ordner-Symbol <strong>Applications</strong> rechts; macOS kopiert die App automatisch nach <code>/Applications/FarisCAM.app</code>.</li>
       <li>Wirf das Disk-Image mit ⌘E aus und öffne FarisCAM über Launchpad oder „Programme“.</li>
     </ol>
@@ -176,7 +176,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> installiert die Abhängigkeiten mit der in <code>.python-version</code> festgelegten Python-Version (3.15); <code>uv run fariscam</code> startet die App direkt; <code>./packaging/build_dmg.sh</code> baut mit PyInstaller <code>dist/FarisCAM-0.2.0-arm64.dmg</code>. Anwendungssymbol neu erzeugen:</p>
+    <p><code>uv sync</code> installiert die Abhängigkeiten mit der in <code>.python-version</code> festgelegten Python-Version (3.15); <code>uv run fariscam</code> startet die App direkt; <code>./packaging/build_dmg.sh</code> baut mit PyInstaller <code>dist/FarisCAM-0.3.0-arm64.dmg</code>. Anwendungssymbol neu erzeugen:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Wo die Dateien liegen</h2>
@@ -354,7 +354,10 @@ CHAPTERS["toolpath"] = {
         <tbody>
           <tr><td>Material</td><td>Carbon fibre (Standard), Aluminium, Acrylic, Wood, PCB, Generic</td><td>Wird für den Zerspanungslast-Hinweis genutzt: jedes Material hat einen empfohlenen Bereich pro Schneide.</td></tr>
           <tr><td>Flutes</td><td>1 – 6, Standard 2</td><td>Anzahl der Schneiden. Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden).</td></tr>
-          <tr><td>Stick-out (mm)</td><td>1.0 – 60.0, Standard 15.0</td><td>Wie weit das Werkzeug aus der Spannzange ragt. Schnitttiefe über Ausspannlänge − 2 mm ergibt Fehler / Warnung.</td></tr>
+          <tr><td>Stick-out (mm)</td><td>3.0 – 100.0, Standard 15.0</td><td>Wie weit das Werkzeug aus der Spannzange ragt (Werkzeugspitze bis zur Spannkante). Schnitttiefe über Ausspannlänge − 2 mm ergibt Fehler / Warnung; in 3D beginnt hier das Halterprofil.</td></tr>
+          <tr><td>Flute length (mm)</td><td>1.0 – 100.0, Standard 12.0</td><td>Schneidenlänge. Länger als die Ausspannlänge ist ein Fehler (der Halter würde die Schneiden spannen); darüber beginnt der Schaft.</td></tr>
+          <tr><td>Shank ⌀ (0 = cutter)</td><td>0.0 – 50.0, Standard 0.00</td><td>Schaftdurchmesser; 0 = wie der Fräser. Ist er größer als der Fräser, prüfen die 3D-Checks den Schaft über den Schneiden auf Reiben.</td></tr>
+          <tr><td>Holder</td><td>ER11 (Standard) / ER16 / ER20 / ER25 / None</td><td>Spannzangenfutter-Profil (Mutter + Körper) für die 3D-Halterkollision; None prüft nur das Werkzeug.</td></tr>
           <tr><td>Entry</td><td>Ramp (Standard) / Plunge</td><td>Eintauchart je Tiefenzustellung: Ramp fährt mit Ramp angle schräg entlang der Kontur ein; Plunge taucht mit dem Plunge-Vorschub senkrecht ein.</td></tr>
           <tr><td>Ramp angle (°)</td><td>0.5 – 30.0, Standard 5.0</td><td>Neigung der Rampe; kleinere Winkel sind schonender für den Fräser.</td></tr>
           <tr><td>Lead-in (mm)</td><td>0.0 – 10.0, Standard 1.0</td><td>Tangentiales An- und Ausfahren vor bzw. nach jeder geschlossenen Kontur (auf 45% des angrenzenden Segments begrenzt, damit es nicht an die Wand stößt).</td></tr>
@@ -412,7 +415,7 @@ CHAPTERS["toolpath"] = {
     </ul>
 
     <h2 id="tools">7. Werkzeuge, Vorrichtungen &amp; Prozesshinweise</h2>
-    <p><strong>Werkzeugzuordnung.</strong> Das oben im CAM-Bereich bearbeitete Werkzeug ist immer T1 (das Hauptwerkzeug). Unter den Zahlenfeldern wählen drei Auswahlfelder — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — das Werkzeug jeder Operation; „T1 primary“ verwendet die Hauptfelder. Mit <strong>Tools…</strong> öffnen Sie die Werkzeugtabelle und legen T2, T3, … mit Name, Durchmesser, Schneiden und Typ (Flat, Ball, Drill) an. T1 steht nicht in der Tabelle; Durchmesser und Schneiden ändern Sie in den Hauptfeldern. Ein anderes Werkzeug erzeugt den Werkzeugweg in getrennten Abschnitten und exportiert das Programm nach Werkzeug gruppiert.</p>
+    <p><strong>Werkzeugzuordnung.</strong> Das oben im CAM-Bereich bearbeitete Werkzeug ist immer T1 (das Hauptwerkzeug). Unter den Zahlenfeldern wählen drei Auswahlfelder — <strong>Cut tool</strong>, <strong>Pocket tool</strong>, <strong>Drill tool</strong> — das Werkzeug jeder Operation; „T1 primary“ verwendet die Hauptfelder. Mit <strong>Tools…</strong> öffnen Sie die Werkzeugtabelle und legen T2, T3, … mit Name, Durchmesser, Schneiden und Typ (Flat, Ball, Drill) an. T1 steht nicht in der Tabelle; Durchmesser und Schneiden ändern Sie in den Hauptfeldern. Ein anderes Werkzeug erzeugt den Werkzeugweg in getrennten Abschnitten und exportiert das Programm  Jedes Werkzeug — T1 in den Hauptfeldern und jede T2+-Zeile — hat eigene Ausspannlänge, Schneidenlänge, Schaft-⌀ und Halter.nach Werkzeug gruppiert.</p>
     <p><strong>Vorrichtungen / Klemmen.</strong> Mit <strong>Fixtures…</strong> legen Sie rechteckige Sperrzonen an (X0, Y0, X1, Y1, Height). Jede Schneidbewegung, die unter die Höhe einer Vorrichtung taucht und dabei in den um den Werkzeugradius erweiterten Rechteckbereich gerät — oder ein Eilgang unterhalb dieser Höhe durch das Rechteck — wird als Kollisionsfehler mit Zeilennummer gemeldet. Lassen Sie die Liste leer, wenn nichts über die Platte ragt.</p>
     <p><strong>Prozesshinweise.</strong> Eine Hinweiszeile unter den Feldern aktualisiert sich beim Tippen:</p>
     <div class="table-wrap">
@@ -420,6 +423,7 @@ CHAPTERS["toolpath"] = {
         <thead><tr><th>Symbol</th><th>Bedeutung</th><th>Was tun</th></tr></thead>
         <tbody>
           <tr><td>✖ Fehler</td><td>Ausspannlänge ist nicht größer als die Schnitttiefe — die Spannzange würde das Material berühren</td><td>Ausspannlänge erhöhen oder Cut depth / Step-down verringern.</td></tr>
+          <tr><td>✖ Fehler</td><td>Schneidenlänge überschreitet die Ausspannlänge — der Halter würde die Schneiden spannen</td><td>Flute length auf höchstens die Ausspannlänge setzen oder Stick-out erhöhen.</td></tr>
           <tr><td>⚠ Warnung</td><td>Schnitttiefe liegt weniger als 2 mm unter der Ausspannlänge</td><td>Mehr Ausspannlänge für sauberen Spanauswurf lassen.</td></tr>
           <tr><td>ℹ Hinweis</td><td>Zerspanungslast = Vorschub ÷ (Drehzahl × Schneiden) liegt außerhalb des Bereichs für das gewählte Material</td><td>Die Meldung nennt Material, aktuelle Last und den vorgeschlagenen Vorschub an der Unter- oder Obergrenze — diesen Wert ins Feld Feed übernehmen.</td></tr>
         </tbody>
@@ -795,7 +799,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. Über FarisCAM & Datenschutz</h2>
-    <p><strong>Help → About FarisCAM</strong> zeigt App-Name und Version (<code>0.2.0</code>). FarisCAM läuft vollständig lokal: Ein serieller Port wird nur beim Klick auf Connect geöffnet, Daten werden nirgendwohin hochgeladen. Oberflächeneinstellungen liegen in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, eigene Voreinstellungen in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF-Zeichnungen und exportierte G-Code-Dateien bleiben nur an den von dir gewählten Speicherorten.</p>
+    <p><strong>Help → About FarisCAM</strong> zeigt App-Name und Version (<code>0.3.0</code>). FarisCAM läuft vollständig lokal: Ein serieller Port wird nur beim Klick auf Connect geöffnet, Daten werden nirgendwohin hochgeladen. Oberflächeneinstellungen liegen in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, eigene Voreinstellungen in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF-Zeichnungen und exportierte G-Code-Dateien bleiben nur an den von dir gewählten Speicherorten.</p>
 
     <h2 id="next">5. Nächste Schritte</h2>
     <ul class="checks">

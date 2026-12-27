@@ -56,7 +56,7 @@
 
     <h2 id="open">1. Ouvrir l'espace de travail 3D</h2>
     <p>FarisCAM comporte deux espaces de travail dans la même fenêtre : l'<strong>espace 2D</strong> pour la découpe de tôles et l'<strong>espace 3D</strong> pour les pièces volumiques. Basculez avec <strong>View → 3D Workspace</strong> (<kbd>⌘2</kbd>) et revenez avec <strong>View → 2D Workspace</strong> (<kbd>⌘1</kbd>). En 3D, le centre de la fenêtre affiche une vue 3D orientable à la place du canevas, et le troisième onglet de l'inspecteur, <strong>3D</strong>, devient actif. La pièce, le programme et les paramètres 2D sont conservés pendant ce temps.</p>
-    <p>La première fois que vous ouvrez l'espace 3D, FarisCAM charge la pièce de démonstration intégrée <code>demo_plate</code> : une plaque de 60 × 40 mm, épaisse 4 mm, avec une poche rectangulaire, un trou débouchant et un dôme de révolution (environ 9 mm de haut au total). Rechargez-la à tout moment avec <strong>Demo part</strong> dans l'onglet 3D.</p>
+    <p>La première fois que vous ouvrez l'espace 3D, FarisCAM charge la pièce de démonstration intégrée <code>demo_plate</code> : une plaque de 60 × 40 mm, épaisse 4 mm, avec une poche rectangulaire, un trou débouchant et un dôme de révolution (environ 9 mm de haut au total). FarisCAM propose douze exemples 3D : cette plaque de démo, un bloc à gradins, une bride à six trous de boulons, une tour à dôme, un écrou hexagonal, une équerre en L, un bol, une bobine, un dissipateur, un bras à lumière, un bouton étoile et un couvercle à collerette. Dans l'espace 3D, le bouton d'exemples de la barre d'outils devient <strong>3D example ▾</strong> et ne liste que ces modèles 3D (le bouton <strong>Demo part ▾</strong> de l'onglet 3D propose la même liste) : choisir un exemple vous garde donc en 3D sans revenir à la 2D ; l'espace 2D conserve ses six exemples 2D.</p>
     <figure class="shot">
       <img src="../../images/3d-model.png" alt="Espace de travail 3D avec la pièce de démonstration">
       <figcaption><b>Figure 11-1</b>　L'espace 3D : vue du modèle à gauche, liste des fonctions et formulaire Add feature dans l'onglet 3D de l'inspecteur à droite</figcaption>
@@ -69,7 +69,7 @@
         <thead><tr><th>Zone</th><th>Emplacement</th><th>Rôle</th></tr></thead>
         <tbody>
           <tr><td>Vue 3D</td><td>Centre de la fenêtre</td><td>Affiche le solide, la trajectoire 3D et le brut simulé : orbite, déplacement, zoom, coupe, mesure.</td></tr>
-          <tr><td>Model</td><td>Inspecteur → 3D → Model</td><td>Liste des fonctions (case cochée = incluse), monter / descendre, supprimer, annuler / rétablir, <strong>Demo part</strong>, <strong>Import STL / OBJ…</strong>, et dimensions · volume · nombre de triangles.</td></tr>
+          <tr><td>Model</td><td>Inspecteur → 3D → Model</td><td>Liste des fonctions (case cochée = incluse), monter / descendre, supprimer, annuler / rétablir, <strong>Demo part ▾</strong> (exemples 3D), <strong>Import STL / OBJ…</strong>, et dimensions · volume · nombre de triangles.</td></tr>
           <tr><td>Add feature</td><td>Inspecteur → 3D → Add feature</td><td>Choisissez une Operation, remplissez les champs utiles, puis cliquez sur <strong>Add</strong>.</td></tr>
           <tr><td>Export model</td><td>Inspecteur → 3D → Export model</td><td>Export du solide courant en <strong>STL</strong>, <strong>STEP</strong>, <strong>OBJ</strong> ou <strong>Section DXF</strong>.</td></tr>
           <tr><td>View</td><td>Inspecteur → 3D → View</td><td>Style d'affichage, coupe, mode mesure, <strong>Fit view</strong>.</td></tr>
@@ -168,7 +168,7 @@
       </table>
     </div>
     <div class="note">
-      <span class="tag">Remarque</span>La FAO 3D écrit le G-code avec Z = Z modèle − hauteur du brut : le dessus du brut est donc Z = 0, comme le dessus de la tôle en 2D. Safe Z, avance, plongée, broche et post-processeur viennent de l'onglet CAM ; le diamètre d'outil vient de Tool diameter dans l'onglet CAM (ou de la table d'outils).
+      <span class="tag">Remarque</span>La FAO 3D écrit le G-code avec Z = Z modèle − hauteur du brut : le dessus du brut est donc Z = 0, comme le dessus de la tôle en 2D. Safe Z, avance, plongée, broche et post-processeur viennent de l'onglet CAM ; le diamètre d'outil vient de Tool diameter dans l'onglet CAM (ou de la table d'outils). l'outil et son assemblage (Stick-out, Flute length, ⌀ de tige et Holder : profils de mandrins ER11 / ER16 / ER20 / ER25, None = fraise seule) viennent de l'onglet CAM (T1) ou de la table d'outils ; en simulation le profil du porte-outil est dessiné au-dessus du repère d'outil.
     </div>
 
     <h2 id="sim">6. Simulation, contrôles et export</h2>
@@ -186,7 +186,8 @@
           <tr><td>déplacement rapide sous le dessus du brut traversant la pièce</td><td>✖ erreur</td><td>Un mouvement G0 passe dans le brut sous sa face supérieure.</td></tr>
           <tr><td>coupe sous le fond du brut (Z &lt; −…)</td><td>⚠ avertissement</td><td>Une coupe descend sous le fond du brut.</td></tr>
           <tr><td>coupe … mm sous la surface du modèle</td><td>✖ erreur</td><td>La fraise entame la pièce au-delà de la tolérance (max(0,05 mm, 0,3 × cellule de grille)).</td></tr>
-          <tr><td>pince / porte-outil heurte la pièce — porte-à-faux … mm trop court</td><td>✖ erreur</td><td>Le porte-outil (rayon 10 mm) atteint la pièce : augmentez Stick-out dans l'onglet CAM ou raccourcissez l'outil.</td></tr>
+          <tr><td>le porte-outil heurte la pièce — saillie … mm trop courte, utilisez au moins … mm</td><td>✖ erreur</td><td>Le profil du porte-outil (écrou + corps du mandrin ER choisi) entre en collision avec la pièce pendant une coupe : le message donne la saillie minimale sans collision — réglez Stick-out dans l'onglet CAM (T1) ou dans la table des outils sur cette valeur ou plus.</td></tr>
+          <tr><td>la tige frotte la pièce — longueur de coupe … mm trop courte, utilisez au moins … mm</td><td>✖ erreur</td><td>Uniquement si ⌀ tige est plus grand que la fraise : la tige au-dessus des arêtes frotte la paroi de la poche — rallongez Flute length ou utilisez un outil à tige plus fine.</td></tr>
           <tr><td>brides, limites logicielles, conseils de procédé</td><td>comme en 2D</td><td>Les règles de la phase 9 s'appliquent aussi aux programmes 3D.</td></tr>
         </tbody>
       </table>
@@ -208,7 +209,7 @@
       <a class="prev" href="machine.html"><span class="lbl">← Précédent</span><span class="ttl">Contrôle GRBL / FluidNC</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Suivant →</span><span class="ttl">Apparence, langue et raccourcis</span></a>
     </nav>
-<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.2.0 · captures en interface anglaise</div>
+<div class="site-foot">Manuel de FarisCAM · pour FarisCAM v0.3.0 · captures en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

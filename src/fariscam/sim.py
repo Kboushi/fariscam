@@ -359,6 +359,7 @@ def check_process(params) -> list[Issue]:
     issues: list[Issue] = []
     depth = float(params.cut_depth)
     stick = float(getattr(params, "stickout", 0.0) or 0.0)
+    flute = float(getattr(params, "flute_length", 0.0) or 0.0)
     if stick > 0:
         if stick <= depth + 1e-9:
             issues.append(
@@ -381,6 +382,16 @@ def check_process(params) -> list[Issue]:
                     {"stickout": f"{stick:g}", "depth": f"{depth:g}"},
                 )
             )
+    if stick > 0 and flute > stick + 1e-9:
+        issues.append(
+            Issue(
+                0,
+                "error",
+                f"flute length {flute:g} mm exceeds the stick-out {stick:g} mm - the holder would grip the flutes",
+                "issue.flute_error",
+                {"stickout": f"{stick:g}", "flute": f"{flute:g}"},
+            )
+        )
     rpm = float(params.spindle_rpm)
     flutes = max(1, int(getattr(params, "flutes", 2) or 2))
     feed = float(params.feed_rate)

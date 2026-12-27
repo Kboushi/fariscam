@@ -43,6 +43,7 @@ from .cam import CamParams, Toolpath, generate_toolpath, to_gcode
 from .cam3d import Cutter, StockSim, check_3d, generate_toolpath_3d
 from .canvas import Canvas
 from .examples import EXAMPLE_IDS, example_id, example_part
+from .examples3d import EXAMPLE3D_IDS, example3d_id
 from .geometry import ImportReport, Part, demo_part, load_dxf
 from .i18n import (
     LANGUAGE_ORDER,
@@ -72,7 +73,7 @@ from .project import (
 from .sim import Fixture, GProgram, Issue, check_process, check_program, parse_gcode
 from .solid import write_obj, write_section_dxf, write_stl, write_step_ap214
 from .theme import apply_theme
-from .tools import KINDS, Tool, normalize_tools
+from .tools import DEFAULT_HOLDER, HOLDERS, KINDS, Tool, normalize_holder, normalize_tools, primary_tool, tool_assembly
 from .view3d import View3D
 
 
@@ -159,13 +160,13 @@ class ToolDialog(QDialog):
     def __init__(self, tools: list[Tool], parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle(t("tools.title"))
-        self.setMinimumWidth(600)
+        self.setMinimumWidth(880)
         v = QVBoxLayout(self)
         hint = QLabel(t("tools.hint"))
         hint.setWordWrap(True)
         hint.setObjectName("hintLabel")
         v.addWidget(hint)
-        self.table = QTableWidget(0, 5)
+        self.table = QTableWidget(0, 9)
         self.table.setHorizontalHeaderLabels(
             [
                 t("tools.col_no"),
@@ -173,6 +174,10 @@ class ToolDialog(QDialog):
                 t("tools.col_dia"),
                 t("tools.col_flutes"),
                 t("tools.col_kind"),
+                t("tools.col_stickout"),
+                t("tools.col_flute"),
+                t("tools.col_shank"),
+                t("tools.col_holder"),
             ]
         )
         self.table.verticalHeader().setVisible(False)
@@ -234,6 +239,36 @@ class ToolDialog(QDialog):
             kind.addItem(t(f"tools.kind.{k}"), k)
         kind.setCurrentIndex(max(0, kind.findData(tool.kind if tool else "flat")))
         self.table.setCellWidget(r, 4, kind)
+        stick = QDoubleSpinBox()
+        stick.setDecimals(1)
+        stick.setRange(0.0, 150.0)
+        stick.setSingleStep(1.0)
+        stick.setValue(tool.stickout if tool else 15.0)
+        stick.setFixedWidth(78)
+        self.table.setCellWidget(r, 5, stick)
+        flute = QDoubleSpinBox()
+        flute.setDecimals(1)
+        flute.setRange(0.0, 100.0)
+        flute.setSingleStep(1.0)
+        flute.setValue(tool.flute_length if tool else 12.0)
+        flute.setFixedWidth(78)
+        self.table.setCellWidget(r, 6, flute)
+        shank = QDoubleSpinBox()
+        shank.setDecimals(2)
+        shank.setRange(0.0, 50.0)
+        shank.setSingleStep(0.5)
+        shank.setValue(tool.shank_diameter if tool else 0.0)
+        shank.setFixedWidth(78)
+        shank.setToolTip(t("tools.col_shank_tip"))
+        self.table.setCellWidget(r, 7, shank)
+        holder = QComboBox()
+        for hid, h in HOLDERS.items():
+            holder.addItem(t(f"tools.holder.{hid}"), hid)
+            if h.segments:
+                dims = " + ".join(f"⌀{d:g}×{l:g}" for d, l in h.segments)
+                holder.setItemData(holder.count() - 1, dims, Qt.ItemDataRole.ToolTipRole)
+        holder.setCurrentIndex(max(0, holder.findData(normalize_holder(tool.holder if tool else DEFAULT_HOLDER))))
+        self.table.setCellWidget(r, 8, holder)
         self.table.resizeColumnsToContents()
         self.table.horizontalHeader().setStretchLastSection(True)
 
@@ -253,6 +288,10 @@ class ToolDialog(QDialog):
                     diameter=float(self.table.cellWidget(r, 2).value()),
                     flutes=int(self.table.cellWidget(r, 3).value()),
                     kind=str(self.table.cellWidget(r, 4).currentData() or "flat"),
+                    stickout=float(self.table.cellWidget(r, 5).value()),
+                    flute_length=float(self.table.cellWidget(r, 6).value()),
+                    shank_diameter=float(self.table.cellWidget(r, 7).value()),
+                    holder=str(self.table.cellWidget(r, 8).currentData() or DEFAULT_HOLDER),
                 )
             )
         return normalize_tools(out)
@@ -464,6 +503,7 @@ class MainWindow(QMainWindow):
         self._cutter3d = None
         self._sim_zmap = None
         self._height3d = 0.0
+        self._assembly3d: list = []
         self._stock_sim = None
 
         self.coord_label = QLabel("X: —   Y: —")
@@ -508,10 +548,11 @@ class MainWindow(QMainWindow):
 
     def _retranslate(self) -> None:
         self.act_open.setText(t("toolbar.open"))
-        self.act_demo.setText(t("toolbar.demo"))
-        self.act_demo.setToolTip(t("toolbar.demo_tip"))
+        self._sync_demo_action()
         for eid, action in self._example_actions.items():
             action.setText(t(f"example.{eid}"))
+        for eid, action in self._example3d_actions.items():
+            action.setText(t(f"example3d.{eid}"))
         self.act_fit.setText(t("toolbar.fit"))
         self.act_ws2d.setText(t("menu.workspace2d"))
         self.act_ws3d.setText(t("menu.workspace3d"))
@@ -548,6 +589,9 @@ class MainWindow(QMainWindow):
         self.material_label.setText(t("cam.material"))
         for idx in range(self.material_combo.count()):
             self.material_combo.setItemText(idx, t(f"material.{self.material_combo.itemData(idx)}"))
+        self.holder_label.setText(t("cam.holder"))
+        for idx in range(self.holder_combo.count()):
+            self.holder_combo.setItemText(idx, t(f"tools.holder.{self.holder_combo.itemData(idx)}"))
         self.layer_hint.setText(t("cam.layer_hint"))
         self.fixtures_btn.setText(t("fixtures.button"))
         for key, label in self.tool_labels:
@@ -609,7 +653,7 @@ class MainWindow(QMainWindow):
         self.act_open.triggered.connect(self.open_dxf)
 
         self.act_demo = QAction(self)
-        self.act_demo.triggered.connect(lambda: self.set_part(demo_part()))
+        self.act_demo.triggered.connect(self._load_default_example)
 
         self.act_open_project = QAction(self)
         self.act_open_project.setShortcut("Ctrl+Shift+O")
@@ -627,8 +671,13 @@ class MainWindow(QMainWindow):
         for eid in EXAMPLE_IDS:
             action = QAction(self)
             action.triggered.connect(lambda checked=False, e=eid: self.load_example(e))
-            self._examples_menu.addAction(action)
             self._example_actions[eid] = action
+        self._example3d_actions: dict[str, QAction] = {}
+        for eid in EXAMPLE3D_IDS:
+            action = QAction(self)
+            action.triggered.connect(lambda checked=False, e=eid: self.load_example3d(e))
+            self._example3d_actions[eid] = action
+        self._rebuild_examples_menu()
 
         self.act_fit = QAction(self)
         self.act_fit.setShortcut("F")
@@ -777,6 +826,8 @@ class MainWindow(QMainWindow):
             ("tool_diameter", "cam.tool_diameter", 3.0, 0.5, 12.0, 0.5, 2),
             ("flutes", "cam.flutes", 2, 1, 6, 1, 0),
             ("stickout", "cam.stickout", 15.0, 3.0, 100.0, 1.0, 1),
+            ("flute_length", "cam.flute_length", 12.0, 1.0, 100.0, 1.0, 1),
+            ("shank_diameter", "cam.shank_diameter", 0.0, 0.0, 50.0, 0.5, 2),
             ("cut_depth", "cam.cut_depth", 3.0, 0.5, 50.0, 0.5, 2),
             ("step_down", "cam.step_down", 1.0, 0.1, 20.0, 0.1, 2),
             ("feed_rate", "cam.feed_rate", 800.0, 50.0, 5000.0, 50.0, 0),
@@ -811,6 +862,16 @@ class MainWindow(QMainWindow):
             self._spins[key] = sb
             self._spin_labels.append((label_key, label))
             form.addRow(label, sb)
+        self.holder_label = QLabel()
+        self.holder_combo = QComboBox()
+        for hid, holder in HOLDERS.items():
+            self.holder_combo.addItem(t(f"tools.holder.{hid}"), hid)
+            if holder.segments:
+                dims = " + ".join(f"⌀{d:g}×{l:g}" for d, l in holder.segments)
+                self.holder_combo.setItemData(self.holder_combo.count() - 1, dims, Qt.ItemDataRole.ToolTipRole)
+        self.holder_combo.setCurrentIndex(max(0, self.holder_combo.findData(DEFAULT_HOLDER)))
+        self.holder_combo.currentIndexChanged.connect(self._refresh_toolpath)
+        form.insertRow(2 + list(self._spins).index("shank_diameter") + 1, self.holder_label, self.holder_combo)
         layout.addLayout(form)
         tools_form = QFormLayout()
         tools_form.setContentsMargins(0, 4, 0, 2)
@@ -973,7 +1034,7 @@ class MainWindow(QMainWindow):
         self.show_path_cb.blockSignals(False)
         if is3d:
             self.canvas.set_program(None)
-            self.view3d.set_program(prog, self._stock_sim, height=self._height3d)
+            self.view3d.set_program(prog, self._stock_sim, height=self._height3d, assembly=self._assembly3d)
         else:
             self.view3d.clear_program()
             self.canvas.set_program(prog)
@@ -1379,6 +1440,9 @@ class MainWindow(QMainWindow):
             arc_tolerance=s["arc_tolerance"].value(),
             flutes=int(s["flutes"].value()),
             stickout=s["stickout"].value(),
+            flute_length=s["flute_length"].value(),
+            shank_diameter=s["shank_diameter"].value(),
+            holder=str(self.holder_combo.currentData() or DEFAULT_HOLDER),
             material=self.material_combo.currentData() or "carbon",
             tools=list(self.tools),
             tool_cut=int(self.tool_combos["cut"].currentData() or 0),
@@ -1449,6 +1513,9 @@ class MainWindow(QMainWindow):
         self.material_combo.blockSignals(True)
         self.material_combo.setCurrentIndex(max(0, self.material_combo.findData(params.material)))
         self.material_combo.blockSignals(False)
+        self.holder_combo.blockSignals(True)
+        self.holder_combo.setCurrentIndex(max(0, self.holder_combo.findData(normalize_holder(params.holder))))
+        self.holder_combo.blockSignals(False)
         self.tools = list(params.tools)
         self._refresh_tool_combos(
             assign={
@@ -1561,8 +1628,29 @@ class MainWindow(QMainWindow):
             return
         self.set_part(part)
 
+    def _rebuild_examples_menu(self) -> None:
+        self._examples_menu.clear()
+        actions = self._example3d_actions if self.workspace == "3d" else self._example_actions
+        for action in actions.values():
+            self._examples_menu.addAction(action)
+
+    def _sync_demo_action(self) -> None:
+        prefix = "toolbar.demo3d" if self.workspace == "3d" else "toolbar.demo"
+        self.act_demo.setText(t(prefix))
+        self.act_demo.setToolTip(t(prefix + "_tip"))
+
+    def _load_default_example(self) -> None:
+        if self.workspace == "3d":
+            self.load_example3d(EXAMPLE3D_IDS[0])
+        else:
+            self.set_part(demo_part())
+
     def load_example(self, example_id_: str) -> None:
         self.set_part(example_part(example_id_))
+
+    def load_example3d(self, example_id_: str) -> None:
+        self.panel3d.load_example(example_id_)
+        self.switch_workspace("3d")
 
     def set_part(self, part: Part) -> None:
         self.switch_workspace("2d")
@@ -1610,7 +1698,7 @@ class MainWindow(QMainWindow):
                 stock_top=self._height3d,
                 fixtures=self.fixtures,
                 stickout=params.stickout,
-                holder_radius=10.0,
+                assembly=tool_assembly(primary_tool(params)),
                 travel=travel,
             )
             return issues + check_process(params)
@@ -1653,13 +1741,17 @@ class MainWindow(QMainWindow):
         if self.workspace == "3d":
             model = self.panel3d.model()
             solid = self.panel3d.solid
+            name = model.name if model is not None else ""
+            eid = example3d_id(name)
+            if eid:
+                name = t(f"example3d.{eid}")
             if solid is None:
-                self.info_label.setText(model.name if model is not None else "")
+                self.info_label.setText(name)
                 return
             b = solid.zmap.bounds()
             text = t(
                 "status.model3d",
-                name=model.name,
+                name=name,
                 w=f"{b[2] - b[0]:.1f}",
                 d=f"{b[3] - b[1]:.1f}",
                 h=f"{solid.zmap.height():.2f}",
@@ -1707,6 +1799,8 @@ class MainWindow(QMainWindow):
             self.view3d.fit()
         else:
             self.canvas.fit()
+        self._rebuild_examples_menu()
+        self._sync_demo_action()
         self._update_status()
 
     def fit_view(self) -> None:
@@ -1786,6 +1880,7 @@ class MainWindow(QMainWindow):
             self.panel3d.set_cam_info(t("3d.err", msg=t("msg.no_motion")))
             return
         self._stock_sim = StockSim(prog, solid.zmap, cutter, stock_top=self._height3d)
+        self._assembly3d = tool_assembly(primary_tool(params))
         self._load_program(prog, is3d=True)
 
     def _on_export3d_requested(self, kind: str) -> None:

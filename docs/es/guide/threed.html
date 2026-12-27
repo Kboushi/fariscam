@@ -56,7 +56,7 @@
 
     <h2 id="open">1. Abrir el espacio de trabajo 3D</h2>
     <p>FarisCAM tiene dos espacios de trabajo en la misma ventana: el <strong>espacio 2D</strong> para cortar chapa y el <strong>espacio 3D</strong> para piezas sólidas. Cambia con <strong>View → 3D Workspace</strong> (<kbd>⌘2</kbd>) y vuelve con <strong>View → 2D Workspace</strong> (<kbd>⌘1</kbd>). En 3D el centro de la ventana muestra una vista 3D orientable en lugar del lienzo, y la tercera pestaña del inspector, <strong>3D</strong>, pasa a estar activa. La pieza, el programa y los parámetros 2D se conservan mientras no estás allí.</p>
-    <p>La primera vez que abres el espacio 3D, FarisCAM carga la pieza de ejemplo integrada <code>demo_plate</code>: una placa de 60 × 40 mm, de 4 mm de grosor, con una cajera rectangular, un taladro pasante y una cúpula de revolución (unos 9 mm de alto en total). Vuelve a cargarla cuando quieras con <strong>Demo part</strong> en la pestaña 3D.</p>
+    <p>La primera vez que abres el espacio 3D, FarisCAM carga la pieza de ejemplo integrada <code>demo_plate</code>: una placa de 60 × 40 mm, de 4 mm de grosor, con una cajera rectangular, un taladro pasante y una cúpula de revolución (unos 9 mm de alto en total). FarisCAM incluye doce ejemplos 3D: esta placa de ejemplo, un bloque escalonado, una brida con seis taladros de pernos, una torre con cúpula, una tuerca hexagonal, una escuadra en L, un cuenco, un carrete, un disipador, una placa con ranura, un pomo estrella y una tapa con brida. En el espacio 3D, el botón de ejemplos de la barra de herramientas pasa a llamarse <strong>3D example ▾</strong> y solo lista estos modelos 3D (el botón <strong>Demo part ▾</strong> de la pestaña 3D ofrece la misma lista), así que al elegir uno sigues en 3D sin volver a 2D; el espacio 2D mantiene sus seis ejemplos 2D.</p>
     <figure class="shot">
       <img src="../../images/3d-model.png" alt="Espacio de trabajo 3D con la pieza de ejemplo">
       <figcaption><b>Figura 11-1</b>　El espacio de trabajo 3D: vista del modelo a la izquierda y lista de operaciones con el formulario Add feature en la pestaña 3D del inspector a la derecha</figcaption>
@@ -69,7 +69,7 @@
         <thead><tr><th>Zona</th><th>Dónde</th><th>Qué hace</th></tr></thead>
         <tbody>
           <tr><td>Vista 3D</td><td>Centro de la ventana</td><td>Muestra el sólido, la trayectoria 3D y el bruto simulado: orbitar, desplazar, zoom, corte, medir.</td></tr>
-          <tr><td>Model</td><td>Inspector → 3D → Model</td><td>Lista de operaciones (casilla marcada = incluida), subir / bajar, eliminar, deshacer / rehacer, <strong>Demo part</strong>, <strong>Import STL / OBJ…</strong> y dimensiones · volumen · número de triángulos.</td></tr>
+          <tr><td>Model</td><td>Inspector → 3D → Model</td><td>Lista de operaciones (casilla marcada = incluida), subir / bajar, eliminar, deshacer / rehacer, <strong>Demo part ▾</strong> (ejemplos 3D), <strong>Import STL / OBJ…</strong> y dimensiones · volumen · número de triángulos.</td></tr>
           <tr><td>Add feature</td><td>Inspector → 3D → Add feature</td><td>Elige una Operation, rellena los campos aplicables y pulsa <strong>Add</strong>.</td></tr>
           <tr><td>Export model</td><td>Inspector → 3D → Export model</td><td>Exporta el sólido actual a <strong>STL</strong>, <strong>STEP</strong>, <strong>OBJ</strong> o <strong>Section DXF</strong>.</td></tr>
           <tr><td>View</td><td>Inspector → 3D → View</td><td>Estilo de visualización, corte, modo medir, <strong>Fit view</strong>.</td></tr>
@@ -168,7 +168,7 @@
       </table>
     </div>
     <div class="note">
-      <span class="tag">Nota</span>El CAM 3D escribe el G-code con Z = Z del modelo − altura del bruto, de modo que la cara superior del bruto es Z = 0, igual que la cara superior de la chapa en 2D. Safe Z, avance, penetración, husillo y postprocesador vienen de la pestaña CAM; el diámetro de herramienta de Tool diameter en la pestaña CAM (o de la tabla de herramientas).
+      <span class="tag">Nota</span>El CAM 3D escribe el G-code con Z = Z del modelo − altura del bruto, de modo que la cara superior del bruto es Z = 0, igual que la cara superior de la chapa en 2D. Safe Z, avance, penetración, husillo y postprocesador vienen de la pestaña CAM; el diámetro de herramienta de Tool diameter en la pestaña CAM (o de la tabla de herramientas). la herramienta y su conjunto (Stick-out, Flute length, ⌀ de mango y Holder: perfiles de portapinzas ER11 / ER16 / ER20 / ER25, None = solo fresa) vienen de la pestaña CAM (T1) o de la tabla de herramientas; durante la simulación el perfil del portaherramientas se dibuja sobre el marcador de herramienta.
     </div>
 
     <h2 id="sim">6. Simulación, comprobaciones y exportación</h2>
@@ -186,7 +186,8 @@
           <tr><td>movimiento rápido por debajo de la cara superior del bruto que cruza la pieza</td><td>✖ error</td><td>Un movimiento G0 atraviesa el bruto por debajo de su cara superior.</td></tr>
           <tr><td>cortes por debajo de la base del bruto (Z &lt; −…)</td><td>⚠ aviso</td><td>Un corte baja por debajo de la base del bruto.</td></tr>
           <tr><td>cortes … mm por debajo de la superficie del modelo</td><td>✖ error</td><td>La fresa muerde la pieza más allá de la tolerancia (máx(0,05 mm, 0,3 × celda de rejilla)).</td></tr>
-          <tr><td>pinza / portaherramientas golpea la pieza — voladizo … mm demasiado corto</td><td>✖ error</td><td>El portaherramientas (radio 10 mm) alcanza la pieza: aumenta Stick-out en la pestaña CAM o usa una herramienta más corta.</td></tr>
+          <tr><td>el portaherramientas golpea la pieza — voladizo … mm demasiado corto, use al menos … mm</td><td>✖ error</td><td>El perfil del portaherramientas (tuerca + cuerpo del portapinzas ER elegido) choca con la pieza durante algún corte: el mensaje da el voladizo mínimo que lo evita — pon Stick-out en la pestaña CAM (T1) o en la tabla de herramientas en ese valor o más.</td></tr>
+          <tr><td>el mango roza la pieza — longitud de corte … mm demasiado corta, use al menos … mm</td><td>✖ error</td><td>Solo si ⌀ mango es mayor que la fresa: el mango por encima de los filos roza la pared de la cajera — alarga Flute length o usa una herramienta con mango más fino.</td></tr>
           <tr><td>bridas, límites software, consejos de proceso</td><td>como en 2D</td><td>Las reglas de la fase 9 también se aplican a los programas 3D.</td></tr>
         </tbody>
       </table>
@@ -208,7 +209,7 @@
       <a class="prev" href="machine.html"><span class="lbl">← Anterior</span><span class="ttl">Control GRBL / FluidNC</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Siguiente →</span><span class="ttl">Aspecto, idioma y atajos</span></a>
     </nav>
-<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.2.0 · capturas en interfaz inglesa</div>
+<div class="site-foot">Manual de FarisCAM · para FarisCAM v0.3.0 · capturas en interfaz inglesa</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

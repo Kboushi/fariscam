@@ -11,7 +11,7 @@ import math
 import time
 
 import numpy as np
-from PySide6.QtCore import QLineF, QPointF, Qt, Signal
+from PySide6.QtCore import QLineF, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import QWidget
 
@@ -278,6 +278,7 @@ class View3D(QWidget):
         self._sim_time = 0.0
         self._last_mesh_build = 0.0
         self._tool: tuple[float, float, float] | None = None
+        self._assembly: list = []
         self._sim_idx = 0
         self._sim_frac = 0.0
         self._measure: list[tuple[float, float, float]] = []
@@ -343,13 +344,14 @@ class View3D(QWidget):
         self._tp_rap = np.array(rap, dtype=float) if rap else np.zeros((0, 6))
         self.update()
 
-    def set_program(self, prog: GProgram | None, sim=None, height: float = 0.0) -> None:
+    def set_program(self, prog: GProgram | None, sim=None, height: float = 0.0, assembly=None) -> None:
         if prog is None or sim is None:
             self.clear_program()
             return
         self._prog = prog
         self._sim = sim
         self._height = float(height)
+        self._assembly = list(assembly or [])
         self._sim_time = 0.0
         self._last_mesh_build = 0.0
         self._tool = None
@@ -365,6 +367,7 @@ class View3D(QWidget):
         self._sim = None
         self._stock_prep = None
         self._tool = None
+        self._assembly = []
         self._sim_time = 0.0
         self.update()
 
@@ -733,6 +736,8 @@ class View3D(QWidget):
         if self._tool is not None:
             tx, ty, tz = self._tool[0], self._tool[1], self._tool[2] + h
             up_len = max(6.0, 2.0 * getattr(self._sim.cutter, "radius", 1.5) + 3.0)
+            if self._assembly:
+                up_len = max(up_len, self._assembly[0].bottom)
             pts = np.array([[tx, ty, tz], [tx, ty, tz + up_len]])
             sx, sy, _ = self._project(pts)
             pen = QPen(_TOOL, 1.8)
@@ -744,7 +749,25 @@ class View3D(QWidget):
             p.setBrush(_TOOL)
             p.drawEllipse(QPointF(sx[0], sy[0]), rad, rad)
             p.setBrush(Qt.NoBrush)
+            self._paint_assembly(p, tx, ty, tz)
             p.setRenderHint(QPainter.Antialiasing, False)
+
+    def _paint_assembly(self, p: QPainter, tx: float, ty: float, tz: float) -> None:
+        if not self._assembly:
+            return
+        fills = {"holder": QColor(176, 170, 160, 96), "shank": QColor(208, 202, 190, 96)}
+        edge = QPen(_TOOL, 1.2)
+        edge.setCosmetic(True)
+        for seg in self._assembly:
+            if seg.radius <= 1e-6 or seg.top <= seg.bottom:
+                continue
+            sx, sy, _ = self._project(np.array([[tx, ty, tz + seg.bottom], [tx, ty, tz + seg.top]]))
+            w = max(1.5, seg.radius * self._scale)
+            rect = QRectF(sx[0] - w, sy[1], 2.0 * w, sy[0] - sy[1])
+            p.setPen(edge)
+            p.setBrush(fills.get(seg.part, fills["holder"]))
+            p.drawRect(rect)
+        p.setBrush(Qt.NoBrush)
 
     def _paint_measure(self, p: QPainter) -> None:
         if not self._measure:

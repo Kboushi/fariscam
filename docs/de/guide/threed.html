@@ -56,7 +56,7 @@
 
     <h2 id="open">1. Die 3D-Arbeitsfläche öffnen</h2>
     <p>FarisCAM hat zwei Arbeitsflächen im selben Fenster: die <strong>2D-Arbeitsfläche</strong> für den Plattenzuschnitt und die <strong>3D-Arbeitsfläche</strong> für Vollkörper-Teile. Wechsle mit <strong>View → 3D Workspace</strong> (<kbd>⌘2</kbd>) und kehre mit <strong>View → 2D Workspace</strong> (<kbd>⌘1</kbd>) zurück. In 3D zeigt die Fenstermitte statt der Zeichenfläche eine drehbare 3D-Ansicht, und das dritte Register <strong>3D</strong> des Inspektors wird aktiv. Dein 2D-Teil, Programm und die Parameter bleiben dabei erhalten.</p>
-    <p>Beim ersten Öffnen der 3D-Arbeitsfläche lädt FarisCAM das integrierte Demo-Teil <code>demo_plate</code>: eine 60 × 40 mm große Platte, 4 mm dick, mit rechteckiger Tasche, Durchgangsloch und einer rotierten Kuppel (insgesamt etwa 9 mm hoch). Mit <strong>Demo part</strong> im Register 3D lädst du sie jederzeit neu.</p>
+    <p>Beim ersten Öffnen der 3D-Arbeitsfläche lädt FarisCAM das integrierte Demo-Teil <code>demo_plate</code>: eine 60 × 40 mm große Platte, 4 mm dick, mit rechteckiger Tasche, Durchgangsloch und einer rotierten Kuppel (insgesamt etwa 9 mm hoch). FarisCAM enthält zwölf 3D-Beispiele: diese Demo-Platte, einen Stufenblock, einen Flansch mit sechs Schraubenlöchern, einen Kuppelturm, eine Sechskantmutter, einen L-Winkel, eine Schale, eine Spule, einen Kühlkörper, eine Langloch-Lasche, einen Sterngriff und einen Flanschdeckel. In der 3D-Arbeitsfläche wird die Beispiel-Schaltfläche der Werkzeugleiste zu <strong>3D example ▾</strong> und listet nur diese 3D-Modelle (die Schaltfläche <strong>Demo part ▾</strong> im Register 3D bietet dieselbe Liste) – eine Auswahl bleibt also in 3D und springt nicht zurück zu 2D; die 2D-Arbeitsfläche zeigt weiterhin nur die sechs 2D-Beispiele.</p>
     <figure class="shot">
       <img src="../../images/3d-model.png" alt="3D-Arbeitsfläche mit geladenem Demo-Teil">
       <figcaption><b>Abbildung 11-1</b>　Die 3D-Arbeitsfläche: Modellansicht links, Feature-Liste und Add-feature-Formular im Register 3D rechts</figcaption>
@@ -69,7 +69,7 @@
         <thead><tr><th>Bereich</th><th>Ort</th><th>Aufgabe</th></tr></thead>
         <tbody>
           <tr><td>3D-Ansicht</td><td>Fenstermitte</td><td>Zeigt Körper, 3D-Werkzeugweg und simulierten Rohteilzustand: drehen, verschieben, zoomen, schneiden, messen.</td></tr>
-          <tr><td>Model</td><td>Inspektor → 3D → Model</td><td>Feature-Liste (Häkchen = aktiv), nach oben / unten, löschen, Rückgängig / Wiederholen, <strong>Demo part</strong>, <strong>Import STL / OBJ…</strong> sowie Größe · Volumen · Dreieckszahl.</td></tr>
+          <tr><td>Model</td><td>Inspektor → 3D → Model</td><td>Feature-Liste (Häkchen = aktiv), nach oben / unten, löschen, Rückgängig / Wiederholen, <strong>Demo part ▾</strong> (3D-Beispiele), <strong>Import STL / OBJ…</strong> sowie Größe · Volumen · Dreieckszahl.</td></tr>
           <tr><td>Add feature</td><td>Inspektor → 3D → Add feature</td><td>Operation wählen, passende Felder ausfüllen, <strong>Add</strong> drücken.</td></tr>
           <tr><td>Export model</td><td>Inspektor → 3D → Export model</td><td>Export des aktuellen Körpers als <strong>STL</strong>, <strong>STEP</strong>, <strong>OBJ</strong> oder <strong>Section DXF</strong>.</td></tr>
           <tr><td>View</td><td>Inspektor → 3D → View</td><td>Darstellung, Schnitt, Messmodus, <strong>Fit view</strong>.</td></tr>
@@ -168,7 +168,7 @@
       </table>
     </div>
     <div class="note">
-      <span class="tag">Hinweis</span>3D CAM schreibt G-Code mit Z = Modell-Z − Rohteilhöhe, die Rohteil-Oberkante ist also Z = 0 — genau wie die Blechoberkante in 2D. Safe Z, Vorschub, Eintauchgeschwindigkeit, Spindel und Postprozessor kommen aus dem Register CAM; der Werkzeugdurchmesser aus Tool diameter im Register CAM (oder der Werkzeugtabelle).
+      <span class="tag">Hinweis</span>3D CAM schreibt G-Code mit Z = Modell-Z − Rohteilhöhe, die Rohteil-Oberkante ist also Z = 0 — genau wie die Blechoberkante in 2D. Safe Z, Vorschub, Eintauchgeschwindigkeit, Spindel und Postprozessor kommen aus dem Register CAM; der Werkzeugdurchmesser aus Tool diameter im Register CAM (oder der Werkzeugtabelle). das Werkzeug samt Zusammenbau (Stick-out, Flute length, Schaft-⌀ und Holder: ER11 / ER16 / ER20 / ER25 Spannzangenfutter-Profile, None = nur Fräser) kommt aus dem CAM-Register (T1) oder der Werkzeugtabelle; in der Simulation wird das Halterprofil über dem Werkzeugmarker gezeichnet.
     </div>
 
     <h2 id="sim">6. Simulation, Prüfung und Export</h2>
@@ -186,7 +186,8 @@
           <tr><td>Eilgang unterhalb der Rohteil-Oberkante kreuzt das Werkstück</td><td>✖ Fehler</td><td>Ein G0-Zug läuft unter der Oberkante durch das Rohteil.</td></tr>
           <tr><td>Schnitt unterhalb der Rohteil-Unterkante (Z &lt; −…)</td><td>⚠ Warnung</td><td>Ein Schnitt geht unter das Rohteil.</td></tr>
           <tr><td>Schnitt … mm unter der Modelloberfläche</td><td>✖ Fehler</td><td>Der Fräser verletzt das Teil über die Toleranz hinaus (max(0,05 mm, 0,3 × Rasterzelle)).</td></tr>
-          <tr><td>Spannzange/Halter trifft das Teil — Auskragung … mm zu kurz</td><td>✖ Fehler</td><td>Der Halter (Radius 10 mm) erreicht das Teil: Stick-out im Register CAM erhöhen oder kürzeren Fräser verwenden.</td></tr>
+          <tr><td>Halter trifft das Teil — Auskragung … mm zu kurz, mindestens … mm nötig</td><td>✖ Fehler</td><td>Das Halterprofil (Spannmutter + Körper des gewählten ER-Spannzangenfutters) kollidiert beim Schneiden mit dem Teil: Die Meldung nennt die kleinste Ausspannlänge, die kollisionsfrei ist — Stick-out im CAM-Register (T1) oder in der Werkzeugtabelle auf diesen Wert oder mehr setzen.</td></tr>
+          <tr><td>Schaft reibt am Teil — Schneidenlänge … mm zu kurz, mindestens … mm nötig</td><td>✖ Fehler</td><td>Nur wenn Schaft-⌀ größer als der Fräser ist: Der Schaft über den Schneiden reibt an der Taschenwand — Flute length verlängern oder ein Werkzeug mit dünnerem Schaft verwenden.</td></tr>
           <tr><td>Spannmittel, Soft-Limits, Prozesshinweise</td><td>wie in 2D</td><td>Die Regeln aus Phase 9 gelten auch für 3D-Programme.</td></tr>
         </tbody>
       </table>
@@ -208,7 +209,7 @@
       <a class="prev" href="machine.html"><span class="lbl">← Zurück</span><span class="ttl">GRBL-/FluidNC-Steuerung</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Weiter →</span><span class="ttl">Erscheinungsbild, Sprache &amp; Kürzel</span></a>
     </nav>
-<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.2.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.3.0 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

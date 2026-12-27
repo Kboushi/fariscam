@@ -6,6 +6,7 @@ import copy
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -16,6 +17,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidget,
     QListWidgetItem,
+    QMenu,
     QMessageBox,
     QPushButton,
     QSpinBox,
@@ -24,13 +26,13 @@ from PySide6.QtWidgets import (
 )
 
 from .cam3d import MODES3D, TOOL_KINDS3D, Cam3DParams
+from .examples3d import EXAMPLE3D_IDS, example3d_model
 from .i18n import t
 from .solid import (
     Feature,
     Model3D,
     ModelHistory,
     Sketch,
-    demo_model,
     read_mesh,
     revolve_profile,
 )
@@ -150,7 +152,15 @@ class Panel3D(QWidget):
         row = QHBoxLayout()
         row.setSpacing(6)
         self.btn_demo = QPushButton()
-        self.btn_demo.clicked.connect(self.load_demo)
+        self._demo_menu = QMenu(self)
+        self._demo_actions: dict[str, QAction] = {}
+        for eid in EXAMPLE3D_IDS:
+            act = QAction(self)
+            act.triggered.connect(lambda checked=False, e=eid: self.load_example(e))
+            self._demo_menu.addAction(act)
+            self._demo_actions[eid] = act
+        self.btn_demo.setMenu(self._demo_menu)
+        self._tip(self.btn_demo, "3d.demo_tip")
         self.btn_import = QPushButton()
         self.btn_import.clicked.connect(self.import_mesh)
         row.addWidget(self.btn_demo, 1)
@@ -354,6 +364,8 @@ class Panel3D(QWidget):
         self.chk_section.setText(t("3d.section"))
         self.chk_measure.setText(t("3d.measure"))
         self.btn_demo.setText(t("3d.demo"))
+        for eid, act in self._demo_actions.items():
+            act.setText(t(f"example3d.{eid}"))
         self.btn_import.setText(t("3d.import_mesh"))
         self.btn_add.setText(t("3d.add"))
         self.btn_section.setText(t("3d.export_section"))
@@ -525,8 +537,12 @@ class Panel3D(QWidget):
         nxt = min(row, len(model.features) - 1)
         self.feat_list.setCurrentRow(nxt if nxt >= 0 else -1)
 
+    def load_example(self, example_id: str | None = None) -> None:
+        eid = example_id if example_id in EXAMPLE3D_IDS else EXAMPLE3D_IDS[0]
+        self.set_model(example3d_model(eid, cell=0.5))
+
     def load_demo(self) -> None:
-        self.set_model(demo_model(cell=0.5))
+        self.load_example(EXAMPLE3D_IDS[0])
 
     def import_mesh(self) -> None:
         filename, _ = QFileDialog.getOpenFileName(
