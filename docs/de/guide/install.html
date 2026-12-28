@@ -55,9 +55,9 @@
 
 
     <h2 id="download">1. Installation vom DMG</h2>
-    <p>Lade die neueste Version von <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Es gibt nur ein Installations-DMG: <code>FarisCAM-0.3.0-arm64.dmg</code>; der Hinweistext im Installationsfenster ist englisch. Benötigt wird ein <strong>Mac mit Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
+    <p>Lade die neueste Version von <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Es gibt nur ein Installations-DMG: <code>FarisCAM-0.4.0-arm64.dmg</code>; der Hinweistext im Installationsfenster ist englisch. Benötigt wird ein <strong>Mac mit Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
     <ol class="steps">
-      <li>Doppelklicke auf <code>FarisCAM-0.3.0-arm64.dmg</code>, um das Installationsfenster zu öffnen.</li>
+      <li>Doppelklicke auf <code>FarisCAM-0.4.0-arm64.dmg</code>, um das Installationsfenster zu öffnen.</li>
       <li>Ziehe <strong>FarisCAM</strong> auf das Ordner-Symbol <strong>Applications</strong> rechts; macOS kopiert die App automatisch nach <code>/Applications/FarisCAM.app</code>.</li>
       <li>Wirf das Disk-Image mit ⌘E aus und öffne FarisCAM über Launchpad oder „Programme“.</li>
     </ol>
@@ -75,7 +75,7 @@
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> installiert die Abhängigkeiten mit der in <code>.python-version</code> festgelegten Python-Version (3.15); <code>uv run fariscam</code> startet die App direkt; <code>./packaging/build_dmg.sh</code> baut mit PyInstaller <code>dist/FarisCAM-0.3.0-arm64.dmg</code>. Anwendungssymbol neu erzeugen:</p>
+    <p><code>uv sync</code> installiert die Abhängigkeiten mit der in <code>.python-version</code> festgelegten Python-Version (3.15); <code>uv run fariscam</code> startet die App direkt; <code>./packaging/build_dmg.sh</code> baut mit PyInstaller <code>dist/FarisCAM-0.4.0-arm64.dmg</code>. Anwendungssymbol neu erzeugen:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Wo die Dateien liegen</h2>
@@ -119,7 +119,7 @@ uv run fariscam
       <a class="prev" href="overview.html"><span class="lbl">← Zurück</span><span class="ttl">Überblick &amp; Schnellstart</span></a>
       <a class="next" href="dxf.html"><span class="lbl">Weiter →</span><span class="ttl">DXF-Import &amp; Konturerkennung</span></a>
     </nav>
-<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.3.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.4.0 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

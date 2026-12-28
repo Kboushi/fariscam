@@ -73,7 +73,7 @@
     </div>
 
     <h2 id="layout">2. Das Hauptfenster im Überblick</h2>
-    <p>FarisCAM hat ein einziges Hauptfenster mit drei Bereichen: links Werkzeugleiste und Zeichenfläche, rechts der Inspektor (Inspector) und unten die Simulationsleiste (Simulation). Die Nummern im Screenshot entsprechen der folgenden Tabelle.</p>
+    <p>FarisCAM hat ein einziges Hauptfenster mit vier Bereichen: oben die Arbeitsbereich-Registerleiste und die Werkzeugleiste, links die Zeichenfläche, rechts der Inspektor (Inspector) und unten die Simulationsleiste (Simulation). Die beiden großen Register oben — <strong>2D Sheet cutting</strong> und <strong>3D Modeling &amp; machining</strong> — wechseln zwischen dem 2D- und dem 3D-Arbeitsbereich; jeder Arbeitsbereich hat seine eigene Werkzeugleiste und eigene Inspektor-Register. Die Nummern im Screenshot entsprechen der folgenden Tabelle.</p>
 
     <figure class="shot">
       <img src="../../images/interface-overview.png" alt="Überblick über das FarisCAM-Hauptfenster mit 7 nummerierten Markierungen">
@@ -84,18 +84,19 @@
       <table>
         <thead><tr><th>Nr.</th><th>Bereich</th><th>Name in der englischen Oberfläche</th><th>Funktion</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Werkzeugleiste</td><td>Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>Die sechs häufigsten Aktionen mit einem Klick; Trennlinien gliedern sie in „Laden“ (Open, Demo, Fit), „Verschachteln“ (Nest) und „Ausgabe“ (Export, Simulate).</td></tr>
+          <tr><td>1</td><td>Arbeitsbereich-Register &amp; Werkzeugleiste</td><td>2D Sheet cutting / 3D Modeling &amp; machining, dann Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>Die beiden großen Register wechseln den Arbeitsbereich. Die 2D-Werkzeugleiste enthält die sechs Aktionen unten; im 3D-Arbeitsbereich erscheint eine kürzere Werkzeugleiste (3D example, Fit view, Export G-code…, Simulate G-code…), und die nur für 2D gedachten Schaltflächen Open DXF… und Nest… werden ausgeblendet.</td></tr>
           <tr><td>2</td><td>Zeichenfläche</td><td>—</td><td>Dunkle CAD-artige Fläche: Sie zeigt die Konturen des Teils und den minzgrünen Werkzeugweg. Mausrad zoomt, Ziehen mit gedrückter Taste verschiebt, <kbd>F</kbd> passt die Ansicht ein. Außenkontur gold, Bohrungen korall, Inseln grün, offene Linien bernsteinfarben; grau gestrichelt sind Eilgang-Fahrten.</td></tr>
-          <tr><td>3</td><td>Inspektor-Register</td><td>Inspector → CAM / Machine</td><td>Die beiden Register des rechten Andockbereichs: <strong>CAM</strong> verwaltet Prozessparameter und Voreinstellungen, <strong>Machine</strong> verbindet den Controller und sendet Jobs.</td></tr>
+          <tr><td>3</td><td>Inspektor-Register</td><td>Inspector → CAM / Machine (2D) · Machine / 3D (3D)</td><td>Der rechte Andockbereich. Im 2D-Arbeitsbereich hat er zwei Register: <strong>CAM</strong> für Prozessparameter und Voreinstellungen und <strong>Machine</strong> für die Controller-Verbindung; im 3D-Arbeitsbereich wird das CAM-Register ausgeblendet und das Register <strong>3D</strong> erscheint neben <strong>Machine</strong>.</td></tr>
           <tr><td>4</td><td>Voreinstellungs- und Parameterleiste</td><td>Preset / Save… / ✕ / Parameterfelder</td><td>Register <strong>CAM</strong>: erst eine integrierte oder eigene Voreinstellung wählen, dann Werkzeugdurchmesser, Schnitttiefe, Zustellung, Vorschub, Spindeldrehzahl, Sicherheits-Z und Haltestege feinjustieren. Der Werkzeugweg wird sofort neu berechnet.</td></tr>
           <tr><td>5</td><td>Vorschau-Schalter und Export</td><td>Show toolpath preview / Export G-code…</td><td>Das Kontrollkästchen schaltet die Live-Werkzeugweg-Überlagerung auf der Zeichenfläche ein und aus; die burgunderfarbene Schaltfläche <strong>Export G-code…</strong> speichert aktuelles Teil und Parameter als <code>.nc</code>-Datei.</td></tr>
           <tr><td>6</td><td>Simulationsleiste</td><td>Simulation</td><td>Wiedergabeleiste unten für das geladene G-Code-Programm: Restart, Play / Pause, Next move, Fortschrittsbalken, vergangene/gesamte Zeit, Z-Anzeige, Geschwindigkeit (1×–300×) und das Prüfergebnis.</td></tr>
-          <tr><td>7</td><td>Statuszeile</td><td>—</td><td>Links die Zusammenfassung des Teils bzw. Verschachtelungsergebnisses (Maße, Anzahl Konturen, gesamte Schnittlänge) oder eine kurze Meldung wie „Saved …“. Rechts die Live-Mauskoordinaten in Millimetern.</td></tr>
+          <tr><td>7</td><td>Statuszeile</td><td>—</td><td>Ganz links ein farbiges Arbeitsbereich-Abzeichen (weinrotes „2D Sheet cutting“ oder goldenes „3D Modeling &amp; machining“). Daneben die Zusammenfassung des Teils bzw. Verschachtelungsergebnisses (Maße, Anzahl Konturen, gesamte Schnittlänge) oder eine kurze Meldung wie „Saved …“. Rechts die Live-Mauskoordinaten in Millimetern.</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="toolbar">3. Schaltflächen der Werkzeugleiste</h2>
+    <p>Die Werkzeugleiste unten gehört zum <strong>2D</strong>-Arbeitsbereich. Der <strong>3D</strong>-Arbeitsbereich zeigt seine eigene, kürzere Werkzeugleiste: <code>3D example ▾</code>, <code>Fit view</code>, <code>Export G-code…</code> und <code>Simulate G-code…</code> (Open DXF… und Nest… gibt es nur in 2D).</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Schaltfläche</th><th>Kürzel</th><th>Funktion</th></tr></thead>
@@ -117,7 +118,7 @@
         <thead><tr><th>Menü</th><th>Einträge</th><th>Beschreibung</th></tr></thead>
         <tbody>
           <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Open project… (<kbd>⌘⇧O</kbd>) · Recent projects · Save project… (<kbd>⌘⇧S</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Alle datei- und jobbezogenen Aktionen; „Run G-code on machine…“ setzt eine Verbindung im Register Machine voraus.</td></tr>
-          <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Nach dem Sprachwechsel aktualisiert sich die gesamte Oberfläche sofort (Arabisch wechselt automatisch auf Rechts-nach-links-Layout); die Wahl wird gespeichert und beim nächsten Start beibehalten.</td></tr>
+          <tr><td>View</td><td>2D Workspace (<kbd>⌘1</kbd>) · 3D Workspace (<kbd>⌘2</kbd>) · Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Nach dem Sprachwechsel aktualisiert sich die gesamte Oberfläche sofort (Arabisch wechselt automatisch auf Rechts-nach-links-Layout); die Wahl wird gespeichert und beim nächsten Start beibehalten. Die Arbeitsbereich-Einträge entsprechen den beiden großen Registern oben im Fenster.</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>Zeigt App-Name und Versionsnummer.</td></tr>
         </tbody>
       </table>
@@ -155,7 +156,7 @@
       <a class="prev" href="../index.html"><span class="lbl">← Zurück</span><span class="ttl">Startseite des Handbuchs</span></a>
       <a class="next" href="install.html"><span class="lbl">Weiter →</span><span class="ttl">Installation, Start &amp; Dateien</span></a>
     </nav>
-<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.3.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisCAM-Handbuch · für FarisCAM v0.4.0 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

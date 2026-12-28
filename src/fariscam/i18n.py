@@ -297,6 +297,23 @@ _STRINGS: dict[str, tuple[str, str, str, str, str, str]] = {
         "Simuler le G-code…",
         "Simular G-code…",
     ),
+    # Workspace switcher
+    "workspace.2d": (
+        "2D 板材切割",
+        "2D Sheet cutting",
+        "2D قطع الصفائح",
+        "2D Blechschneiden",
+        "2D Découpe de tôles",
+        "2D Corte de chapa",
+    ),
+    "workspace.3d": (
+        "3D 建模与加工",
+        "3D Modeling & machining",
+        "3D النمذجة والتشغيل",
+        "3D Modellieren & Fräsen",
+        "3D Modélisation et usinage",
+        "3D Modelado y mecanizado",
+    ),
     # Inspector
     "inspector.title": ("检查器", "Inspector", "المفتش", "Inspektor", "Inspecteur", "Inspector"),
     "inspector.cam": ("CAM", "CAM", "CAM", "CAM", "CAM", "CAM"),

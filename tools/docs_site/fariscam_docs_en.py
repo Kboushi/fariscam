@@ -10,11 +10,11 @@ UI = {
         "threed": "3D CAD & CAM",
         "reference": "Settings & Reference",
     },
-    "footer": "FarisCAM User Guide · Applies to FarisCAM v0.3.0 · Screenshots use the English UI",
+    "footer": "FarisCAM User Guide · Applies to FarisCAM v0.4.0 · Screenshots use the English UI",
     "back": "← Back",
     "next": "Next →",
     "home": "Docs Home",
-    "hero_eyebrow": "FARISCAM v0.3.0 · USER GUIDE",
+    "hero_eyebrow": "FARISCAM v0.4.0 · USER GUIDE",
     "hero_title": "FarisCAM User Guide",
     "hero_p": "FarisCAM is a desktop 2D/3D CAD & CAM app for macOS for CNC plate cutting and 3D milling. This manual is split into 11 chapters, each with its own page and detailed sections. Together with interface screenshots, it guides you from a DXF drawing to a verified G-code file — and, if you have one, onto a GRBL / FluidNC machine — step by step: what to do first, and what to do next.",
     "hero_tags": [
@@ -71,7 +71,7 @@ CHAPTERS["overview"] = {
     </div>
 
     <h2 id="layout">2. Main Interface at a Glance</h2>
-    <p>FarisCAM opens in a single window with three regions: the toolbar and canvas on the left, the Inspector on the right, and the Simulation dock along the bottom. The numbers in the screenshot match the table below.</p>
+    <p>FarisCAM opens in a single window with four regions: the workspace tab bar and toolbar across the top, the canvas on the left, the Inspector on the right, and the Simulation dock along the bottom. The two large tabs at the top left — <strong>2D Sheet cutting</strong> and <strong>3D Modeling &amp; machining</strong> — switch between the 2D workspace and the 3D workspace; each workspace has its own toolbar and Inspector tabs. The numbers in the screenshot match the table below.</p>
 
     <figure class="shot">
       <img src="{{P}}images/interface-overview.png" alt="FarisCAM main interface overview with 7 numbered callouts">
@@ -82,18 +82,19 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>No.</th><th>Area</th><th>English UI name</th><th>Purpose</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Toolbar</td><td>Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>One-click access to the six most common actions. Separators split it into "load" (Open, Demo, Fit), "layout" (Nest) and "output" (Export, Simulate).</td></tr>
+          <tr><td>1</td><td>Workspace tabs &amp; toolbar</td><td>2D Sheet cutting / 3D Modeling &amp; machining, then Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>The two big tabs switch workspaces. The 2D toolbar holds the six actions below; the 3D workspace shows a shorter toolbar (3D example, Fit view, Export G-code…, Simulate G-code…) and hides the 2D-only Open DXF… and Nest… buttons.</td></tr>
           <tr><td>2</td><td>Canvas</td><td>—</td><td>CAD-style dark canvas: shows the part contours and, in mint green, the toolpath. Scroll to zoom, drag to pan, press <kbd>F</kbd> to fit. Outer contours are gold, holes coral, islands green, open lines amber; dashed grey lines are rapid travels.</td></tr>
-          <tr><td>3</td><td>Inspector dock</td><td>Inspector → CAM / Machine</td><td>The dock on the right edge with two tabs: <strong>CAM</strong> for process parameters and presets, <strong>Machine</strong> for connecting to a controller and running a job.</td></tr>
+          <tr><td>3</td><td>Inspector dock</td><td>Inspector → CAM / Machine (2D) · Machine / 3D (3D)</td><td>The dock on the right edge. In the 2D workspace it has two tabs: <strong>CAM</strong> for process parameters and presets and <strong>Machine</strong> for connecting to a controller; in the 3D workspace the CAM tab is hidden and the <strong>3D</strong> tab appears next to <strong>Machine</strong>.</td></tr>
           <tr><td>4</td><td>Preset &amp; parameter panel</td><td>Preset dropdown / Save… / ✕ / parameter fields</td><td>The <strong>CAM</strong> tab: choose a built-in or custom preset, then fine-tune tool diameter, cut depth, step-down, feed rates, spindle speed, safe Z and tabs. The toolpath recalculates instantly.</td></tr>
           <tr><td>5</td><td>Preview toggle &amp; Export</td><td>Show toolpath preview / Export G-code…</td><td>The checkbox switches the live toolpath overlay on and off; the burgundy <strong>Export G-code…</strong> button saves the current part and parameters as a <code>.nc</code> file.</td></tr>
           <tr><td>6</td><td>Simulation dock</td><td>Simulation</td><td>Bottom playback bar for a loaded G-code program: Restart, Play / Pause, Next move, timeline slider, elapsed / total time, Z readout, speed (1×–300×), and the automatic check results.</td></tr>
-          <tr><td>7</td><td>Status bar</td><td>—</td><td>Left: summary of the loaded part or nesting result (size, contour counts, cut length) or a transient message such as "Saved …". Right: live cursor position in millimetres.</td></tr>
+          <tr><td>7</td><td>Status bar</td><td>—</td><td>Far left: a coloured workspace badge (burgundy "2D Sheet cutting" or gold "3D Modeling &amp; machining"). Next to it: summary of the loaded part or nesting result (size, contour counts, cut length) or a transient message such as "Saved …". Right: live cursor position in millimetres.</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="toolbar">3. Toolbar Buttons</h2>
+    <p>The toolbar below belongs to the <strong>2D</strong> workspace. The <strong>3D</strong> workspace shows its own shorter toolbar: <code>3D example ▾</code>, <code>Fit view</code>, <code>Export G-code…</code> and <code>Simulate G-code…</code> (Open DXF… and Nest… are 2D-only).</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Button</th><th>Shortcut</th><th>What it does</th></tr></thead>
@@ -115,7 +116,7 @@ CHAPTERS["overview"] = {
         <thead><tr><th>Menu</th><th>Entries</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Open project… (<kbd>⌘⇧O</kbd>) · Recent projects · Save project… (<kbd>⌘⇧S</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Everything you can do with files and jobs; "Run G-code on machine…" requires a connection on the Machine tab.</td></tr>
-          <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Language switches the whole interface instantly (Arabic uses right-to-left layout) and the choice is remembered for next launch.</td></tr>
+          <tr><td>View</td><td>2D Workspace (<kbd>⌘1</kbd>) · 3D Workspace (<kbd>⌘2</kbd>) · Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Language switches the whole interface instantly (Arabic uses right-to-left layout) and the choice is remembered for next launch. The two workspace entries mirror the large tabs at the top of the window.</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>Shows the app name and version number.</td></tr>
         </tbody>
       </table>
@@ -156,9 +157,9 @@ CHAPTERS["install"] = {
     "lead": "This chapter covers getting FarisCAM onto a Mac, opening it for the first time, and understanding which files it reads, writes and stores — so you can also uninstall it cleanly or run it from source.",
     "body": """
     <h2 id="download">1. Install from the DMG</h2>
-    <p>Download the latest release from <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. There is one installer DMG, <code>FarisCAM-0.3.0-arm64.dmg</code>, and the helper text in the installer window is in English. A Mac with <strong>Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64) is required.</p>
+    <p>Download the latest release from <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. There is one installer DMG, <code>FarisCAM-0.4.0-arm64.dmg</code>, and the helper text in the installer window is in English. A Mac with <strong>Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64) is required.</p>
     <ol class="steps">
-      <li>Double-click <code>FarisCAM-0.3.0-arm64.dmg</code> to open the installer window.</li>
+      <li>Double-click <code>FarisCAM-0.4.0-arm64.dmg</code> to open the installer window.</li>
       <li>Drag <strong>FarisCAM</strong> onto the <strong>Applications</strong> folder icon. macOS copies the app to <code>/Applications/FarisCAM.app</code>.</li>
       <li>Eject the disk image (⌘E) and launch FarisCAM from Launchpad or Applications.</li>
     </ol>
@@ -176,7 +177,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> installs the dependencies using the Python version pinned in <code>.python-version</code> (3.15). <code>uv run fariscam</code> starts the app directly; <code>./packaging/build_dmg.sh</code> builds <code>dist/FarisCAM-0.3.0-arm64.dmg</code> with PyInstaller. To regenerate the application icon:</p>
+    <p><code>uv sync</code> installs the dependencies using the Python version pinned in <code>.python-version</code> (3.15). <code>uv run fariscam</code> starts the app directly; <code>./packaging/build_dmg.sh</code> builds <code>dist/FarisCAM-0.4.0-arm64.dmg</code> with PyInstaller. To regenerate the application icon:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Where Your Files Live</h2>
@@ -799,7 +800,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. About and Privacy</h2>
-    <p><strong>Help → About FarisCAM</strong> shows the application name and version (<code>0.3.0</code>). FarisCAM works completely locally: it opens a serial port only when you click Connect, and nothing is uploaded anywhere. Interface preferences live in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>; custom presets live in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF drawings and exported G-code stay exactly where you save them.</p>
+    <p><strong>Help → About FarisCAM</strong> shows the application name and version (<code>0.4.0</code>). FarisCAM works completely locally: it opens a serial port only when you click Connect, and nothing is uploaded anywhere. Interface preferences live in <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>; custom presets live in <code>~/Library/Application Support/FarisCAM/presets.json</code>. DXF drawings and exported G-code stay exactly where you save them.</p>
 
     <h2 id="next">5. Next Steps</h2>
     <ul class="checks">

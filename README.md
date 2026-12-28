@@ -22,16 +22,17 @@ FarisCAM is a macOS desktop 2D/3D CAD & CAM application for CNC plate cutting an
 - **3D CAD modeling:** a dedicated 3D workspace (View → 3D Workspace, ⌘2) with a feature-stack modeler on a 0.5 mm height-field kernel: extrude, pocket (blind or through), trim to sketch, revolve (dome, cone, cylinder, taper), linear and circular patterns, chamfer, fillet, and shell, from rectangle, circle, slot, and polygon sketches, with enable / reorder / undo / redo, twelve built-in 3D examples, and STL / OBJ mesh import. Export STL, STEP AP214, OBJ, or a section DXF; the 3D view orbits, pans, zooms, cuts at any Z, measures point to point, and switches between shaded, wireframe, and translucent.
 - **3D CAM:** six strategies (2.5D layers, rough waterline, rough parallel, finish parallel, finish waterline, finish projection) with flat, ball-nose, and bull-nose cutters, scallop-driven automatic stepover, finish allowance, and an optional stock top. Stock-removal simulation reports removed, residual, and overcut volume live; 3D checks add rapid-through-stock, below-bottom, surface overcut, and a tool-assembly clash check on top of the 2D checks: the cutter, the shank, and the selected ER collet chuck profile are tested against the part, and the error names the smallest stick-out that clears it; the holder is drawn in the 3D simulation. 3D models and CAM settings are saved in `.fariscam` projects.
 - **GRBL / FluidNC machine control:** connect over USB serial, stream jobs with GRBL 1.1 character-count flow control, follow live machine state, position, feed, and progress, and use pause / resume, homing ($H), XY and Z zeroing, E-STOP soft reset, and unlock ($X). On connect it reads the controller ($I, $$) to show the firmware version and real travel limits ($130/$131/$132) in the Machine panel, and while connected the simulator's soft-limit check uses that travel.
+- **Separate 2D and 3D interfaces:** two large tabs at the top of the window (2D Sheet cutting / 3D Modeling & machining) switch workspaces; each has its own toolbar, Inspector tabs, accent colour and status-bar badge, so plate cutting and 3D work never get mixed up.
 - **macOS look and feel:** light and dark appearance follow the system, with a refined cream, burgundy, and gold palette and a native menu bar.
 - **Six-language interface:** 简体中文, English, العربية (right-to-left), Deutsch, Français, and Español. FarisCAM follows your macOS system language by default, falling back to English when it is not one of the six; you can switch anytime in View → Language and your manual choice is remembered.
 
 ## Download and install
 
-Download the latest release: [FarisCAM 0.3.0 for Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
+Download the latest release: [FarisCAM 0.4.0 for Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
 
 There is one installer DMG, with an English prompt in the installation window. The app interface automatically follows your macOS language; you can also switch languages from View → Language.
 
-1. Open `FarisCAM-0.3.0-arm64.dmg`.
+1. Open `FarisCAM-0.4.0-arm64.dmg`.
 2. Drag **FarisCAM** into the **Applications** folder, then eject the disk image.
 3. Launch FarisCAM from Launchpad or Applications. The interface follows your macOS language (English if unsupported); change it anytime in View → Language.
 

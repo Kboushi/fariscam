@@ -10,11 +10,11 @@ UI = {
         "threed": "CAD وCAM ثلاثية الأبعاد",
         "reference": "الإعدادات والمراجع",
     },
-    "footer": "دليل FarisCAM · لإصدار FarisCAM v0.3.0 · اللقطات بواجهة إنجليزية",
+    "footer": "دليل FarisCAM · لإصدار FarisCAM v0.4.0 · اللقطات بواجهة إنجليزية",
     "back": "→ السابق",
     "next": "التالي ←",
     "home": "الصفحة الرئيسية للدليل",
-    "hero_eyebrow": "FARISCAM v0.3.0 · دليل الاستخدام",
+    "hero_eyebrow": "FARISCAM v0.4.0 · دليل الاستخدام",
     "hero_title": "دليل استخدام FarisCAM",
     "hero_p": "FarisCAM تطبيق مكتبي لـ CAD و CAM على macOS مخصّص لقطع الصفائح CNC والقطع ثلاثي الأبعاد. يقسّم هذا الدليل إلى 11 فصلاً، لكل فصل صفحة مستقلة تشرح كل قسم مع لقطات الشاشة، لتأخذك من ملف DXF واحد خطوة بخطوة إلى ملف G-code مُتحقَّق منه — وإذا كانت لديك آلة حفر GRBL / FluidNC فيمكنك أيضاً الإرسال إليها مباشرة: ماذا تفعل أولاً وما الخطوة التالية.",
     "hero_tags": [
@@ -71,7 +71,7 @@ CHAPTERS["overview"] = {
     </div>
 
     <h2 id="layout">2. نظرة عامة على الواجهة الرئيسية</h2>
-    <p>لـ FarisCAM نافذة رئيسية واحدة مقسّمة إلى ثلاث مناطق: على اليسار شريط الأدوات واللوحة، وعلى اليمين المفتش (Inspector)، وفي الأسفل لوحة المحاكاة (Simulation). الأرقام في اللقطة تطابق الجدول التالي.</p>
+    <p>لـ FarisCAM نافذة رئيسية واحدة مقسّمة إلى أربع مناطق: في الأعلى شريط تبويبات مساحة العمل وشريط الأدوات، وعلى اليسار اللوحة، وعلى اليمين المفتش (Inspector)، وفي الأسفل لوحة المحاكاة (Simulation). التبويبان الكبيران أعلى النافذة — <strong>2D Sheet cutting</strong> و<strong>3D Modeling &amp; machining</strong> — يبدّلان بين مساحة العمل ثنائية الأبعاد ومساحة العمل ثلاثية الأبعاد، ولكل مساحة عمل شريط أدواتها وعلامات تبويبها في المفتش. الأرقام في اللقطة تطابق الجدول التالي.</p>
 
     <figure class="shot">
       <img src="{{P}}images/interface-overview.png" alt="نظرة عامة على النافذة الرئيسية لـ FarisCAM مع 7 تسميات مرقّمة">
@@ -82,18 +82,19 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>الرقم</th><th>المنطقة</th><th>الاسم في الواجهة الإنجليزية</th><th>الوظيفة</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>شريط الأدوات</td><td>Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>وصول بنقرة واحدة إلى العمليات الست الأكثر استخداماً؛ تقسمه الفواصل إلى «تحميل» (Open وDemo وFit) و«ترتيب» (Nest) و«إخراج» (Export وSimulate).</td></tr>
+          <tr><td>1</td><td>تبويبا مساحة العمل وشريط الأدوات</td><td>2D Sheet cutting / 3D Modeling &amp; machining، ثم Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>التبويبان الكبيران يبدّلان مساحة العمل. يحتوي شريط أدوات 2D على العمليات الست أدناه؛ أما مساحة العمل 3D فتعرض شريط أدوات أقصر (3D example وFit view وExport G-code… وSimulate G-code…) وتخفي زرّي Open DXF… وNest… الخاصين بـ 2D فقط.</td></tr>
           <tr><td>2</td><td>اللوحة</td><td>—</td><td>لوحة داكنة بأسلوب CAD تعرض كفافات القطعة ومسار الأداة بلون النعناع. العجلة للتكبير، والسحب للتحريك، و<kbd>F</kbd> لملاءمة العرض. الكفاف الخارجي ذهبي، والثقوب مرجانية، والجزر خضراء، والخطوط المفتوحة كهرمانية؛ والخطوط الرمادية المتقطعة هي حركات الانتقال السريع.</td></tr>
-          <tr><td>3</td><td>علامتا تبويب المفتش</td><td>Inspector → CAM / Machine</td><td>علامتا التبويب في اللوحة الجانبية اليمنى: <strong>CAM</strong> لإدارة معلمات العملية والإعدادات المسبقة، و<strong>Machine</strong> للاتصال بالجهاز وإرسال المهام.</td></tr>
+          <tr><td>3</td><td>علامات تبويب المفتش</td><td>Inspector → CAM / Machine (2D) · Machine / 3D (3D)</td><td>اللوحة الجانبية اليمنى. في مساحة العمل 2D فيها علامتا تبويب: <strong>CAM</strong> لإدارة معلمات العملية والإعدادات المسبقة و<strong>Machine</strong> للاتصال بالجهاز؛ وفي مساحة العمل 3D تُخفى علامة CAM وتظهر علامة <strong>3D</strong> بجوار <strong>Machine</strong>.</td></tr>
           <tr><td>4</td><td>لوحة الإعداد والمعلمات</td><td>Preset / Save… / ✕ / حقول المعلمات</td><td>علامة تبويب <strong>CAM</strong>: اختر إعداداً مدمجاً أو مخصصاً أولاً، ثم اضبط قطر الأداة وعمق القطع والنزول التدريجي والتغذية ودوران المغزل وارتفاع Z الآمن ووصلات التثبيت. يُعاد حساب المسار فوراً.</td></tr>
           <tr><td>5</td><td>مفتاح المعاينة والتصدير</td><td>Show toolpath preview / Export G-code…</td><td>مربع اختيار لتبديل طبقة المسار الحيّة على اللوحة؛ وزر <strong>Export G-code…</strong> العنابي يحفظ القطعة والمعلمات الحالية في ملف <code>.nc</code>.</td></tr>
           <tr><td>6</td><td>لوحة المحاكاة</td><td>Simulation</td><td>شريط التشغيل في الأسفل لبرنامج G-code المُحمَّل: Restart وPlay / Pause وNext move وشريط التقدم والوقت المنقضي/الإجمالي وقراءة Z والسرعة (1×–300×) ونتائج الفحص التلقائي.</td></tr>
-          <tr><td>7</td><td>شريط الحالة</td><td>—</td><td>يعرض على اليسار ملخص القطعة أو نتيجة الترتيب (الأبعاد وعدد الكفافات وطول القطع الكلي) أو رسالة قصيرة مثل «Saved …». وعلى اليمين إحداثيات المؤشر الحيّة بالمليمتر.</td></tr>
+          <tr><td>7</td><td>شريط الحالة</td><td>—</td><td>في أقصى اليسار شارة ملوّنة لمساحة العمل («2D Sheet cutting» بلون عنابي أو «3D Modeling &amp; machining» بلون ذهبي). وبجوارها ملخص القطعة أو نتيجة الترتيب (الأبعاد وعدد الكفافات وطول القطع الكلي) أو رسالة قصيرة مثل «Saved …». وعلى اليمين إحداثيات المؤشر الحيّة بالمليمتر.</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="toolbar">3. أزرار شريط الأدوات</h2>
+    <p>شريط الأدوات أدناه يخص مساحة العمل <strong>2D</strong>. أما مساحة العمل <strong>3D</strong> فلها شريط أقصر: <code>3D example ▾</code> و<code>Fit view</code> و<code>Export G-code…</code> و<code>Simulate G-code…</code> (زرّا Open DXF… وNest… خاصان بـ 2D فقط).</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>الزر</th><th>الاختصار</th><th>الوظيفة</th></tr></thead>
@@ -115,7 +116,7 @@ CHAPTERS["overview"] = {
         <thead><tr><th>القائمة</th><th>العناصر</th><th>الوصف</th></tr></thead>
         <tbody>
           <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Open project… (<kbd>⌘⇧O</kbd>) · Recent projects · Save project… (<kbd>⌘⇧S</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>جميع العمليات المتعلقة بالملفات والمهام؛ يتطلب «Run G-code on machine…» الاتصال بالآلة أولاً من علامة تبويب Machine.</td></tr>
-          <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>عند تغيير اللغة تتحدث الواجهة كلها فوراً (التبديل إلى العربية يصبح من اليمين إلى اليسار)، ويُحفظ اختيارك لاستخدامه عند التشغيل التالي.</td></tr>
+          <tr><td>View</td><td>2D Workspace (<kbd>⌘1</kbd>) · 3D Workspace (<kbd>⌘2</kbd>) · Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>عند تغيير اللغة تتحدث الواجهة كلها فوراً (التبديل إلى العربية يصبح من اليمين إلى اليسار)، ويُحفظ اختيارك لاستخدامه عند التشغيل التالي. عنصرا مساحة العمل يعادلان التبويبين الكبيرين أعلى النافذة.</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>يعرض اسم التطبيق ورقم إصداره.</td></tr>
         </tbody>
       </table>
@@ -156,9 +157,9 @@ CHAPTERS["install"] = {
     "lead": "يعرض هذا الفصل كيف تثبّت FarisCAM على جهاز Mac، وما يلزم عند الفتح الأول، وأين تقرأ وتكتب وتحفظ الملفات — ليسهل عليك الإزالة الكاملة أو التشغيل من المصدر.",
     "body": """
     <h2 id="download">1. التثبيت من DMG</h2>
-    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.3.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
+    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.4.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
     <ol class="steps">
-      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.3.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
+      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.4.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
       <li>اسحب <strong>FarisCAM</strong> إلى أيقونة مجلد <strong>Applications</strong> على اليمين؛ ينسخ النظام التطبيق تلقائياً إلى <code>/Applications/FarisCAM.app</code>.</li>
       <li>اضغط ⌘E لإخراج صورة القرص، ثم افتح FarisCAM من Launchpad أو مجلد التطبيقات.</li>
     </ol>
@@ -176,7 +177,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.3.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
+    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.4.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. أين توجد الملفات</h2>
@@ -798,7 +799,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. حول FarisCAM والخصوصية</h2>
-    <p>يعرض <strong>Help → About FarisCAM</strong> اسم التطبيق ورقم إصداره (<code>0.3.0</code>). يعمل FarisCAM محلياً بالكامل: فلا يفتح منفذًا تسلسلياً إلا عند النقر على Connect، ولا يرفع البيانات إلى أي مكان. تفضيلات الواجهة في <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>، والإعدادات المسبقة المخصصة في <code>~/Library/Application Support/FarisCAM/presets.json</code>. ورسومات DXF وملفات G-code المُصدَّرة تبقى فقط في أماكن الحفظ التي تختارها.</p>
+    <p>يعرض <strong>Help → About FarisCAM</strong> اسم التطبيق ورقم إصداره (<code>0.4.0</code>). يعمل FarisCAM محلياً بالكامل: فلا يفتح منفذًا تسلسلياً إلا عند النقر على Connect، ولا يرفع البيانات إلى أي مكان. تفضيلات الواجهة في <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>، والإعدادات المسبقة المخصصة في <code>~/Library/Application Support/FarisCAM/presets.json</code>. ورسومات DXF وملفات G-code المُصدَّرة تبقى فقط في أماكن الحفظ التي تختارها.</p>
 
     <h2 id="next">5. الخطوة التالية</h2>
     <ul class="checks">

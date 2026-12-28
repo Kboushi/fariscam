@@ -4,7 +4,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1] / "docs"
 GUEST_HOME = "https://github.com/Kboushi/fariscam"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 LANGS = [("en", "English"), ("zh", "简体中文"), ("ar", "العربية"), ("de", "Deutsch"), ("fr", "Français"), ("es", "Español")]
 GROUPS = [("start", ["overview", "install"]), ("workflow", ["dxf", "toolpath", "nest", "export"]), ("run", ["simulate", "machine"]), ("threed", ["threed"]), ("reference", ["appearance", "faq"])]
 ORDER = [s for _, slugs in GROUPS for s in slugs]

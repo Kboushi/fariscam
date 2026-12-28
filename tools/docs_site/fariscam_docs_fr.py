@@ -10,11 +10,11 @@ UI = {
         "threed": "CAO et FAO 3D",
         "reference": "Réglages et référence",
     },
-    "footer": "Manuel de FarisCAM · pour FarisCAM v0.3.0 · captures en interface anglaise",
+    "footer": "Manuel de FarisCAM · pour FarisCAM v0.4.0 · captures en interface anglaise",
     "back": "← Précédent",
     "next": "Suivant →",
     "home": "Accueil du manuel",
-    "hero_eyebrow": "FARISCAM v0.3.0 · MANUEL D'UTILISATION",
+    "hero_eyebrow": "FARISCAM v0.4.0 · MANUEL D'UTILISATION",
     "hero_title": "Manuel d'utilisation de FarisCAM",
     "hero_p": "FarisCAM est une application de bureau macOS de CAO et FAO 2D/3D pour la découpe de tôles et le fraisage 3D sur CNC. Ce manuel est composé de 11 chapitres indépendants et illustrés qui vous mènent, étape par étape, d'un dessin DXF à une machine : quoi faire d'abord, quoi faire ensuite — jusqu'à l'envoi direct vers votre fraiseuse GRBL / FluidNC.",
     "hero_tags": [
@@ -71,7 +71,7 @@ CHAPTERS["overview"] = {
     </div>
 
     <h2 id="layout">2. La fenêtre principale en un coup d'œil</h2>
-    <p>FarisCAM n'a qu'une fenêtre principale, divisée en trois zones : à gauche la barre d'outils et le canevas, à droite l'inspecteur (Inspector), en bas le panneau de simulation (Simulation). Les numéros de la capture correspondent au tableau ci-dessous.</p>
+    <p>FarisCAM n'a qu'une fenêtre principale, divisée en quatre zones : en haut la barre d'onglets d'espaces de travail et la barre d'outils, à gauche le canevas, à droite l'inspecteur (Inspector), en bas le panneau de simulation (Simulation). Les deux grands onglets en haut — <strong>2D Sheet cutting</strong> et <strong>3D Modeling &amp; machining</strong> — basculent entre l'espace 2D et l'espace 3D ; chaque espace de travail a sa propre barre d'outils et ses propres onglets d'inspecteur. Les numéros de la capture correspondent au tableau ci-dessous.</p>
 
     <figure class="shot">
       <img src="{{P}}images/interface-overview.png" alt="Vue d'ensemble de la fenêtre principale de FarisCAM avec 7 repères numérotés">
@@ -82,18 +82,19 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>N°</th><th>Zone</th><th>Nom dans l'interface anglaise</th><th>Rôle</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Barre d'outils</td><td>Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>Accès en un clic aux six actions les plus courantes ; les séparateurs la divisent en « charger » (Open, Demo, Fit), « imbriquer » (Nest) et « sortir » (Export, Simulate).</td></tr>
+          <tr><td>1</td><td>Onglets d'espaces de travail et barre d'outils</td><td>2D Sheet cutting / 3D Modeling &amp; machining, puis Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>Les deux grands onglets changent d'espace de travail. La barre d'outils 2D contient les six actions ci-dessous ; l'espace 3D affiche une barre plus courte (3D example, Fit view, Export G-code…, Simulate G-code…) et masque les boutons Open DXF… et Nest… réservés au 2D.</td></tr>
           <tr><td>2</td><td>Canevas</td><td>—</td><td>Canevas sombre de style CAO : contours de la pièce et trajectoire vert menthe. Molette pour zoomer, glisser avec le bouton enfoncé pour déplacer, <kbd>F</kbd> pour ajuster la vue. Contour extérieur doré, trous corail, îlots verts, lignes ouvertes ambre ; les pointillés gris sont les déplacements rapides.</td></tr>
-          <tr><td>3</td><td>Onglets de l'inspecteur</td><td>Inspector → CAM / Machine</td><td>Les deux onglets du panneau latéral droit : <strong>CAM</strong> gère les paramètres de procédé et les préréglages, <strong>Machine</strong> connecte le contrôleur et envoie les travaux.</td></tr>
+          <tr><td>3</td><td>Onglets de l'inspecteur</td><td>Inspector → CAM / Machine (2D) · Machine / 3D (3D)</td><td>Le panneau latéral droit. Dans l'espace 2D il a deux onglets : <strong>CAM</strong> pour les paramètres de procédé et les préréglages, <strong>Machine</strong> pour la connexion au contrôleur ; dans l'espace 3D l'onglet CAM est masqué et l'onglet <strong>3D</strong> apparaît à côté de <strong>Machine</strong>.</td></tr>
           <tr><td>4</td><td>Panneau préréglage et paramètres</td><td>Preset / Save… / ✕ / champs de paramètres</td><td>Onglet <strong>CAM</strong> : choisissez d'abord un préréglage intégré ou personnalisé, puis affinez le diamètre d'outil, la profondeur, la descente par passe, l'avance, la broche, le Z de sécurité et les languettes. La trajectoire est recalculée immédiatement.</td></tr>
           <tr><td>5</td><td>Case d'aperçu et export</td><td>Show toolpath preview / Export G-code…</td><td>La case active/désactive la superposition de la trajectoire en direct sur le canevas ; le bouton bordeaux <strong>Export G-code…</strong> enregistre la pièce et les paramètres courants dans un fichier <code>.nc</code>.</td></tr>
           <tr><td>6</td><td>Panneau de simulation</td><td>Simulation</td><td>Barre de lecture en bas pour le programme G-code chargé : Restart, Play / Pause, Next move, curseur de progression, temps écoulé/total, lecture Z, vitesse (1×–300×) et résultat des contrôles automatiques.</td></tr>
-          <tr><td>7</td><td>Barre d'état</td><td>—</td><td>À gauche, résumé de la pièce ou du résultat d'imbrication (dimensions, nombre de contours, longueur de coupe totale) ou message bref comme « Saved … ». À droite, coordonnées du curseur en direct (mm).</td></tr>
+          <tr><td>7</td><td>Barre d'état</td><td>—</td><td>Tout à gauche, un badge coloré d'espace de travail (« 2D Sheet cutting » bordeaux ou « 3D Modeling &amp; machining » doré). À côté, résumé de la pièce ou du résultat d'imbrication (dimensions, nombre de contours, longueur de coupe totale) ou message bref comme « Saved … ». À droite, coordonnées du curseur en direct (mm).</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="toolbar">3. Les boutons de la barre d'outils</h2>
+    <p>La barre d'outils ci-dessous appartient à l'espace <strong>2D</strong>. L'espace <strong>3D</strong> affiche sa propre barre, plus courte : <code>3D example ▾</code>, <code>Fit view</code>, <code>Export G-code…</code> et <code>Simulate G-code…</code> (Open DXF… et Nest… sont réservés au 2D).</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Bouton</th><th>Raccourci</th><th>Rôle</th></tr></thead>
@@ -115,7 +116,7 @@ CHAPTERS["overview"] = {
         <thead><tr><th>Menu</th><th>Entrées</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td>File</td><td>Open DXF… (<kbd>⌘O</kbd>) · Open project… (<kbd>⌘⇧O</kbd>) · Recent projects · Save project… (<kbd>⌘⇧S</kbd>) · Export G-code… (<kbd>⌘S</kbd>) · Simulate G-code… · Run G-code on machine… · Quit FarisCAM (<kbd>⌘Q</kbd>)</td><td>Toutes les actions liées aux fichiers et aux travaux ; « Run G-code on machine… » exige une connexion préalable dans l'onglet Machine.</td></tr>
-          <tr><td>View</td><td>Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Le changement de langue actualise toute l'interface immédiatement (l'arabe passe automatiquement en disposition de droite à gauche) ; le choix est mémorisé pour le prochain démarrage.</td></tr>
+          <tr><td>View</td><td>2D Workspace (<kbd>⌘1</kbd>) · 3D Workspace (<kbd>⌘2</kbd>) · Fit view (<kbd>F</kbd>) · Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>Le changement de langue actualise toute l'interface immédiatement (l'arabe passe automatiquement en disposition de droite à gauche) ; le choix est mémorisé pour le prochain démarrage. Les entrées d'espace de travail correspondent aux deux grands onglets en haut de la fenêtre.</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>Affiche le nom et le numéro de version de l'application.</td></tr>
         </tbody>
       </table>
@@ -156,9 +157,9 @@ CHAPTERS["install"] = {
     "lead": "Ce chapitre explique comment installer FarisCAM sur votre Mac, ce qu'il faut faire au premier lancement, et où se trouvent les fichiers qu'il lit, écrit et enregistre — utile pour désinstaller proprement ou travailler depuis les sources.",
     "body": """
     <h2 id="download">1. Installer depuis le DMG</h2>
-    <p>Téléchargez la dernière version sur <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Il n'y a qu'un seul DMG d'installation : <code>FarisCAM-0.3.0-arm64.dmg</code>, avec un texte d'aide en anglais dans la fenêtre d'installation. Nécessite un <strong>Mac avec puce Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
+    <p>Téléchargez la dernière version sur <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. Il n'y a qu'un seul DMG d'installation : <code>FarisCAM-0.4.0-arm64.dmg</code>, avec un texte d'aide en anglais dans la fenêtre d'installation. Nécessite un <strong>Mac avec puce Apple Silicon</strong> (M1 / M2 / M3 / M4, arm64).</p>
     <ol class="steps">
-      <li>Double-cliquez sur <code>FarisCAM-0.3.0-arm64.dmg</code> pour afficher la fenêtre d'installation.</li>
+      <li>Double-cliquez sur <code>FarisCAM-0.4.0-arm64.dmg</code> pour afficher la fenêtre d'installation.</li>
       <li>Glissez <strong>FarisCAM</strong> sur l'icône du dossier <strong>Applications</strong> à droite ; macOS copie l'application dans <code>/Applications/FarisCAM.app</code>.</li>
       <li>Éjectez l'image disque avec ⌘E, puis ouvrez FarisCAM depuis Launchpad ou Applications.</li>
     </ol>
@@ -176,7 +177,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> installe les dépendances avec la version de Python fixée dans <code>.python-version</code> (3.15) ; <code>uv run fariscam</code> lance l'application directement ; <code>./packaging/build_dmg.sh</code> construit <code>dist/FarisCAM-0.3.0-arm64.dmg</code> avec PyInstaller. Pour régénérer l'icône :</p>
+    <p><code>uv sync</code> installe les dépendances avec la version de Python fixée dans <code>.python-version</code> (3.15) ; <code>uv run fariscam</code> lance l'application directement ; <code>./packaging/build_dmg.sh</code> construit <code>dist/FarisCAM-0.4.0-arm64.dmg</code> avec PyInstaller. Pour régénérer l'icône :</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. Où sont les fichiers</h2>
@@ -799,7 +800,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. À propos et vie privée</h2>
-    <p><strong>Help → About FarisCAM</strong> affiche le nom et la version (<code>0.3.0</code>). FarisCAM fonctionne entièrement en local : le port série n'est ouvert qu'au clic sur Connect et rien n'est envoyé sur Internet. Les préférences d'interface se trouvent dans <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, les préréglages personnalisés dans <code>~/Library/Application Support/FarisCAM/presets.json</code>. Les dessins DXF et G-code exportés restent uniquement aux emplacements que vous choisissez.</p>
+    <p><strong>Help → About FarisCAM</strong> affiche le nom et la version (<code>0.4.0</code>). FarisCAM fonctionne entièrement en local : le port série n'est ouvert qu'au clic sur Connect et rien n'est envoyé sur Internet. Les préférences d'interface se trouvent dans <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>, les préréglages personnalisés dans <code>~/Library/Application Support/FarisCAM/presets.json</code>. Les dessins DXF et G-code exportés restent uniquement aux emplacements que vous choisissez.</p>
 
     <h2 id="next">5. Étape suivante</h2>
     <ul class="checks">

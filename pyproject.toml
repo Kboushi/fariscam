@@ -1,6 +1,6 @@
 [project]
 name = "fariscam"
-version = "0.3.0"
+version = "0.4.0"
 description = "FarisCAM — a desktop 2D CAM app for CNC plate cutting: DXF in, G-code out"
 readme = "README.md"
 requires-python = ">=3.15"

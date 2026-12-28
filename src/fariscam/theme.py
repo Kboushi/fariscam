@@ -35,6 +35,11 @@ _LIGHT = {
     "accent": "#7a1626",
     "accent_hover": "#8e1f31",
     "accent_pressed": "#5e0f1c",
+    "gold": "#8a6a2a",
+    "gold_chip": "#8a6a2a",
+    "wsbar_bg": "#ece5d7",
+    "wsbar_border": "#d8cfc0",
+    "ws_tab_bg": "#f6f2ea",
     "track": "#ddd4c4",
     "handle": "#fffdf8",
     "handle_border": "#9c7b4b",
@@ -64,6 +69,11 @@ _DARK = {
     "accent": "#8e2131",
     "accent_hover": "#a32b3d",
     "accent_pressed": "#6f1523",
+    "gold": "#c9a55c",
+    "gold_chip": "#8a6a2a",
+    "wsbar_bg": "#1f1c19",
+    "wsbar_border": "#38322a",
+    "ws_tab_bg": "#2a2520",
     "track": "#3a332b",
     "handle": "#f4eee4",
     "handle_border": "#b79b6b",
@@ -137,6 +147,54 @@ QToolButton:hover {{
 QToolButton:pressed {{
     background: {pressed};
 }}
+QToolBar#workspaceBar {{
+    background: {wsbar_bg};
+    border: none;
+    border-bottom: 1px solid {wsbar_border};
+    padding: 4px 10px 0 10px;
+    spacing: 4px;
+}}
+QToolBar#workspaceBar::separator {{
+    width: 0px;
+    background: transparent;
+    margin: 0;
+}}
+QToolBar#workspaceBar QToolButton {{
+    color: {secondary};
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    padding: 6px 18px 7px 18px;
+    font-size: 15px;
+    font-weight: 700;
+}}
+QToolBar#workspaceBar QToolButton:hover {{
+    color: {text};
+    background: transparent;
+}}
+QToolBar#workspaceBar QToolButton:pressed {{
+    background: {hover};
+}}
+QToolBar#workspaceBar QToolButton#wsTab2d:checked {{
+    color: {accent};
+    border-bottom: 3px solid {accent};
+    background: {ws_tab_bg};
+}}
+QToolBar#workspaceBar QToolButton#wsTab3d:checked {{
+    color: {gold};
+    border-bottom: 3px solid {gold};
+    background: {ws_tab_bg};
+}}
+QToolBar[role="main"] {{
+    border: none;
+    border-bottom: 3px solid {accent};
+    padding: 6px 10px 4px 10px;
+}}
+QToolBar[role="main"][mode="3d"] {{
+    border-bottom: 3px solid {gold};
+}}
 QDockWidget {{
     color: {secondary};
     font-size: 11px;
@@ -187,6 +245,18 @@ QStatusBar::item {{
 QStatusBar QLabel {{
     color: {secondary};
     font-size: 11px;
+}}
+QStatusBar QLabel#modeChip {{
+    color: #ffffff;
+    background: {accent};
+    border-radius: 8px;
+    padding: 1px 10px;
+    margin: 2px 8px 2px 2px;
+    font-size: 11px;
+    font-weight: 600;
+}}
+QStatusBar QLabel#modeChip[mode="3d"] {{
+    background: {gold_chip};
 }}
 QComboBox, QAbstractSpinBox, QLineEdit {{
     background: {field};

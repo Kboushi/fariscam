@@ -10,11 +10,11 @@ UI = {
         "threed": "3D CAD 与 CAM",
         "reference": "设置与参考",
     },
-    "footer": "FarisCAM 操作文档 · 适用于 FarisCAM v0.3.0 · 截图使用英文界面",
+    "footer": "FarisCAM 操作文档 · 适用于 FarisCAM v0.4.0 · 截图使用英文界面",
     "back": "← 返回",
     "next": "下一章 →",
     "home": "文档首页",
-    "hero_eyebrow": "FARISCAM v0.3.0 · 操作文档",
+    "hero_eyebrow": "FARISCAM v0.4.0 · 操作文档",
     "hero_title": "FarisCAM 操作文档",
     "hero_p": "FarisCAM 是一款 macOS 桌面 2D/3D CAD & CAM 应用，用于 CNC 板材切割与三维加工。本手册分为 11 章，每章独立成页、逐节讲解，配合界面截图，带你从一张 DXF 图纸一步步走到经过验证的 G 代码文件——如果你有 GRBL / FluidNC 雕刻机，还能直接联机加工：先做什么、下一步做什么，一目了然。",
     "hero_tags": [
@@ -71,7 +71,7 @@ CHAPTERS["overview"] = {
     </div>
 
     <h2 id="layout">2. 主界面一览</h2>
-    <p>FarisCAM 只有一个主窗口，分为三个区域：左侧是工具栏和画布，右侧是检查器（Inspector），底部是仿真面板（Simulation）。截图中的编号与下表一一对应。</p>
+    <p>FarisCAM 只有一个主窗口，分为四个区域：顶部是工作区标签栏和工具栏，左侧是画布，右侧是检查器（Inspector），底部是仿真面板（Simulation）。左上角两个大标签——<strong>2D 板材切割</strong> 和 <strong>3D 建模与加工</strong>——用于在 2D 工作区和 3D 工作区之间切换，每个工作区都有各自的工具栏和检查器标签。截图中的编号与下表一一对应。</p>
 
     <figure class="shot">
       <img src="{{P}}images/interface-overview.png" alt="FarisCAM 主界面总览，带 7 处编号标注">
@@ -82,18 +82,19 @@ CHAPTERS["overview"] = {
       <table>
         <thead><tr><th>编号</th><th>区域</th><th>英文界面名称</th><th>作用</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>工具栏</td><td>Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>一键调用六个最常用的操作；分隔线把它分为「载入」（Open、Demo、Fit）、「排版」（Nest）和「输出」（Export、Simulate）三组。</td></tr>
+          <tr><td>1</td><td>工作区标签与工具栏</td><td>2D 板材切割 / 3D 建模与加工，以及 Open DXF… / Demo part / Fit view / Nest… / Export G-code… / Simulate G-code…</td><td>两个大标签切换工作区。2D 工具栏包含下表的六个操作；3D 工作区显示更短的工具栏（3D 示例、适应视图、导出 G 代码、仿真 G 代码），并隐藏仅 2D 使用的「打开 DXF」「排版」。</td></tr>
           <tr><td>2</td><td>画布</td><td>—</td><td>CAD 风格的深色画布：显示零件轮廓和薄荷绿色的刀路。滚轮缩放、按住拖动平移、按 <kbd>F</kbd> 适应窗口。外轮廓为金色、孔为珊瑚色、岛为绿色、开放线为琥珀色；灰色虚线是快速空程。</td></tr>
-          <tr><td>3</td><td>检查器标签</td><td>Inspector → CAM / Machine</td><td>右侧停靠面板的两个标签：<strong>CAM</strong> 管理工艺参数和预设，<strong>Machine</strong> 负责连接控制器和发送任务。</td></tr>
+          <tr><td>3</td><td>检查器标签</td><td>Inspector → CAM / Machine（2D）· Machine / 3D（3D）</td><td>右侧停靠面板。在 2D 工作区有两个标签：<strong>CAM</strong> 管理工艺参数和预设，<strong>Machine</strong> 负责连接控制器；切到 3D 工作区后 CAM 标签隐藏，<strong>3D</strong> 标签与 <strong>Machine</strong> 并列显示。</td></tr>
           <tr><td>4</td><td>预设与参数面板</td><td>Preset 下拉框 / Save… / ✕ / 参数输入框</td><td><strong>CAM</strong> 标签页：先选内置或自定义预设，再微调刀具直径、切深、分层下刀、进给、主轴转速、安全 Z 和桥位。刀路会立即重算。</td></tr>
           <tr><td>5</td><td>预览开关与导出</td><td>Show toolpath preview / Export G-code…</td><td>复选框开关画布上的实时刀路叠加层；酒红色的 <strong>Export G-code…</strong> 按钮把当前零件和参数保存为 <code>.nc</code> 文件。</td></tr>
           <tr><td>6</td><td>仿真面板</td><td>Simulation</td><td>底部回放栏，用于已载入的 G 代码程序：Restart、Play / Pause、Next move、进度条、已用/总时间、Z 读数、倍速（1×–300×）以及自动检查结果。</td></tr>
-          <tr><td>7</td><td>状态栏</td><td>—</td><td>左侧显示当前零件或排版结果的摘要（尺寸、轮廓数量、切削总长），或短暂的操作提示，例如 \"Saved …\"。右侧实时显示鼠标坐标（毫米）。</td></tr>
+          <tr><td>7</td><td>状态栏</td><td>—</td><td>最左侧是工作区色块（酒红色「2D 板材切割」或金色「3D 建模与加工」）。旁边显示当前零件或排版结果的摘要（尺寸、轮廓数量、切削总长），或短暂的操作提示，例如 \"Saved …\"。右侧实时显示鼠标坐标（毫米）。</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="toolbar">3. 工具栏按钮</h2>
+    <p>下表是 <strong>2D</strong> 工作区的工具栏按钮；<strong>3D</strong> 工作区有自己更短的工具栏：<code>3D 示例 ▾</code>、<code>适应视图</code>、<code>导出 G 代码…</code> 和 <code>仿真 G 代码…</code>（「打开 DXF」和「排版」只在 2D 工作区出现）。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>按钮</th><th>快捷键</th><th>作用</th></tr></thead>
@@ -115,7 +116,7 @@ CHAPTERS["overview"] = {
         <thead><tr><th>菜单</th><th>条目</th><th>说明</th></tr></thead>
         <tbody>
           <tr><td>File</td><td>Open DXF…（<kbd>⌘O</kbd>）· Open project…（<kbd>⌘⇧O</kbd>）· Recent projects · Save project…（<kbd>⌘⇧S</kbd>）· Export G-code…（<kbd>⌘S</kbd>）· Simulate G-code… · Run G-code on machine… · Quit FarisCAM（<kbd>⌘Q</kbd>）</td><td>所有与文件和任务有关的操作；「Run G-code on machine…」需要先在 Machine 标签页连接机器。</td></tr>
-          <tr><td>View</td><td>Fit view（<kbd>F</kbd>）· Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>切换语言后整个界面立即刷新（阿拉伯语自动切换为从右到左排版），并记住选择，下次启动继续使用。</td></tr>
+          <tr><td>View</td><td>2D 工作区（<kbd>⌘1</kbd>）· 3D 工作区（<kbd>⌘2</kbd>）· Fit view（<kbd>F</kbd>）· Language → 简体中文 / English / العربية / Deutsch / Français / Español</td><td>切换语言后整个界面立即刷新（阿拉伯语自动切换为从右到左排版），并记住选择，下次启动继续使用。两个工作区菜单项与窗口顶部的大标签等效。</td></tr>
           <tr><td>Help</td><td>About FarisCAM</td><td>显示应用名称和版本号。</td></tr>
         </tbody>
       </table>
@@ -156,9 +157,9 @@ CHAPTERS["install"] = {
     "lead": "本章介绍如何把 FarisCAM 装到 Mac 上、第一次打开时需要做什么，以及它读取、写入和保存的文件都在哪里——方便你彻底卸载或从源码运行。",
     "body": """
     <h2 id="download">1. 从 DMG 安装</h2>
-    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.3.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
+    <p>到 <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a> 下载最新版本。安装包只有一个 DMG：<code>FarisCAM-0.4.0-arm64.dmg</code>，安装窗口中的提示文字为英文。需要 <strong>Apple Silicon</strong>（M1 / M2 / M3 / M4，arm64）的 Mac。</p>
     <ol class="steps">
-      <li>双击打开 <code>FarisCAM-0.3.0-arm64.dmg</code>，出现安装窗口。</li>
+      <li>双击打开 <code>FarisCAM-0.4.0-arm64.dmg</code>，出现安装窗口。</li>
       <li>把 <strong>FarisCAM</strong> 拖到右边的 <strong>Applications</strong> 文件夹图标上，系统会自动把应用复制到 <code>/Applications/FarisCAM.app</code>。</li>
       <li>按 ⌘E 推出磁盘映像，然后从「启动台」或「应用程序」打开 FarisCAM。</li>
     </ol>
@@ -176,7 +177,7 @@ CHAPTERS["install"] = {
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.3.0-arm64.dmg</code>。重新生成应用图标：</p>
+    <p><code>uv sync</code> 会按 <code>.python-version</code> 锁定的 Python 版本（3.15）安装依赖；<code>uv run fariscam</code> 直接启动应用；<code>./packaging/build_dmg.sh</code> 用 PyInstaller 构建 <code>dist/FarisCAM-0.4.0-arm64.dmg</code>。重新生成应用图标：</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. 文件都在哪里</h2>
@@ -799,7 +800,7 @@ CHAPTERS["appearance"] = {
     </div>
 
     <h2 id="about">4. 关于与隐私</h2>
-    <p><strong>Help → About FarisCAM</strong> 显示应用名称和版本号（<code>0.3.0</code>）。FarisCAM 完全在本地运行：只有点击 Connect 时才打开串口，不会向任何地方上传数据。界面偏好位于 <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>；自定义预设位于 <code>~/Library/Application Support/FarisCAM/presets.json</code>。DXF 图纸和导出的 G 代码只会保存在你选择的保存位置。</p>
+    <p><strong>Help → About FarisCAM</strong> 显示应用名称和版本号（<code>0.4.0</code>）。FarisCAM 完全在本地运行：只有点击 Connect 时才打开串口，不会向任何地方上传数据。界面偏好位于 <code>~/Library/Preferences/com.fariscam.FarisCAM.plist</code>；自定义预设位于 <code>~/Library/Application Support/FarisCAM/presets.json</code>。DXF 图纸和导出的 G 代码只会保存在你选择的保存位置。</p>
 
     <h2 id="next">5. 下一步</h2>
     <ul class="checks">

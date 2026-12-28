@@ -9,6 +9,7 @@ from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
+    QButtonGroup,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -33,6 +34,7 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
+    QToolBar,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -99,6 +101,13 @@ def _fmt_time(t_: float) -> str:
 
 def _direction(language: str | None) -> Qt.LayoutDirection:
     return Qt.LayoutDirection.RightToLeft if is_rtl(language) else Qt.LayoutDirection.LeftToRight
+
+
+def _repolish(widget: QWidget) -> None:
+    style = widget.style()
+    style.unpolish(widget)
+    style.polish(widget)
+    widget.update()
 
 
 class NestDialog(QDialog):
@@ -506,8 +515,11 @@ class MainWindow(QMainWindow):
         self._assembly3d: list = []
         self._stock_sim = None
 
+        self.mode_chip = QLabel("")
+        self.mode_chip.setObjectName("modeChip")
         self.coord_label = QLabel("X: —   Y: —")
         self.info_label = QLabel("")
+        self.statusBar().addWidget(self.mode_chip)
         self.statusBar().addWidget(self.info_label)
         self.statusBar().addPermanentWidget(self.coord_label)
         self.statusBar().messageChanged.connect(lambda msg: self.info_label.setVisible(not msg))
@@ -556,6 +568,9 @@ class MainWindow(QMainWindow):
         self.act_fit.setText(t("toolbar.fit"))
         self.act_ws2d.setText(t("menu.workspace2d"))
         self.act_ws3d.setText(t("menu.workspace3d"))
+        self.ws_btn_2d.setText(t("workspace.2d").replace("&", "&&"))
+        self.ws_btn_3d.setText(t("workspace.3d").replace("&", "&&"))
+        self._sync_workspace_chrome()
         self.act_nest.setText(t("toolbar.nest"))
         self.act_export.setText(t("toolbar.export"))
         self.act_simulate.setText(t("toolbar.simulate"))
@@ -720,14 +735,30 @@ class MainWindow(QMainWindow):
         self.act_about.triggered.connect(self._about)
 
     def _build_toolbar(self) -> None:
-        tb = self.addToolBar("Main")
+        wsbar = self.addToolBar("Workspace")
+        wsbar.setObjectName("workspaceBar")
+        wsbar.setMovable(False)
+        wsbar.setFloatable(False)
+        self.ws_btn_2d = QToolButton(wsbar)
+        self.ws_btn_2d.setObjectName("wsTab2d")
+        self.ws_btn_3d = QToolButton(wsbar)
+        self.ws_btn_3d.setObjectName("wsTab3d")
+        self._ws_buttons = QButtonGroup(self)
+        self._ws_buttons.setExclusive(True)
+        for btn, name in ((self.ws_btn_2d, "2d"), (self.ws_btn_3d, "3d")):
+            btn.setCheckable(True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.clicked.connect(lambda checked=False, n=name: self.switch_workspace(n))
+            self._ws_buttons.addButton(btn)
+            wsbar.addWidget(btn)
+        self.addToolBarBreak()
+
+        tb = self.addToolBar("Main 2D")
+        tb.setProperty("role", "main")
+        tb.setProperty("mode", "2d")
         tb.setMovable(False)
         tb.addAction(self.act_open)
-        demo_btn = QToolButton()
-        demo_btn.setDefaultAction(self.act_demo)
-        demo_btn.setMenu(self._examples_menu)
-        demo_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        tb.addWidget(demo_btn)
+        tb.addWidget(self._demo_button())
         tb.addAction(self.act_fit)
         tb.addSeparator()
         tb.addAction(self.act_nest)
@@ -735,6 +766,25 @@ class MainWindow(QMainWindow):
         tb.addAction(self.act_export)
         tb.addAction(self.act_simulate)
         self._toolbar = tb
+        self._toolbar_2d = tb
+
+        tb3 = self.addToolBar("Main 3D")
+        tb3.setProperty("role", "main")
+        tb3.setProperty("mode", "3d")
+        tb3.setMovable(False)
+        tb3.addWidget(self._demo_button())
+        tb3.addAction(self.act_fit)
+        tb3.addSeparator()
+        tb3.addAction(self.act_export)
+        tb3.addAction(self.act_simulate)
+        self._toolbar_3d = tb3
+
+    def _demo_button(self) -> QToolButton:
+        btn = QToolButton()
+        btn.setDefaultAction(self.act_demo)
+        btn.setMenu(self._examples_menu)
+        btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        return btn
 
     def _build_menus(self) -> None:
         bar = self.menuBar()
@@ -1788,8 +1838,7 @@ class MainWindow(QMainWindow):
         name = "3d" if name == "3d" else "2d"
         changed = name != self.workspace
         self.workspace = name
-        self.act_ws2d.setChecked(name == "2d")
-        self.act_ws3d.setChecked(name == "3d")
+        self._sync_workspace_chrome()
         self.stack.setCurrentIndex(1 if name == "3d" else 0)
         if changed:
             self.inspector_tabs.setCurrentIndex(2 if name == "3d" else 0)
@@ -1802,6 +1851,21 @@ class MainWindow(QMainWindow):
         self._rebuild_examples_menu()
         self._sync_demo_action()
         self._update_status()
+
+    def _sync_workspace_chrome(self) -> None:
+        is3d = self.workspace == "3d"
+        self.act_ws2d.setChecked(not is3d)
+        self.act_ws3d.setChecked(is3d)
+        self.ws_btn_2d.setChecked(not is3d)
+        self.ws_btn_3d.setChecked(is3d)
+        self.inspector_tabs.setTabVisible(0, not is3d)
+        self.inspector_tabs.setTabVisible(2, is3d)
+        self._toolbar_2d.setVisible(not is3d)
+        self._toolbar_3d.setVisible(is3d)
+        self.mode_chip.setText("●  " + t("workspace.3d" if is3d else "workspace.2d"))
+        self.mode_chip.setProperty("mode", "3d" if is3d else "2d")
+        _repolish(self.mode_chip)
+        self.setWindowTitle("FarisCAM 3D" if is3d else "FarisCAM 2D")
 
     def fit_view(self) -> None:
         if self.workspace == "3d":

@@ -55,9 +55,9 @@
 
 
     <h2 id="download">1. التثبيت من DMG</h2>
-    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.3.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
+    <p>نزّل أحدث إصدار من <a href="https://github.com/Kboushi/fariscam/releases/latest" target="_blank" rel="noopener">github.com/Kboushi/fariscam/releases</a>. حزمة التثبيت ملف DMG واحد: <code>FarisCAM-0.4.0-arm64.dmg</code>، ونص الإرشادات في نافذة التثبيت بالإنجليزية. يتطلب جهاز <strong>Mac بمعالج Apple Silicon</strong> (M1 / M2 / M3 / M4، arm64).</p>
     <ol class="steps">
-      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.3.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
+      <li>انقر نقراً مزدوجاً على <code>FarisCAM-0.4.0-arm64.dmg</code> لتظهر نافذة التثبيت.</li>
       <li>اسحب <strong>FarisCAM</strong> إلى أيقونة مجلد <strong>Applications</strong> على اليمين؛ ينسخ النظام التطبيق تلقائياً إلى <code>/Applications/FarisCAM.app</code>.</li>
       <li>اضغط ⌘E لإخراج صورة القرص، ثم افتح FarisCAM من Launchpad أو مجلد التطبيقات.</li>
     </ol>
@@ -75,7 +75,7 @@
     <pre><code>uv sync
 uv run fariscam
 ./packaging/build_dmg.sh</code></pre>
-    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.3.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
+    <p>يثبّت <code>uv sync</code> التبعيات وفق إصدار Python المثبّت في <code>.python-version</code> (3.15)؛ و<code>uv run fariscam</code> يشغّل التطبيق مباشرة؛ و<code>./packaging/build_dmg.sh</code> يبني <code>dist/FarisCAM-0.4.0-arm64.dmg</code> باستخدام PyInstaller. لإعادة توليد أيقونة التطبيق:</p>
     <pre><code>QT_QPA_PLATFORM=offscreen uv run python packaging/make_icon.py</code></pre>
 
     <h2 id="files">4. أين توجد الملفات</h2>
@@ -119,7 +119,7 @@ uv run fariscam
       <a class="prev" href="overview.html"><span class="lbl">→ السابق</span><span class="ttl">نظرة عامة على الواجهة والبدء السريع</span></a>
       <a class="next" href="dxf.html"><span class="lbl">التالي ←</span><span class="ttl">استيراد DXF والتعرّف على الكفافات</span></a>
     </nav>
-<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.3.0 · اللقطات بواجهة إنجليزية</div>
+<div class="site-foot">دليل FarisCAM · لإصدار FarisCAM v0.4.0 · اللقطات بواجهة إنجليزية</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

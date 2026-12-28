@@ -22,16 +22,17 @@ FarisCAM es una aplicación de escritorio CAD y CAM 2D/3D para macOS dedicada al
 - **Modelado CAD 3D:** un espacio de trabajo 3D propio (View → 3D Workspace, ⌘2) con modelador de pila de operaciones sobre un núcleo de campo de alturas de 0,5 mm: extrusión, cajera (ciega o pasante), recorte según croquis, revolución (cúpula, cono, cilindro, tronco de cono), matrices lineales y circulares, chaflán, redondeo y carcasa, a partir de croquis de rectángulo, círculo, ranura y polígono, con activar, reordenar, deshacer / rehacer, doce ejemplos 3D integrados e importación de mallas STL / OBJ. Exporta STL, STEP AP214, OBJ o sección DXF; la vista 3D orbita, desplaza, hace zoom, corta en cualquier Z, mide punto a punto y alterna entre sombreado, alambre y translúcido.
 - **CAM 3D:** seis estrategias (capas 2.5D, desbaste waterline, desbaste paralelo, acabado paralelo, acabado waterline, acabado por proyección) con fresas planas, de bola y de punta redonda, paso lateral automático según la altura de cresta (scallop), sobreespesor de acabado y cara superior de bruto opcional. La simulación de arranque de material muestra en directo los volúmenes eliminado, restante y sobrecortado; las comprobaciones 3D añaden a las 2D el rápido a través del bruto, el corte bajo la base, el sobrecorte en la superficie del modelo y una comprobación de choque del conjunto completo de la herramienta: filos, mango y perfil del portaherramientas ER elegido (ER11 / ER16 / ER20 / ER25) se comprueban contra la pieza, y el mensaje indica el voladizo mínimo sin choque; el portaherramientas se dibuja en la simulación 3D. Los modelos 3D y los ajustes de CAM 3D se guardan en los proyectos `.fariscam`.
 - **Control de máquina GRBL / FluidNC:** conexión por USB serie, envío de trabajos con control de flujo por conteo de caracteres de GRBL 1.1, estado, posición, avance y progreso en vivo, pausa / reanudar, origen ($H), puesta a cero de XY y Z, parada de emergencia E-STOP (reinicio por software) y desbloqueo ($X). Al conectar consulta el controlador ($I, $$) para mostrar la versión del firmware y el recorrido real ($130/$131/$132) en el panel Máquina, y mientras está conectado la comprobación de límites lógicos del simulador usa ese recorrido.
+- **Interfaces 2D y 3D separadas:** dos pestañas grandes en la parte superior de la ventana (2D Sheet cutting / 3D Modeling & machining) cambian de espacio de trabajo; cada uno tiene su propia barra de herramientas, pestañas de inspector, color de acento e insignia en la barra de estado, para que corte de chapa y trabajo 3D nunca se mezclen.
 - **Aspecto macOS:** los modos claro y oscuro siguen al sistema, con una paleta refinada de crema, burdeos y dorado y una barra de menús nativa.
 - **Interfaz en seis idiomas:** 简体中文, English, العربية (de derecha a izquierda), Deutsch, Français y Español. FarisCAM sigue de forma predeterminada el idioma de macOS y usa inglés si no es uno de los seis admitidos; puedes cambiar de idioma en cualquier momento en Ver → Idioma y tu elección manual se recuerda.
 
 ## Descarga e instalación
 
-Descarga la última versión: [FarisCAM 0.3.0 para Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
+Descarga la última versión: [FarisCAM 0.4.0 para Apple Silicon (arm64)](https://github.com/Kboushi/fariscam/releases/latest).
 
 Hay un único DMG de instalación, con el texto de ayuda en inglés en la ventana de instalación. La interfaz de la aplicación sigue automáticamente el idioma de macOS; también puedes cambiar el idioma en Ver → Idioma.
 
-1. Abre `FarisCAM-0.3.0-arm64.dmg`.
+1. Abre `FarisCAM-0.4.0-arm64.dmg`.
 2. Arrastra **FarisCAM** a la carpeta **Applications** y expulsa la imagen de disco.
 3. Abre FarisCAM desde Launchpad o Aplicaciones. La interfaz sigue el idioma de macOS (inglés si no es compatible); cámbialo en cualquier momento en Ver → Idioma.
 
